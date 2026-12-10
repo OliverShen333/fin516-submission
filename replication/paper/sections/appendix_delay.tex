@@ -1,0 +1,63 @@
+\FloatBarrier
+\section{Entry delay, forecast calibration and gross returns}\label{app:delay}
+\subsection{Entry delay, horizon and fee segment}
+This subsection supports Sections~\ref{sec:method-trading} and~\ref{sec:res-trading}. The trading grid of Section~\ref{sec:method-trading} combines an entry delay $L\in\{0,1,2\}$ seconds ($L=1$ is the main case), a horizon $h\in\{1,5\}$ and a forecast threshold $\theta\in\{0,0.25,0.5,1,2,3,5\}$ bp; each delay refits the models to the delayed target (representative controls for the delay and the horizon at $\theta=1$ and 2 bp: Table~\ref{tab:delay-controls}). The grid of the main model, with net returns under the cost scenarios, is Table~\ref{tab:grid} in Section~\ref{sec:res-trading}. The full grid of all thresholds, models, horizons and delays is in the replication package, in \texttt{results/2026-12-05\_net\_returns\_grid/tables/gross\_net\_grid.csv} and \texttt{any\_positive\_net.csv}.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Gross mean return in bp of single-leg notional (number of events) under the entry-delay and horizon controls, 2021--2025, forecast thresholds $\theta=1$ and 2 bp. Zero delay cannot be traded. $\dagger$: fewer than 1,000 events, disclosed only.}\label{tab:delay-controls}
+\begin{tabular}{lllrr}\toprule
+Horizon & Model & Delay $L$ & $\theta=1$ & $\theta=2$\\\midrule
+5 & OLS & 0 & \num{p47.gc.OLS.h5.L0.t1.mean} (\num{p47.gc.OLS.h5.L0.t1.n}) & \num{p47.gc.OLS.h5.L0.t2.mean} (\num{p47.gc.OLS.h5.L0.t2.n})\\
+5 & OLS & 1 & \num{p47.gc.OLS.h5.L1.t1.mean} (\num{p47.gc.OLS.h5.L1.t1.n}) & \num{p47.gc.OLS.h5.L1.t2.mean} (\num{p47.gc.OLS.h5.L1.t2.n})\rlap{$^\dagger$}\\
+5 & Trees & 0 & \num{p47.gc.TREE.h5.L0.t1.mean} (\num{p47.gc.TREE.h5.L0.t1.n}) & \num{p47.gc.TREE.h5.L0.t2.mean} (\num{p47.gc.TREE.h5.L0.t2.n})\\
+5 & Trees & 1 & \num{p47.gc.TREE.h5.L1.t1.mean} (\num{p47.gc.TREE.h5.L1.t1.n}) & \num{p47.gc.TREE.h5.L1.t2.mean} (\num{p47.gc.TREE.h5.L1.t2.n})\\
+1 & OLS & 0 & \num{p47.gc.OLS.h1.L0.t1.mean} (\num{p47.gc.OLS.h1.L0.t1.n}) & \num{p47.gc.OLS.h1.L0.t2.mean} (\num{p47.gc.OLS.h1.L0.t2.n})\\
+1 & OLS & 1 & \num{p47.gc.OLS.h1.L1.t1.mean} (\num{p47.gc.OLS.h1.L1.t1.n}) & \num{p47.gc.OLS.h1.L1.t2.mean} (\num{p47.gc.OLS.h1.L1.t2.n})\rlap{$^\dagger$}\\
+1 & Trees & 0 & \num{p47.gc.TREE.h1.L0.t1.mean} (\num{p47.gc.TREE.h1.L0.t1.n}) & \num{p47.gc.TREE.h1.L0.t2.mean} (\num{p47.gc.TREE.h1.L0.t2.n})\\
+1 & Trees & 1 & \num{p47.gc.TREE.h1.L1.t1.mean} (\num{p47.gc.TREE.h1.L1.t1.n}) & \num{p47.gc.TREE.h1.L1.t2.mean} (\num{p47.gc.TREE.h1.L1.t2.n})\rlap{$^\dagger$}\\
+\bottomrule\end{tabular}
+\tabnote{The 95\% intervals, unadjusted for the choice of threshold, model and horizon, are in \texttt{paper/ledger/ledger.csv}.}
+\end{table}
+
+Table~\ref{tab:gross} gives the gross mean return of the delayed trees by fee segment of the entry second, with 95\% intervals that are unadjusted for the choice of threshold, model and horizon; it is before all execution costs.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Delayed-tree gross mean return by fee segment, $h=5$, one-second entry delay, 2021--2025, bp of single-leg notional: mean [95\% day-block interval] (number of events) at forecast thresholds of 1 and 2 bp. $\dagger$: fewer than 1,000 events, disclosed only.}\label{tab:gross}
+\input{tables/tab_gross_body}
+\end{table}
+
+Dropping the events whose entry second has no VWAP in one of the markets uses information that is not known at the signal time: in 2021--2025 it leaves \num{p47.g.T.all.tall.n} of the \num{p90.ffill.2021-2025.T23.L1.h5.all.gross.n} signal events. As a check we kept every signal event and entered at the last available VWAP of each market at or before the entry second, with the exit rule unchanged, and refitted the delayed models (2026 keeps \num{p90.ffill.2026.T23.L1.h5.all.gross.n} events instead of \num{p58.oos.trade.all.n}). For the one-second delay without a forecast threshold, the mean gross return of the delayed trees is \num{p90.ffill.2021-2025.T23.L1.h5.all.gross.mean} bp \numci{p90.ffill.2021-2025.T23.L1.h5.all.gross.mean} in 2021--2025 and \num{p90.ffill.2026.T23.L1.h5.all.gross.mean} bp \numci{p90.ffill.2026.T23.L1.h5.all.gross.mean} in 2026. The means with the events dropped are in the first row of Table~\ref{tab:grid} (\num{p47.g.T.all.tall.mean} and \num{p58.oos.trade.all.gross.mean_g} bp, at two decimals). None of the tested combinations with at least 1,000 events and an entry delay of one or two seconds has a positive net mean under either sample at $h=5$, the horizon this check covers; the positive net means that appear inside the zero-fee window rest on fewer than 1,000 events and have intervals that include zero (result files in \texttt{results/2026-12-08\_ffill\_entry}).
+\FloatBarrier
+\subsection{From role forecasts to delayed trades}
+This subsection supports the statement of Section~\ref{sec:res-trading} that predictability drops sharply after a one-second entry delay.
+On one common set of events (balanced events excluded, valid entry at delays of zero, one and two seconds), the sum of the two legs' repair is forecast well at the signal second, but with a one-second delay the correlation falls to \num{p71.C1.h5.c.ic} at $h=5$; the no-delay forecast applied to the delayed return gives \num{p71.C1.h5.e.ic}, so most of the fall comes from the change of the target and only part from refitting (Table~\ref{tab:bridge}).
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Pooled IC of the trees for the repair of the follower leg and for the two-leg gross return, \num{p71.C1.h5.n} events, 2021--2025, balanced events excluded, valid entry at delays of zero, one and two seconds.}\label{tab:bridge}
+\input{tables/tab_bridge}
+\end{table}
+\subsection{Calibration of the delayed forecasts}
+This subsection checks whether the delayed forecasts have the right amplitude, a complement to Section~\ref{sec:res-trading}.
+The calibration slope is the slope of a regression of realized outcomes on forecasts with an intercept, $\operatorname{Cov}(\hat x_i,g_i)/\operatorname{Var}(\hat x_i)$ for the forecast $\hat x_i$ and the realized gross return $g_i$; a slope of one means the forecast has the right amplitude. Pooling the events of several months combines forecast ranking with shifts in the outcome mean, so the pooled IC and the unweighted mean of monthly ICs differ (Table~\ref{tab:calibration}); Figure~\ref{fig:calibration} shows realized against forecast returns in forecast bins.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Calibration of the delayed forecasts of the two-leg gross return (simple returns), one-second entry delay, all events with a valid entry, 2021--2025: pooled IC, mean of the monthly ICs and calibration slope.}\label{tab:calibration}
+\begin{tabular}{llrrr}\toprule
+Horizon & Model & Pooled IC & Mean monthly IC & Calibration slope\\\midrule
+5 & OLS & \num{p47.cal.OLS.h5.ic} & \num{p47.cal.OLS.h5.monthly_ic_mean} & \num{p47.cal.OLS.h5.slope}\\
+5 & Trees & \num{p47.cal.TREE.h5.ic} & \num{p47.cal.TREE.h5.monthly_ic_mean} & \num{p47.cal.TREE.h5.slope}\\
+1 & OLS & \num{p47.cal.OLS.h1.ic} & \num{p47.cal.OLS.h1.monthly_ic_mean} & \num{p47.cal.OLS.h1.slope}\\
+1 & Trees & \num{p47.cal.TREE.h1.ic} & \num{p47.cal.TREE.h1.monthly_ic_mean} & \num{p47.cal.TREE.h1.slope}\\
+\bottomrule\end{tabular}
+\tabnote{Intervals, monthly values and calibration-bin means are in \texttt{results/2026-12-05\_delay23\_monthly/tables/}.}
+\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_calibration.pdf}
+\caption{Calibration of the delayed forecasts of the two-leg gross return (simple returns), $h=5$, one-second entry delay, 2021--2025: mean realized gross return against mean forecast in 20 forecast bins of equal size, for the trees (a) and OLS (b). Vertical lines: 95\% day-block intervals; dashed line: equality.}\label{fig:calibration}
+\end{figure}
+\FloatBarrier
+\subsection{Highest forecasts and their concentration over time}
+This subsection supports the statement of Section~\ref{sec:res-trading} on the events with the highest forecasts.
+The mean gross return of a selection is its break-even round-trip cost. The events with the highest forecasts of each month earn the returns of Table~\ref{tab:capacity}; the highest 0.1\% of forecasts of each month holds \num{p71.C3.top01.n} events with a mean of \num{p71.C3.top01.mean_g} bp \numci{p71.C3.top01.mean_g}.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Gross return of the delayed trees for the events with the highest forecasts of each month ($h=5$, one-second entry delay, bp of single-leg notional, 2021--2025, balanced events included); 7-day block bootstrap intervals.}\label{tab:capacity}
+\input{tables/tab_capacity}
+\end{table}
+
+Adding up the gross returns of the selected events in the order of their trigger time, for the thresholds of 0.5, 1 and 2 bp, gives a comparison of event returns, each counted as its own trade: events that overlap in time are counted individually and there is no capital constraint. Most of the cumulative return is earned in the early years: at $\theta=1$ bp, 2021 contributes \num{p80.cum.t1.share2021} of the selected events' cumulative gross return and 2021--2022 \num{p80.cum.t1.share2122}, while 2025 and 2026 add little.

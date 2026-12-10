@@ -1,0 +1,1447 @@
+[
+  {
+    "original": "results/2026-12-06_data_summary/compute.py",
+    "copy": "code/01_data/data_summary/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_data_summary/compute_2026.py",
+    "copy": "code/01_data/data_summary/compute_2026.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_data_summary/compute_dataset.py",
+    "copy": "code/01_data/data_summary/compute_dataset.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/missing_v4/aggregate_v4.py",
+    "copy": "code/02_events/missing_v4/aggregate_v4.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/missing_v4/build_lags_v4.py",
+    "copy": "code/02_events/missing_v4/build_lags_v4.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/missing_v4/check_parity.py",
+    "copy": "code/02_events/missing_v4/check_parity.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/missing_v4/make_tables.py",
+    "copy": "code/02_events/missing_v4/make_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/missing_v4/pilot_qc.py",
+    "copy": "code/02_events/missing_v4/pilot_qc.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/missing_v4/signal_wf_v4.py",
+    "copy": "code/02_events/missing_v4/signal_wf_v4.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/events_v12/analyze.py",
+    "copy": "code/02_events/events_v12/analyze.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/events_v12/daily_share.py",
+    "copy": "code/02_events/events_v12/daily_share.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/events_v12/monthly_extra.py",
+    "copy": "code/02_events/events_v12/monthly_extra.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/bridge.py",
+    "copy": "code/02_events/convergence_v12/bridge.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/browser_diag.py",
+    "copy": "code/02_events/convergence_v12/browser_diag.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/common.py",
+    "copy": "code/02_events/convergence_v12/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/compute.py",
+    "copy": "code/02_events/convergence_v12/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/ic_base.py",
+    "copy": "code/02_events/convergence_v12/ic_base.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/monthly_base.py",
+    "copy": "code/02_events/convergence_v12/monthly_base.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/sample_ids.py",
+    "copy": "code/02_events/convergence_v12/sample_ids.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/convergence_v12/verify.py",
+    "copy": "code/02_events/convergence_v12/verify.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/acceptance.py",
+    "copy": "code/03_features_models/final23_models/acceptance.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/cache_check.py",
+    "copy": "code/03_features_models/final23_models/cache_check.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/cached_hist.py",
+    "copy": "code/03_features_models/final23_models/cached_hist.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/common.py",
+    "copy": "code/03_features_models/final23_models/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/eval_bundle.py",
+    "copy": "code/03_features_models/final23_models/eval_bundle.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/eval_mlp.py",
+    "copy": "code/03_features_models/final23_models/eval_mlp.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/evaluate.py",
+    "copy": "code/03_features_models/final23_models/evaluate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/fit_trees.py",
+    "copy": "code/03_features_models/final23_models/fit_trees.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/fit_window.py",
+    "copy": "code/03_features_models/final23_models/fit_window.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/freeze.py",
+    "copy": "code/03_features_models/final23_models/freeze.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/merge.py",
+    "copy": "code/03_features_models/final23_models/merge.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/merge_mlp.py",
+    "copy": "code/03_features_models/final23_models/merge_mlp.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/mlp.py",
+    "copy": "code/03_features_models/final23_models/mlp.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/month.py",
+    "copy": "code/03_features_models/final23_models/month.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/select_arch.py",
+    "copy": "code/03_features_models/final23_models/select_arch.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/selection_then_pilot.py",
+    "copy": "code/03_features_models/final23_models/selection_then_pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_models/signal_wf_v9_original.py",
+    "copy": "code/03_features_models/final23_models/signal_wf_v9_original.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/aggregate.py",
+    "copy": "code/03_features_models/final23_diag/aggregate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/cached_hist.py",
+    "copy": "code/03_features_models/final23_diag/cached_hist.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/common.py",
+    "copy": "code/03_features_models/final23_diag/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/engine.py",
+    "copy": "code/03_features_models/final23_diag/engine.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/evaluate.py",
+    "copy": "code/03_features_models/final23_diag/evaluate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/fast_bootstrap.py",
+    "copy": "code/03_features_models/final23_diag/fast_bootstrap.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/fast_parity.py",
+    "copy": "code/03_features_models/final23_diag/fast_parity.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/formation.py",
+    "copy": "code/03_features_models/final23_diag/formation.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/fundcoef.py",
+    "copy": "code/03_features_models/final23_diag/fundcoef.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/independent.py",
+    "copy": "code/03_features_models/final23_diag/independent.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/interactions.py",
+    "copy": "code/03_features_models/final23_diag/interactions.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/merge_extra.py",
+    "copy": "code/03_features_models/final23_diag/merge_extra.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/oos20k.py",
+    "copy": "code/03_features_models/final23_diag/oos20k.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/post_pilot.py",
+    "copy": "code/03_features_models/final23_diag/post_pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/predict.py",
+    "copy": "code/03_features_models/final23_diag/predict.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/repair_ale.py",
+    "copy": "code/03_features_models/final23_diag/repair_ale.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/rolling_ci.py",
+    "copy": "code/03_features_models/final23_diag/rolling_ci.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/signal_wf_v9_original.py",
+    "copy": "code/03_features_models/final23_diag/signal_wf_v9_original.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/final23_diag/window.py",
+    "copy": "code/03_features_models/final23_diag/window.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/analyze18.py",
+    "copy": "code/03_features_models/general23/analyze18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/aux23.py",
+    "copy": "code/03_features_models/general23/aux23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/barrier23.py",
+    "copy": "code/03_features_models/general23/barrier23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/cached_hist.py",
+    "copy": "code/03_features_models/general23/cached_hist.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/check18.py",
+    "copy": "code/03_features_models/general23/check18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/compare23.py",
+    "copy": "code/03_features_models/general23/compare23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/cont18.py",
+    "copy": "code/03_features_models/general23/cont18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/defs18.py",
+    "copy": "code/03_features_models/general23/defs18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/driver23.py",
+    "copy": "code/03_features_models/general23/driver23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/eval18.py",
+    "copy": "code/03_features_models/general23/eval18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/event_template.py",
+    "copy": "code/03_features_models/general23/event_template.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/fit14.py",
+    "copy": "code/03_features_models/general23/fit14.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/fit18.py",
+    "copy": "code/03_features_models/general23/fit18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/fit23.py",
+    "copy": "code/03_features_models/general23/fit23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/general_template.py",
+    "copy": "code/03_features_models/general23/general_template.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/linecheck_server.py",
+    "copy": "code/03_features_models/general23/linecheck_server.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/merge18.py",
+    "copy": "code/03_features_models/general23/merge18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/metric_kernel.py",
+    "copy": "code/03_features_models/general23/metric_kernel.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/month23.py",
+    "copy": "code/03_features_models/general23/month23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/naive18.py",
+    "copy": "code/03_features_models/general23/naive18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/parity18.py",
+    "copy": "code/03_features_models/general23/parity18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/pilot_check.py",
+    "copy": "code/03_features_models/general23/pilot_check.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/precision.py",
+    "copy": "code/03_features_models/general23/precision.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/sens18.py",
+    "copy": "code/03_features_models/general23/sens18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/setup23.py",
+    "copy": "code/03_features_models/general23/setup23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/smoke23.py",
+    "copy": "code/03_features_models/general23/smoke23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/accept.py",
+    "copy": "code/03_features_models/gmlp23/accept.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/common.py",
+    "copy": "code/03_features_models/gmlp23/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/cont18.py",
+    "copy": "code/03_features_models/gmlp23/cont18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/driver23.py",
+    "copy": "code/03_features_models/gmlp23/driver23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/eval18.py",
+    "copy": "code/03_features_models/gmlp23/eval18.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/event_template.py",
+    "copy": "code/03_features_models/gmlp23/event_template.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/fit14.py",
+    "copy": "code/03_features_models/gmlp23/fit14.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/general_template.py",
+    "copy": "code/03_features_models/gmlp23/general_template.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/linecheck_server.py",
+    "copy": "code/03_features_models/gmlp23/linecheck_server.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/metric_kernel.py",
+    "copy": "code/03_features_models/gmlp23/metric_kernel.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/mlp.py",
+    "copy": "code/03_features_models/gmlp23/mlp.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/parity.py",
+    "copy": "code/03_features_models/gmlp23/parity.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/precision.py",
+    "copy": "code/03_features_models/gmlp23/precision.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/run.py",
+    "copy": "code/03_features_models/gmlp23/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/aggregate.py",
+    "copy": "code/03_features_models/rerun23_models/aggregate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/causal_pilot.py",
+    "copy": "code/03_features_models/rerun23_models/causal_pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/common.py",
+    "copy": "code/03_features_models/rerun23_models/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/d_tolerance.py",
+    "copy": "code/03_features_models/rerun23_models/d_tolerance.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/final.py",
+    "copy": "code/03_features_models/rerun23_models/final.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/finish_legacy.py",
+    "copy": "code/03_features_models/rerun23_models/finish_legacy.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/gate.py",
+    "copy": "code/03_features_models/rerun23_models/gate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/legacy_tables.py",
+    "copy": "code/03_features_models/rerun23_models/legacy_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/legacy_window.py",
+    "copy": "code/03_features_models/rerun23_models/legacy_window.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/path_acceptance.py",
+    "copy": "code/03_features_models/rerun23_models/path_acceptance.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/pilot_final.py",
+    "copy": "code/03_features_models/rerun23_models/pilot_final.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_models/reproduce.py",
+    "copy": "code/03_features_models/rerun23_models/reproduce.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/acceptance.py",
+    "copy": "code/03_features_models/oos2026/acceptance.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/composition.py",
+    "copy": "code/03_features_models/oos2026/composition.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/consistency.py",
+    "copy": "code/03_features_models/oos2026/consistency.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/descriptive.py",
+    "copy": "code/03_features_models/oos2026/descriptive.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/descriptive_acceptance.py",
+    "copy": "code/03_features_models/oos2026/descriptive_acceptance.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/diagnostics.py",
+    "copy": "code/03_features_models/oos2026/diagnostics.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/evaluate.py",
+    "copy": "code/03_features_models/oos2026/evaluate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/fit.py",
+    "copy": "code/03_features_models/oos2026/fit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/metrics.py",
+    "copy": "code/03_features_models/oos2026/metrics.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/pilot.py",
+    "copy": "code/03_features_models/oos2026/pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/pipeline.py",
+    "copy": "code/03_features_models/oos2026/pipeline.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/prepare.py",
+    "copy": "code/03_features_models/oos2026/prepare.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/references.py",
+    "copy": "code/03_features_models/oos2026/references.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/safety.py",
+    "copy": "code/03_features_models/oos2026/safety.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/trading.py",
+    "copy": "code/03_features_models/oos2026/trading.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/validate_trade.py",
+    "copy": "code/03_features_models/oos2026/validate_trade.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/collinearity_v6/aggregate_v4_original.py",
+    "copy": "code/03_features_models/collinearity_v6/aggregate_v4_original.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/collinearity_v6/aggregate_v6.py",
+    "copy": "code/03_features_models/collinearity_v6/aggregate_v6.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/collinearity_v6/diagnostics.py",
+    "copy": "code/03_features_models/collinearity_v6/diagnostics.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/collinearity_v6/prepare.py",
+    "copy": "code/03_features_models/collinearity_v6/prepare.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/collinearity_v6/signal_wf_v4_original.py",
+    "copy": "code/03_features_models/collinearity_v6/signal_wf_v4_original.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/collinearity_v6/signal_wf_v6.py",
+    "copy": "code/03_features_models/collinearity_v6/signal_wf_v6.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/aggregate.py",
+    "copy": "code/04_trading/delay23/aggregate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/build.py",
+    "copy": "code/04_trading/delay23/build.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/cached_hist.py",
+    "copy": "code/04_trading/delay23/cached_hist.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/causal.py",
+    "copy": "code/04_trading/delay23/causal.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/common.py",
+    "copy": "code/04_trading/delay23/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/fit.py",
+    "copy": "code/04_trading/delay23/fit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/gate.py",
+    "copy": "code/04_trading/delay23/gate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/merge.py",
+    "copy": "code/04_trading/delay23/merge.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/pilot_check.py",
+    "copy": "code/04_trading/delay23/pilot_check.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/pipeline.py",
+    "copy": "code/04_trading/delay23/pipeline.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/reference_gross.py",
+    "copy": "code/04_trading/delay23/reference_gross.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/reference_merge.py",
+    "copy": "code/04_trading/delay23/reference_merge.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23/signal_wf_v9_original.py",
+    "copy": "code/04_trading/delay23/signal_wf_v9_original.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23_monthly/compute.py",
+    "copy": "code/04_trading/delay23_monthly/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/delay23_monthly/unconditional.py",
+    "copy": "code/04_trading/delay23_monthly/unconditional.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/net_grid/compute.py",
+    "copy": "code/04_trading/net_grid/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/cumret/compute.py",
+    "copy": "code/04_trading/cumret/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/supp23/aggregate.py",
+    "copy": "code/05_sensitivity/supp23/aggregate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/supp23/common.py",
+    "copy": "code/05_sensitivity/supp23/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/supp23/composition.py",
+    "copy": "code/05_sensitivity/supp23/composition.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/supp23/run.py",
+    "copy": "code/05_sensitivity/supp23/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/aggregate.py",
+    "copy": "code/05_sensitivity/rerun23_lead/aggregate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/common.py",
+    "copy": "code/05_sensitivity/rerun23_lead/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/fit.py",
+    "copy": "code/05_sensitivity/rerun23_lead/fit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/ic_increment.py",
+    "copy": "code/05_sensitivity/rerun23_lead/ic_increment.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/legacy_gate.py",
+    "copy": "code/05_sensitivity/rerun23_lead/legacy_gate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/monthly.py",
+    "copy": "code/05_sensitivity/rerun23_lead/monthly.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/periods.py",
+    "copy": "code/05_sensitivity/rerun23_lead/periods.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/rerun23_lead/submit_tail.py",
+    "copy": "code/05_sensitivity/rerun23_lead/submit_tail.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/common_ref.py",
+    "copy": "code/05_sensitivity/referee_pkg1/common_ref.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/economics_c.py",
+    "copy": "code/05_sensitivity/referee_pkg1/economics_c.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/evaluate_a.py",
+    "copy": "code/05_sensitivity/referee_pkg1/evaluate_a.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/evaluate_dispatch.py",
+    "copy": "code/05_sensitivity/referee_pkg1/evaluate_dispatch.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/fit.py",
+    "copy": "code/05_sensitivity/referee_pkg1/fit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/formation_b.py",
+    "copy": "code/05_sensitivity/referee_pkg1/formation_b.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/pilot.py",
+    "copy": "code/05_sensitivity/referee_pkg1/pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg1/reconcile_c.py",
+    "copy": "code/05_sensitivity/referee_pkg1/reconcile_c.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/c_tables.py",
+    "copy": "code/05_sensitivity/referee_pkg2/c_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/d_tables.py",
+    "copy": "code/05_sensitivity/referee_pkg2/d_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/e_close.py",
+    "copy": "code/05_sensitivity/referee_pkg2/e_close.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/e_diagnose.py",
+    "copy": "code/05_sensitivity/referee_pkg2/e_diagnose.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/e_pilot.py",
+    "copy": "code/05_sensitivity/referee_pkg2/e_pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/e_refit.py",
+    "copy": "code/05_sensitivity/referee_pkg2/e_refit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/general_batch.py",
+    "copy": "code/05_sensitivity/referee_pkg2/general_batch.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/general_cache.py",
+    "copy": "code/05_sensitivity/referee_pkg2/general_cache.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/general_models.py",
+    "copy": "code/05_sensitivity/referee_pkg2/general_models.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/general_prepare.py",
+    "copy": "code/05_sensitivity/referee_pkg2/general_prepare.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/horizon_final23.py",
+    "copy": "code/05_sensitivity/referee_pkg2/horizon_final23.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/legacy.py",
+    "copy": "code/05_sensitivity/referee_pkg2/legacy.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/legacy_batch.py",
+    "copy": "code/05_sensitivity/referee_pkg2/legacy_batch.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/metadata_close.py",
+    "copy": "code/05_sensitivity/referee_pkg2/metadata_close.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/post_basic.py",
+    "copy": "code/05_sensitivity/referee_pkg2/post_basic.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/post_final.py",
+    "copy": "code/05_sensitivity/referee_pkg2/post_final.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/probe.py",
+    "copy": "code/05_sensitivity/referee_pkg2/probe.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/repair_e_cache.py",
+    "copy": "code/05_sensitivity/referee_pkg2/repair_e_cache.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/tables.py",
+    "copy": "code/05_sensitivity/referee_pkg2/tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/trees.py",
+    "copy": "code/05_sensitivity/referee_pkg2/trees.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/trees_batch.py",
+    "copy": "code/05_sensitivity/referee_pkg2/trees_batch.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/referee_pkg2/trees_tail.py",
+    "copy": "code/05_sensitivity/referee_pkg2/trees_tail.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/ratio_robust/compute.py",
+    "copy": "code/05_sensitivity/ratio_robust/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/binance_tick/assemble.py",
+    "copy": "code/05_sensitivity/binance_tick/assemble.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/binance_tick/compute.py",
+    "copy": "code/05_sensitivity/binance_tick/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/binance_tick/inspect_subtick.py",
+    "copy": "code/05_sensitivity/binance_tick/inspect_subtick.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/pred_fall/compute.py",
+    "copy": "code/05_sensitivity/pred_fall/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/pred_fall/diagnose_E.py",
+    "copy": "code/05_sensitivity/pred_fall/diagnose_E.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/pred_fall/supplement.py",
+    "copy": "code/05_sensitivity/pred_fall/supplement.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/ols_groups/run.py",
+    "copy": "code/05_sensitivity/ols_groups/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/leg_data/run.py",
+    "copy": "code/05_sensitivity/leg_data/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/scale_diag/audit.py",
+    "copy": "code/05_sensitivity/scale_diag/audit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/scale_diag/decompose.py",
+    "copy": "code/05_sensitivity/scale_diag/decompose.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/scale_diag/run.py",
+    "copy": "code/05_sensitivity/scale_diag/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/scale_diag/table.py",
+    "copy": "code/05_sensitivity/scale_diag/table.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/scale_diag/verify.py",
+    "copy": "code/05_sensitivity/scale_diag/verify.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/lead_d_base/compute.py",
+    "copy": "code/05_sensitivity/lead_d_base/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/lead_d_base/p91_update.py",
+    "copy": "code/05_sensitivity/lead_d_base/p91_update.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/block_sens/compute.py",
+    "copy": "code/05_sensitivity/block_sens/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/block_sens/validate.py",
+    "copy": "code/05_sensitivity/block_sens/validate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/od_interact/p89_update.py",
+    "copy": "code/05_sensitivity/od_interact/p89_update.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/od_interact/run.py",
+    "copy": "code/05_sensitivity/od_interact/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/ffill_entry/evaluate.py",
+    "copy": "code/05_sensitivity/ffill_entry/evaluate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/ffill_entry/p90_update.py",
+    "copy": "code/05_sensitivity/ffill_entry/p90_update.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/ffill_entry/pilot_evaluate.py",
+    "copy": "code/05_sensitivity/ffill_entry/pilot_evaluate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/ffill_entry/pipeline.py",
+    "copy": "code/05_sensitivity/ffill_entry/pipeline.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/boundary.py",
+    "copy": "code/05_sensitivity/event_def_sens/boundary.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/cost.py",
+    "copy": "code/05_sensitivity/event_def_sens/cost.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/models.py",
+    "copy": "code/05_sensitivity/event_def_sens/models.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/p93_update.py",
+    "copy": "code/05_sensitivity/event_def_sens/p93_update.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/pilot.py",
+    "copy": "code/05_sensitivity/event_def_sens/pilot.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/pipeline.py",
+    "copy": "code/05_sensitivity/event_def_sens/pipeline.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/event_def_sens/summarize.py",
+    "copy": "code/05_sensitivity/event_def_sens/summarize.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/zero_share/count.py",
+    "copy": "code/05_sensitivity/zero_share/count.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/zero_share/p94_update.py",
+    "copy": "code/05_sensitivity/zero_share/p94_update.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/p2_spotled/run.py",
+    "copy": "code/05_sensitivity/p2_spotled/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_sensitivity/compute.py",
+    "copy": "code/05_sensitivity/sensitivity/compute.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_sensitivity/leader_P1.py",
+    "copy": "code/05_sensitivity/sensitivity/leader_P1.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/fit_adapted.py",
+    "copy": "code/05_sensitivity/oos_adapted/fit_adapted.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/prepare_adapted.py",
+    "copy": "code/05_sensitivity/oos_adapted/prepare_adapted.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/build_lags_2026.py",
+    "copy": "code/05_sensitivity/oos_adapted/build_lags_2026.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/build_lags_frozen.py",
+    "copy": "code/05_sensitivity/oos_adapted/build_lags_frozen.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/fit_frozen.py",
+    "copy": "code/05_sensitivity/oos_adapted/fit_frozen.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/driver.py",
+    "copy": "code/05_sensitivity/oos_adapted/driver.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/lag_validate.py",
+    "copy": "code/05_sensitivity/oos_adapted/lag_validate.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/code/reconcile.py",
+    "copy": "code/05_sensitivity/oos_adapted/reconcile.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_lead_ic.py",
+    "copy": "code/06_paper_assets/figures/fig_lead_ic.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_coverage.py",
+    "copy": "code/06_paper_assets/figures/fig_coverage.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_walkforward.py",
+    "copy": "code/06_paper_assets/figures/fig_walkforward.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_conv.py",
+    "copy": "code/06_paper_assets/figures/fig_conv.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_regime.py",
+    "copy": "code/06_paper_assets/figures/fig_regime.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_models.py",
+    "copy": "code/06_paper_assets/figures/fig_models.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_monthly_legs.py",
+    "copy": "code/06_paper_assets/figures/fig_monthly_legs.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_gross.py",
+    "copy": "code/06_paper_assets/figures/fig_gross.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_horizon.py",
+    "copy": "code/06_paper_assets/figures/fig_horizon.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_general.py",
+    "copy": "code/06_paper_assets/figures/fig_general.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/fig_calibration.py",
+    "copy": "code/06_paper_assets/figures/fig_calibration.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_pkg1_tables.py",
+    "copy": "code/06_paper_assets/figures/gen_pkg1_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_lead_d_table.py",
+    "copy": "code/06_paper_assets/figures/gen_lead_d_table.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_oos_tables.py",
+    "copy": "code/06_paper_assets/figures/gen_oos_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_tables_v4.py",
+    "copy": "code/06_paper_assets/figures/gen_tables_v4.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_funding_table.py",
+    "copy": "code/06_paper_assets/figures/gen_funding_table.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_leg_tables.py",
+    "copy": "code/06_paper_assets/figures/gen_leg_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_scale_tables.py",
+    "copy": "code/06_paper_assets/figures/gen_scale_tables.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/figstyle.py",
+    "copy": "code/06_paper_assets/figures/figstyle.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/acquire.py",
+    "copy": "code/01_data/legacy/acquire.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/all_month_prices.py",
+    "copy": "code/01_data/legacy/all_month_prices.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/ema_missing_revision.py",
+    "copy": "code/02_events/legacy/ema_missing_revision.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage2_rms_full.py",
+    "copy": "code/02_events/legacy/stage2_rms_full.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage2_rms_results.py",
+    "copy": "code/02_events/legacy/stage2_rms_results.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_formation.py",
+    "copy": "code/02_events/legacy/stage3_formation.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_continuous.py",
+    "copy": "code/02_events/legacy/stage3_continuous.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_funding.py",
+    "copy": "code/02_events/legacy/stage3_funding.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/signal_dataset_build.py",
+    "copy": "code/02_events/legacy/signal_dataset_build.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/signal_lags_build.py",
+    "copy": "code/02_events/legacy/signal_lags_build.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/signal_general_build.py",
+    "copy": "code/02_events/legacy/signal_general_build.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/signal_io.py",
+    "copy": "code/02_events/legacy/signal_io.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/ext2026_common.py",
+    "copy": "code/02_events/legacy/ext2026_common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/ext2026_prices.py",
+    "copy": "code/01_data/legacy/ext2026_prices.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/ext2026_catalogue.py",
+    "copy": "code/02_events/legacy/ext2026_catalogue.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/ext2026_funding.py",
+    "copy": "code/02_events/legacy/ext2026_funding.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/ext2026_signal_build.py",
+    "copy": "code/02_events/legacy/ext2026_signal_build.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/audit_2026_spot_feb.py",
+    "copy": "code/01_data/legacy/audit_2026_spot_feb.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/leg_data/finalize.py",
+    "copy": "code/05_sensitivity/leg_data/finalize.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/scale_diag/finalize.py",
+    "copy": "code/05_sensitivity/scale_diag/finalize.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/od_interact/finalize.py",
+    "copy": "code/05_sensitivity/od_interact/finalize.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/report_figs.py",
+    "copy": "code/03_features_models/general23/report_figs.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general23/archive_check.py",
+    "copy": "code/03_features_models/general23/archive_check.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/gmlp23/archive_check.py",
+    "copy": "code/03_features_models/gmlp23/archive_check.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/oos2026/supervise.py",
+    "copy": "code/03_features_models/oos2026/supervise.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_event_features.py",
+    "copy": "code/02_events/legacy/stage3_event_features.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_event_regression.py",
+    "copy": "code/02_events/legacy/stage3_event_regression.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_period.py",
+    "copy": "code/02_events/legacy/stage3_period.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "legacy/scripts/stage3_conditional.py",
+    "copy": "code/02_events/legacy/stage3_conditional.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/slopes_direct/run.py",
+    "copy": "code/05_sensitivity/slopes_direct/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/role_lags/run.py",
+    "copy": "code/05_sensitivity/role_lags/run.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/models_v13/signal_wf_v9_original.py",
+    "copy": "code/05_sensitivity/models_v13/signal_wf_v9_original.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/models_v13/common.py",
+    "copy": "code/05_sensitivity/models_v13/common.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/models_v13/fit.py",
+    "copy": "code/05_sensitivity/models_v13/fit.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "code/general_v14/build.py",
+    "copy": "code/03_features_models/general_build.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/ledger/p81_funding_stats.py",
+    "copy": "code/01_data/p81_funding_stats.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "paper/figures/gen_quartile_table.py",
+    "copy": "code/06_paper_assets/figures/gen_quartile_table.py",
+    "kind": "Configured copied Python source"
+  }
+]

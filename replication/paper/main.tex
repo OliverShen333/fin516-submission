@@ -1,0 +1,64 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,longtable}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,hypertexnames=false]{hyperref}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{placeins}
+\newcommand{\Needspace}[1]{\par\begingroup\dimen0=#1\relax\ifdim\pagegoal<\maxdimen\dimen2=\pagegoal\advance\dimen2 by-\pagetotal\ifdim\dimen0>\dimen2 \vfil\break\fi\fi\endgroup}
+\usepackage[justification=raggedright,singlelinecheck=false]{caption}
+\captionsetup[table]{skip=6pt}
+\setlength{\LTcapwidth}{\textwidth}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\makeatletter\g@addto@macro\UrlBreaks{\do\-\do\_\do\=\do\?\do\&}\makeatother
+\emergencystretch=2em
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.2em}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\intextsep}{8pt plus 2pt minus 2pt}\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\newcommand{\tabnote}[1]{\par\smallskip\begin{minipage}{.97\linewidth}\footnotesize #1\end{minipage}}
+\newcommand{\us}{\char`\_\allowbreak}
+\newcommand{\bp}{\text{bp}}
+\newcommand{\ind}{\mathbb{1}}
+\DeclareMathOperator{\sgn}{sign}
+\DeclareMathOperator{\corr}{corr}
+\input{preamble_numbers}
+\input{ledger/p47_macros}
+\input{ledger/p48_macros}
+\title{Who Leads in Bitcoin Basis Deviations}
+\author{Shiying (Catherine) Zhang \and Xiaotian (Oliver) Shen}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+When Bitcoin's spot and perpetual prices diverge sharply, which market contributes more to opening the gap, and is the repair within the following seconds predictable enough to trade at a profit? From one-second prices on Binance we define a deviation event as the first time the basis moves four times its recent typical fluctuation away from its slowly moving level (\num{data.events_raw_catalogue} events in 2020--2025, 2020 serving only as training data; January to November 2026 is held out and forecast only after the specification was frozen). The market that contributed more to opening the gap is the leader and the other the follower. The follower contributes most of the repair, and since March 2023 the leader keeps moving away from repair. Leadership follows the fee regime: in 2021--2025 the perpetual leads \num{p63.P1.perp_share} of the events before Binance's zero spot-fee window (July 2022 to March 2023), only \num{p63.P2.perp_share} during it and \num{p63.P3.perp_share} after it, which we attribute to the perpetual's lower trading cost. The repair is predictable from the latest returns and the size of the deviation: at a five-second horizon, boosted trees reach an information coefficient (IC) of \num{p85.leg.T23.dev.bp.spot.ic} for the spot leg and \num{p85.leg.T23.dev.bp.perp.ic} for the perpetual leg, with repair measured in basis points (bp), and the held-out 2026 sample gives close values (\num{p85.leg.T23.oos.bp.spot.ic} and \num{p85.leg.T23.oos.bp.perp.ic}). The signal falls short of its costs: the deviations are small (median \num{p63.all.D_q50} bp) and shrink over the years, and the earliest entry is the next second, after which predictability drops sharply, so none of the tested combinations of the two-leg taker trade with an entry delay of one or two seconds and at least 1,000 events covers costs of 3.4 to 28 bp.
+\end{abstract}
+\input{sections/01_introduction}
+\input{sections/02_data}
+\input{sections/03_methodology}
+\input{sections/04_results}
+\input{sections/05_conclusion}
+\bibliographystyle{plainnat}
+\begingroup\footnotesize\setlength{\bibsep}{0pt}\setlength{\itemsep}{0pt}
+\bibliography{references}
+\endgroup
+\label{MainEndBoundary}
+\clearpage
+\appendix
+\input{sections/appendix_data}
+\input{sections/appendix_method}
+\input{sections/appendix_models}
+\input{sections/appendix_collinearity}
+\input{sections/appendix_general}
+\input{sections/appendix_delay}
+\input{sections/appendix_sensitivity}
+\input{sections/appendix_sources}
+\end{document}

@@ -1,0 +1,12 @@
+month,path,source_rows,calendar_seconds,both_vwap_seconds,spot_only_seconds,perp_only_seconds,neither_vwap_seconds,eligible_seconds
+2026-01,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-01.parquet,"all rows; row_index_zero_based=0..2678399; clock-1 in [1767225600,1769904000)",2678400,2286411,147028,217673,27288,2286201
+2026-02,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-02.parquet,"all rows; row_index_zero_based=0..2419199; clock-1 in [1769904000,1772323200)",2419200,2229242,63941,116578,9439,2229242
+2026-03,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-03.parquet,"all rows; row_index_zero_based=0..2678399; clock-1 in [1772323200,1775001600)",2678400,2334424,64832,262260,16884,2334398
+2026-04,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-04.parquet,"all rows; row_index_zero_based=0..2591999; clock-1 in [1775001600,1777593600)",2592000,2169863,97066,297714,27357,2169788
+2026-05,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-05.parquet,"all rows; row_index_zero_based=0..2678399; clock-1 in [1777593600,1780272000)",2678400,2160338,124483,356081,37498,2159971
+2026-06,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-06.parquet,"all rows; row_index_zero_based=0..2591999; clock-1 in [1780272000,1782864000)",2592000,2183203,62876,323605,22316,2183040
+2026-07,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-07.parquet,"all rows; row_index_zero_based=0..2678399; clock-1 in [1782864000,1785542400)",2678400,2260182,103693,289269,25256,2259927
+2026-08,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-08.parquet,"all rows; row_index_zero_based=0..2678399; clock-1 in [1785542400,1788220800)",2678400,2116724,135486,378787,47403,2116192
+2026-09,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-09.parquet,"all rows; row_index_zero_based=0..2591999; clock-1 in [1788220800,1790812800)",2592000,2160370,148794,247934,34902,2160232
+2026-10,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-10.parquet,"all rows; row_index_zero_based=0..2678399; clock-1 in [1790812800,1793491200)",2678400,2209899,134940,295081,38480,2209527
+2026-11,${FIN516_DATA_DIR}/derived/stage2_rms_full_v1/features/2026-11.parquet,"all rows; row_index_zero_based=0..2591999; clock-1 in [1793491200,1796083200)",2592000,2168916,87165,308772,27147,2168432

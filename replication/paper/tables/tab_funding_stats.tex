@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Settled BTCUSDT perpetual funding rates by period.}
+\label{tab:funding-stats}
+\begin{tabular}{lrrrrrr}
+\toprule
+Period & Settlements & Days & Mean & Median & 10th pct. & 90th pct. \\
+\midrule
+P1 (before) & \num{p81.funding.P1.n} & \num{p81.funding.P1.days} & \num{p81.funding.P1.mean} & \num{p81.funding.P1.median} & \num{p81.funding.P1.q10} & \num{p81.funding.P1.q90}\\
+P2 (zero-fee window) & \num{p81.funding.P2.n} & \num{p81.funding.P2.days} & \num{p81.funding.P2.mean} & \num{p81.funding.P2.median} & \num{p81.funding.P2.q10} & \num{p81.funding.P2.q90}\\
+P3 (after) & \num{p81.funding.P3.n} & \num{p81.funding.P3.days} & \num{p81.funding.P3.mean} & \num{p81.funding.P3.median} & \num{p81.funding.P3.q10} & \num{p81.funding.P3.q90}\\
+2026 (Jan.--Nov.) & \num{p81.funding.2026.n} & \num{p81.funding.2026.days} & \num{p81.funding.2026.mean} & \num{p81.funding.2026.median} & \num{p81.funding.2026.q10} & \num{p81.funding.2026.q90}\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.96\linewidth}\footnotesize
+Rates are in basis points per eight-hour settlement (raw rate $\times 10{,}000$). Each settlement receives equal weight; days count distinct UTC settlement dates. P1: 2021-01-01--2022-07-07; P2: 2022-07-08--2023-03-21; P3: 2023-03-22--2025-12-31; 2026: January--November only. The P2 boundary uses midnight UTC, matching the data table. Quantiles use linear interpolation. These are settled rates, not forecasts.
+\end{minipage}
+\end{table}

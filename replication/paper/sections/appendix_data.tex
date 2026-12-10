@@ -1,0 +1,107 @@
+\FloatBarrier
+\section{Data coverage, event construction and trading-cost sources}\label{app:data}
+\subsection{Binance fees}
+This section supports the fee numbers of Section~\ref{sec:data-sources}. Fees are in basis points of the executed notional per fill. Table~\ref{tab:fee-rates} lists the taker fees and the four-fill cost of the retail account and of the highest VIP tier, outside and inside the zero-fee window; the other accounts and the maker rates are in \texttt{results/2026-12-04\_binance\_fees/tables/scenario\_values.csv}. Binance charged no fee on BTCUSDT spot from 2022-07-08 14:00 UTC (announcement Z22 in Table~\ref{tab:fee-sources}) until 2023-03-22 00:00 UTC (Z23). The fee tables and announcements were read on 2026-12-03, and archived pages come from the Internet Archive snapshot of the date shown. Perpetual fees after early June 2023 are absent from these sources and are treated as scenarios. Archive links and short quotations for all 38 sources are in \texttt{results/2026-12-04\_binance\_fees/evidence/source\_registry.json}.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Taker fee per fill (bp of executed notional) and cost of the four fills of a round trip, $2f_S+2f_P$ (bp of single-leg notional), by account and fee regime.}\label{tab:fee-rates}
+\begin{tabular}{llrrr}\toprule
+Account & Regime & Spot fee & Perpetual fee & Four fills\\\midrule
+Retail & Outside the window & \num{p47.cost.retail_outside.spot} & \num{p47.cost.retail_outside.perp} & \num{p47.cost.retail_outside}.0\\
+Retail & Inside the window & \num{p47.cost.retail_zero.spot} & \num{p47.cost.retail_zero.perp} & \num{p47.cost.retail_zero}.0\\
+Top tier (VIP9) & Outside the window & \num{p47.cost.VIP9_outside.spot} & \num{p47.cost.VIP9_outside.perp} & \num{p47.cost.VIP9_outside}\\
+Top tier (VIP9) & Inside the window & \num{p47.cost.VIP9_zero.spot} & \num{p47.cost.VIP9_zero.perp} & \num{p47.cost.VIP9_zero}\\
+\bottomrule\end{tabular}
+\tabnote{Values from \path{results/2026-12-04_binance_fees/tables/scenario_values.csv}, rows ``Retail'' and ``Highest VIP9''. Outside the window the spot fee is that of 2021--2025 and the perpetual fee is the last announced schedule (scenario after early June 2023). Before 2021-12-21 the fee regime holds only if the fees were continuous (Table~\ref{tab:gross}). Funding, spread and slippage are not included.}
+\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Binance sources of the fees and dates used in the paper.}\label{tab:fee-sources}
+\begin{tabular}{L{1.7cm}L{6.3cm}L{6.2cm}}\toprule
+Id & Source & Supports\\\midrule
+Z22 & Announcement, effective 2022-07-08 14:00 UTC & Start of zero spot fees for BTC pairs\\
+Z23 & Announcement, effective 2023-03-22 00:00 UTC & End of zero fees for BTCUSDT spot\\
+A2, A3 & Spot fee page, archived 2020-11-06 and 2021-11-03 & Spot fee schedule before 2021-12-21\\
+V21 & Announcement, effective 2021-12-21 & VIP program upgrade\\
+V23 & Announcement, account switch between 2023-06-29 02:00 and 06:00 UTC & VIP3+ spot fee reduction\\
+V24 & Announcement of 2024-10-07, effective before 2024-10-14 06:00 UTC & VIP3--9 spot fee update\\
+F19 & Announcement, effective 2019-12-20 & USD-margined futures fee update\\
+FA20, FA23 & Futures fee page, archived 2020-10-03 and 2023-05-31 & Perpetual fee schedule\\
+FAQ24 & Futures fee FAQ, archived 2024-02-20 and 2024-12-05 & Fee calculation\\
+\bottomrule\end{tabular}
+\end{table}
+\subsection{Funding rates}
+Settled funding rates average \num{p81.funding.P1.mean} bp per eight-hour settlement before the zero-fee window and \num{p81.funding.P2.mean} (P2), \num{p81.funding.P3.mean} (P3) and \num{p81.funding.2026.mean} bp (2026) afterwards (Table~\ref{tab:funding-stats}); the table is based on \num{p81.funding.P1.n}, \num{p81.funding.P2.n}, \num{p81.funding.P3.n} and \num{p81.funding.2026.n} settlements over \num{p81.funding.P1.days}, \num{p81.funding.P2.days}, \num{p81.funding.P3.days} and \num{p81.funding.2026.days} days, and Section~\ref{sec:data-sources} cites it for the eight-hourly funding rates.
+\input{tables/tab_funding_stats}
+\FloatBarrier
+\subsection{Missing prices, coverage and event counts}
+This section supports the rules for missing prices of Section~\ref{sec:method-missing} and the target definitions of Section~\ref{sec:method-targets}. Figure~\ref{fig:coverage} shows the share of seconds in which both markets have a VWAP; coverage is lowest in 2020, the training year. Over 2020--2025 the calendar contains \num{data.calendar_seconds} seconds, and both VWAPs exist in \num{data.both_vwap_seconds} of them (\num{data.both_vwap_share}), and in \num{p66.y2020.both_share}, \num{p66.P1.both_share}, \num{p66.P2.both_share}, \num{p66.P3.both_share} and \num{p66.y2026.both_share} of seconds in 2020, P1, P2, P3 and 2026 (Table~\ref{tab:data-summary}). The rules for a second without trades are in Section~\ref{sec:method-missing}; Table~\ref{tab:missing} gives the three exceptions.
+
+Under a stricter input rule, in which the past prices may be at most one second old, the OLS keeps \num{p50.summary.K1_retained_share_h5} of the signal events, and its pooled spot-leg normalized-scale IC at $h=5$ is \num{p50.D.K1.h5.Y_cs_norm.ic} against \num{p50.D.K5S.h5.Y_cs_norm.ic} under the five-second rule. Both ICs are computed on the signal events with the events labeled balanced included, which the main tables exclude; this is why the five-second value is \num{p50.D.K5S.h5.Y_cs_norm.ic} here and \num{p89.od.O23.spot.2021-2025.ic} in the main tables (Table~\ref{tab:baselines}). The two samples differ, so the comparison is descriptive.
+
+Zeros enter the targets in two ways. A target is set to zero when no trade occurs after the event start (no-trade zero), and a return is a genuine zero when a trade occurs at an unchanged price. The hit rate excludes both kinds, so the events that remain in its denominator are the share given in Table~\ref{tab:zero-share}. At $h=5$ the no-trade zeros are rare, and genuine zeros are the larger group, \num{p94.zero.2021-2025.h5.spot.share_zero_true} of the spot legs in 2021--2025 and \num{p94.zero.2026.h5.spot.share_zero_true} in 2026. At $h=1$ the no-trade zeros of the spot leg are \num{p94.zero.2021-2025.h1.spot.share_zero_nofill} of the events in 2021--2025 and \num{p94.zero.2026.h1.spot.share_zero_nofill} in 2026. Because the no-trade zeros are so rare at $h=5$, their treatment is unlikely to change the main results, an inference from these shares, since we ran no separate test; at $h=1$ the larger share matters only for the robustness results. Shares are of the signal events of each sample, balanced events excluded; the other periods are in \path{results/2026-12-08_zero_share/tables/zero_share.csv}.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Shares of events with a zero target at $h=5$ and with a zero no-trade target at $h=1$, by leg and sample (signal events, balanced events excluded). No-trade zero: no trade after the event start. Genuine zero: a trade at an unchanged price. Denominator: events in the hit-rate denominator, those with a nonzero realized outcome. The no-trade columns carry four decimals because the $h=5$ shares are below 0.04\%.}\label{tab:zero-share}
+\begin{tabular}{llrrrr}\toprule
+Sample & Leg & No-trade zero, $h=5$ & Genuine zero, $h=5$ & Denominator, $h=5$ & No-trade zero, $h=1$\\\midrule
+2021--2025 & Spot & \num{p94.zero.2021-2025.h5.spot.share_zero_nofill} & \num{p94.zero.2021-2025.h5.spot.share_zero_true} & \num{p94.zero.2021-2025.h5.spot.hit_denominator_share} & \num{p94.zero.2021-2025.h1.spot.share_zero_nofill}\\
+2021--2025 & Perpetual & \num{p94.zero.2021-2025.h5.perp.share_zero_nofill} & \num{p94.zero.2021-2025.h5.perp.share_zero_true} & \num{p94.zero.2021-2025.h5.perp.hit_denominator_share} & \num{p94.zero.2021-2025.h1.perp.share_zero_nofill}\\
+2026 (held out) & Spot & \num{p94.zero.2026.h5.spot.share_zero_nofill} & \num{p94.zero.2026.h5.spot.share_zero_true} & \num{p94.zero.2026.h5.spot.hit_denominator_share} & \num{p94.zero.2026.h1.spot.share_zero_nofill}\\
+2026 (held out) & Perpetual & \num{p94.zero.2026.h5.perp.share_zero_nofill} & \num{p94.zero.2026.h5.perp.share_zero_true} & \num{p94.zero.2026.h5.perp.hit_denominator_share} & \num{p94.zero.2026.h1.perp.share_zero_nofill}\\
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_coverage.pdf}
+\caption{Share of seconds with a VWAP in both markets, by month, January 2020 to November 2026. Gray: the zero-fee window (P2); blue: the held-out months of 2026.}\label{fig:coverage}
+\end{figure}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Exceptions to the missing-price rules of Section~\ref{sec:method-missing}.}\label{tab:missing}
+\begin{tabular}{L{6.4cm}L{7.8cm}}\toprule
+Situation & Treatment\\\midrule
+No qualifying past price & The event is dropped from the signal sample\\
+No trade between the event second and $t_i+h$ & The return is zero and the event is kept\\
+Delayed entry without a VWAP in the entry second & The delayed target is missing; the event is dropped from the delayed-entry analysis\\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Events by year, and initial deviation $D$ (bp) in 2021--2025.}\label{tab:data-year}
+\begin{tabular}{lrrrrrr}\toprule
+Year & All events & Signal events & Perp.-led share & 10th pct.\ $D$ & Median $D$ & 90th pct.\ $D$\\\midrule
+2020 & \num{data.all_events_year_2020} & \num{data.events_year_2020} & \num{data.perpshare_year_2020} & --- & --- & ---\\
+2021 & \num{data.all_events_year_2021} & \num{data.events_year_2021} & \num{data.perpshare_year_2021} & \num{p47.D.2021.D_q10} & \num{p47.D.2021.D_q50} & \num{p47.D.2021.D_q90}\\
+2022 & \num{data.all_events_year_2022} & \num{data.events_year_2022} & \num{data.perpshare_year_2022} & \num{p47.D.2022.D_q10} & \num{p47.D.2022.D_q50} & \num{p47.D.2022.D_q90}\\
+2023 & \num{data.all_events_year_2023} & \num{data.events_year_2023} & \num{data.perpshare_year_2023} & \num{p47.D.2023.D_q10} & \num{p47.D.2023.D_q50} & \num{p47.D.2023.D_q90}\\
+2024 & \num{data.all_events_year_2024} & \num{data.events_year_2024} & \num{data.perpshare_year_2024} & \num{p47.D.2024.D_q10} & \num{p47.D.2024.D_q50} & \num{p47.D.2024.D_q90}\\
+2025 & \num{data.all_events_year_2025} & \num{data.events_year_2025} & \num{data.perpshare_year_2025} & \num{p47.D.2025.D_q10} & \num{p47.D.2025.D_q50} & \num{p47.D.2025.D_q90}\\
+\bottomrule\end{tabular}
+\tabnote{The perpetual-led share is the share of all events of the year, with balanced events in the denominator. 2020 is the training year. The $D$ quantiles are those of the signal events of each year in 2021--2025, balanced events included. The table stops at 2025 because the held-out 2026 row is in Table~\ref{tab:periods}, which has its $D$ quantiles; 2020 has none because it is the training year.}
+\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Signal events by period. Signal events pass the input rule of Section~\ref{sec:method-missing} at $h=5$. $D$ is the deviation size in bp. Shares are of signal events, with balanced events in the denominator; ``Form.\ $\le1$ s'' is the share of events whose gap opens within one second. Period dates are in Section~\ref{sec:data-sources}.}\label{tab:periods}
+\begin{tabular}{lrrrrrr}\toprule
+Period & Signal events & Median $D$ & 90th pct.\ $D$ & Perp.-led & Spot-led & Form.\ $\le1$ s\\\midrule
+P1 & \num{p63.P1.signal_events} & \num{p63.P1.D_q50} & \num{p63.P1.D_q90} & \num{p63.P1.perp_share} & \num{p63.P1.spot_share} & \num{p63.P1.form_le1_share}\\
+P2 (zero-fee window) & \num{p63.P2.signal_events} & \num{p63.P2.D_q50} & \num{p63.P2.D_q90} & \num{p63.P2.perp_share} & \num{p63.P2.spot_share} & \num{p63.P2.form_le1_share}\\
+P3 & \num{p63.P3.signal_events} & \num{p63.P3.D_q50} & \num{p63.P3.D_q90} & \num{p63.P3.perp_share} & \num{p63.P3.spot_share} & \num{p63.P3.form_le1_share}\\
+\quad P3a & \num{p63.P3a.signal_events} & \num{p63.P3a.D_q50} & \num{p63.P3a.D_q90} & \num{p63.P3a.perp_share} & \num{p63.P3a.spot_share} & \num{p63.P3a.form_le1_share}\\
+\quad P3b & \num{p63.P3b.signal_events} & \num{p63.P3b.D_q50} & \num{p63.P3b.D_q90} & \num{p63.P3b.perp_share} & \num{p63.P3b.spot_share} & \num{p63.P3b.form_le1_share}\\
+\quad P3c & \num{p63.P3c.signal_events} & \num{p63.P3c.D_q50} & \num{p63.P3c.D_q90} & \num{p63.P3c.perp_share} & \num{p63.P3c.spot_share} & \num{p63.P3c.form_le1_share}\\
+2021--2025 & \num{p63.all.signal_events} & \num{p63.all.D_q50} & \num{p63.all.D_q90} & \num{p63.all.perp_share} & \num{p63.all.spot_share} & \num{p63.all.form_le1_share}\\
+2026 (held out) & \num{p64.y2026.signal_events} & \num{p64.y2026.D_q50} & \num{p64.y2026.D_q90} & \num{p63.y2026.perp_share} & \num{p63.y2026.spot_share} & \num{p64.y2026.form_le1_share}\\
+\bottomrule\end{tabular}
+\end{table}
+\FloatBarrier
+
+Table~\ref{tab:data-year} counts the events of the catalogue by year and Table~\ref{tab:periods} the signal events by period.
+\FloatBarrier
+\subsection{Formation of the deviation}
+This section supports the statement of Section~\ref{sec:method-leader} that the two legs' movements account for most of the deviation. The deviation is almost entirely the sum of the two markets' movements from the anchor to the event second: $W^S+W^P$ is on average \num{p71.B.all.price_share} of $D$, and the rest is the offset between the anchor and the level at the event (Table~\ref{tab:formation}). The spot movement is not positive in \num{p71.B.ws_nonpos_share} of the events and the perpetual movement in \num{p71.B.wp_nonpos_share}, but they are never both non-positive, so the spot share $q$ is always defined; \num{p71.B.gap_share} of the events form across at least one second without a price.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Mean components of the deviation (bp unless stated) by period, all events of 2021--2025: movements of spot ($W^S$) and perpetual ($W^P$) from the anchor to the event second, the offset between anchor level and event level, and the time the gap took to open. P3 appears as P3a--P3c; the result file covers 2021--2025, so the table has no pooled P3 column and no 2026 column.}\label{tab:formation}
+\input{tables/tab_formation}
+\end{table}
+\FloatBarrier
+\subsection{Price increment}
+This section supports the minimum price increment cited in Section~\ref{sec:data-prices}. A bid--ask bounce moves a trade price between the bid and the ask, a distance of at least one price increment. In the Binance trade records of 1--7 January of each year, the smallest price difference between consecutive different trade prices (the empirical price increment) is 0.01 or 0.10 USDT, between \num{p76.tick.min_bp} and \num{p76.tick.max_bp} bp, and at most \num{p76.tick.max_over_d10} of the 10th percentile of the initial deviation (Table~\ref{tab:tick}). The increment is a lower bound for the quoted spread, so the table describes the discreteness of trade prices.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Empirical price increment of Binance BTCUSDT trade prices, 1--7 January of each year, in USDT and bp, and as a share of the 10th percentile of the initial deviation $D$ (\num{p47.D.all.D_q10} bp, the 2021--2025 quantile used for every year). In perpetual 2023 the daily minima differ (0.03 to 0.10 USDT); the most frequent value is shown.}\label{tab:tick}
+\input{tables/tab_tick}
+\end{table}

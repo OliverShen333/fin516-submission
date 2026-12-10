@@ -1,0 +1,31 @@
+\section{Data}\label{sec:data}
+\subsection{Sources, fees and periods}\label{sec:data-sources}
+We obtain aggregate-trade records for the BTCUSDT spot market and the USDT-margined BTCUSDT perpetual contract from Binance's public archive \citep{BinancePublicData}; the local sample covers January 2020 to November 2026 (completeness: Appendix~\ref{app:data}), together with the eight-hourly settled funding rates of the perpetual (Table~\ref{tab:funding-stats}, Appendix~\ref{app:data}).\footnote{The script, ledger entries and result files behind every figure, table and number are listed in Appendix~\ref{app:sources}.} Both prices are quoted in USDT (a dollar-pegged stablecoin) per BTC. The archive contains executed trades only. It has no quotes and no order-book depth, so bid--ask spreads and slippage cannot be measured and are omitted from the cost comparison in Section~\ref{sec:res-trading}.
+
+Trading costs come from Binance's announced fee schedules (Appendix~\ref{app:data}). A market order (taker fill) costs a retail account \num{p47.cost.retail_outside.spot} bp on spot and \num{p47.cost.retail_outside.perp} bp on the perpetual, and the highest VIP tier \num{p47.cost.VIP9_outside.spot} and \num{p47.cost.VIP9_outside.perp} bp. Binance charged no trading fees on its BTCUSDT spot market from 2022-07-08 14:00 UTC until 2023-03-22 00:00 UTC.\footnote{Dates are taken from Binance announcements, listed in Appendix~\ref{app:data}.} Spot fees before 2021-12-21 hold only if the archived schedules were continuous and perpetual fees after early June 2023 are unknown, so costs outside the window for those years are scenarios.
+
+The zero-fee window splits the data into three periods: P1 before the window (2021-01-01 to 2022-07-07), P2 the window (2022-07-08 to 2023-03-21) and P3 after it (2023-03-22 to 2025-12-31). When we study consistency over time we split P3 into the rest of 2023 (P3a), 2024 (P3b) and 2025 (P3c). P2 starts at midnight and so includes the 14 hours before the window opens; the fee-segment results of Section~\ref{sec:res-trading} use the exact times. January to November 2026 is held out as a test (Section~\ref{sec:method-oos}).
+
+\subsection{Prices and the basis}\label{sec:data-prices}
+For each market $M\in\{S,P\}$ (spot, perpetual) and each UTC second $t$, the price $M_t$ is the volume-weighted average price (VWAP) of the trades in that second: total price times quantity divided by total quantity. Averaging the trades of a second reduces, but does not remove, the bid--ask bounce of single trades, and the smallest price increment of the trade records on the days we checked is at most \num{p76.tick.max_bp} bp, far below the median deviation of \num{p47.D.all.D_q50} bp, so discreteness of single trade prices cannot account for deviations of that size (Appendix~\ref{app:data}). A second without trades has a missing VWAP; such seconds are common, especially in 2020 (Appendix~\ref{app:data}, Figure~\ref{fig:coverage}), and Section~\ref{sec:method-missing} explains how we handle them. The basis is the log price ratio in bp,
+\begin{equation}
+b_t=10^4\ln\!\left(P_t/S_t\right),
+\label{eq:basis}
+\end{equation}
+which is positive when the perpetual trades above spot.
+
+\subsection{Summary statistics}\label{sec:data-periods}
+Table~\ref{tab:data-summary} summarizes the data by period. Coverage is lowest in 2020, which we use only for training. Spot trading is much more active inside the zero-fee window, while perpetual turnover is the larger in every period, about twice spot turnover in P2 and six to nine times in P1, P3 and 2026.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Data by period. ``Both prices'' is the share of seconds with a VWAP in both markets; $b$ is the basis in bp over those seconds. ``Records'' are aggregate-trade records per day in millions and ``USDT'' is turnover per day in billions.}\label{tab:data-summary}
+\begin{tabular}{lrrrrrrrr}\toprule
+ & & \multicolumn{3}{c}{Basis $b$ (bp)} & \multicolumn{2}{c}{Spot per day} & \multicolumn{2}{c}{Perpetual per day}\\\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Period & Both prices & 10th & Median & 90th & Records & USDT & Records & USDT\\\midrule
+2020 (training) & \num{p66.y2020.both_share} & \num{p66.y2020.basis_q10} & \num{p66.y2020.basis_q50} & \num{p66.y2020.basis_q90} & \num{p67.y2020.spot_records} & \num{p67.y2020.spot_usdt} & \num{p67.y2020.perp_records} & \num{p67.y2020.perp_usdt}\\
+P1 (before) & \num{p66.P1.both_share} & \num{p66.P1.basis_q10} & \num{p66.P1.basis_q50} & \num{p66.P1.basis_q90} & \num{p67.P1.spot_records} & \num{p67.P1.spot_usdt} & \num{p67.P1.perp_records} & \num{p67.P1.perp_usdt}\\
+P2 (zero-fee window) & \num{p66.P2.both_share} & \num{p66.P2.basis_q10} & \num{p66.P2.basis_q50} & \num{p66.P2.basis_q90} & \num{p67.P2.spot_records} & \num{p67.P2.spot_usdt} & \num{p67.P2.perp_records} & \num{p67.P2.perp_usdt}\\
+P3 (after) & \num{p66.P3.both_share} & \num{p66.P3.basis_q10} & \num{p66.P3.basis_q50} & \num{p66.P3.basis_q90} & \num{p67.P3.spot_records} & \num{p67.P3.spot_usdt} & \num{p67.P3.perp_records} & \num{p67.P3.perp_usdt}\\
+2021--2025 & \num{p66.all.both_share} & \num{p66.all.basis_q10} & \num{p66.all.basis_q50} & \num{p66.all.basis_q90} & \num{p67.all.spot_records} & \num{p67.all.spot_usdt} & \num{p67.all.perp_records} & \num{p67.all.perp_usdt}\\
+2026 & \num{p66.y2026.both_share} & \num{p66.y2026.basis_q10} & \num{p66.y2026.basis_q50} & \num{p66.y2026.basis_q90} & \num{p67.y2026.spot_records} & \num{p67.y2026.spot_usdt} & \num{p67.y2026.perp_records} & \num{p67.y2026.perp_usdt}\\
+\bottomrule\end{tabular}
+\end{table}

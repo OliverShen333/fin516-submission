@@ -1,0 +1,37 @@
+[
+  {
+    "original": "results/2026-12-02_ic_metrics/tables/period_metrics.csv",
+    "copy": "stored_results/2026-12-02_ic_metrics/tables/period_metrics.csv",
+    "kind": "CSV text metadata"
+  },
+  {
+    "original": "results/2026-12-03_regime_events/events.csv",
+    "copy": "stored_results/2026-12-03_regime_events/events.csv",
+    "kind": "CSV text metadata"
+  },
+  {
+    "original": "results/2026-12-05_net_returns_grid/tables/any_positive_net.csv",
+    "copy": "stored_results/2026-12-05_net_returns_grid/tables/any_positive_net.csv",
+    "kind": "CSV text metadata"
+  },
+  {
+    "original": "results/2026-12-05_net_returns_grid/tables/gross_net_grid.csv",
+    "copy": "stored_results/2026-12-05_net_returns_grid/tables/gross_net_grid.csv",
+    "kind": "CSV text metadata"
+  },
+  {
+    "original": "results/2026-12-05_rerun23_lead_stability/tables/E_clean_vs_random.csv",
+    "copy": "stored_results/2026-12-05_rerun23_lead_stability/tables/E_clean_vs_random.csv",
+    "kind": "CSV text metadata"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_desc/tables/range_comparisons.csv",
+    "copy": "stored_results/2026-12-06_oos2026_desc/tables/range_comparisons.csv",
+    "kind": "CSV text metadata"
+  },
+  {
+    "original": "results/2026-12-06_oos2026_run/tables/trading_drill.csv",
+    "copy": "stored_results/2026-12-06_oos2026_run/tables/trading_drill.csv",
+    "kind": "CSV text metadata"
+  }
+]

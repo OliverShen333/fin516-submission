@@ -1,0 +1,16 @@
+{
+  "verification_route": "replication/rebuild.py",
+  "pages": [
+    40,
+    40
+  ],
+  "main_end_pages": [
+    14,
+    14
+  ],
+  "text_pixel_table_differences": 0,
+  "ledger_identical": true,
+  "regenerated_macros": 1973,
+  "elapsed_seconds": 61.7,
+  "comparison": "replication_comparison.json"
+}

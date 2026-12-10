@@ -1,0 +1,16 @@
+% Number macros. Every number reported in the text is written \num{id}.
+% Lookup: ledger macro \<ledgerprefix><id> from ledger/ledger_macros.tex (stage 2: empty prefix, macro = id),
+% (2) otherwise a visible ?? and a LaTeX warning. Ledger rows with status=pending print in bold brackets.
+% ADAPTER: once paper/ledger/README.md fixes the macro naming rule, change \ledgerprefix
+% (or the \csname line below) here. No section file needs to change.
+\makeatletter
+\newcommand{\ledgerprefix}{}
+\InputIfFileExists{ledger/ledger_macros.tex}{}{}
+\newcommand{\num}[1]{%
+  \ifcsname \ledgerprefix #1\endcsname\csname \ledgerprefix #1\endcsname
+  \else\textbf{??}\PackageWarning{numbers}{Missing number #1}\fi}
+\InputIfFileExists{ledger_ci_macros.tex}{}{}
+\newcommand{\numci}[1]{\ifcsname ci:#1\endcsname\csname ci:#1\endcsname\else\textbf{??}\PackageWarning{numbers}{Missing interval #1}\fi}
+\makeatother
+% Visible placeholder for a figure or table that is not built yet.
+\newcommand{\figplaceholder}[2]{\begin{center}\fbox{\parbox[c][#1][c]{.92\linewidth}{\centering\small\textit{#2}}}\end{center}}

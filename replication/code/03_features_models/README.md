@@ -1,0 +1,127 @@
+# Walk-forward models
+
+Inputs: K5S event features, 12 training months, 3,600-second purge.
+
+Outputs: Monthly OLS, boosted-tree and five-seed MLP predictions; general-model predictions.
+
+Runtime: Final23 recorded window runtime 452-1,008 seconds; 635-second median, 60 windows, 42.9033 CPU hours. Queue time excluded.
+
+Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+
+Copied scripts:
+
+- `code/03_features_models/collinearity_v6/aggregate_v4_original.py`
+- `code/03_features_models/collinearity_v6/aggregate_v6.py`
+- `code/03_features_models/collinearity_v6/diagnostics.py`
+- `code/03_features_models/collinearity_v6/prepare.py`
+- `code/03_features_models/collinearity_v6/signal_wf_v4_original.py`
+- `code/03_features_models/collinearity_v6/signal_wf_v6.py`
+- `code/03_features_models/final23_diag/aggregate.py`
+- `code/03_features_models/final23_diag/cached_hist.py`
+- `code/03_features_models/final23_diag/common.py`
+- `code/03_features_models/final23_diag/engine.py`
+- `code/03_features_models/final23_diag/evaluate.py`
+- `code/03_features_models/final23_diag/fast_bootstrap.py`
+- `code/03_features_models/final23_diag/fast_parity.py`
+- `code/03_features_models/final23_diag/formation.py`
+- `code/03_features_models/final23_diag/fundcoef.py`
+- `code/03_features_models/final23_diag/independent.py`
+- `code/03_features_models/final23_diag/interactions.py`
+- `code/03_features_models/final23_diag/merge_extra.py`
+- `code/03_features_models/final23_diag/oos20k.py`
+- `code/03_features_models/final23_diag/post_pilot.py`
+- `code/03_features_models/final23_diag/predict.py`
+- `code/03_features_models/final23_diag/repair_ale.py`
+- `code/03_features_models/final23_diag/rolling_ci.py`
+- `code/03_features_models/final23_diag/signal_wf_v9_original.py`
+- `code/03_features_models/final23_diag/window.py`
+- `code/03_features_models/final23_models/acceptance.py`
+- `code/03_features_models/final23_models/cache_check.py`
+- `code/03_features_models/final23_models/cached_hist.py`
+- `code/03_features_models/final23_models/common.py`
+- `code/03_features_models/final23_models/eval_bundle.py`
+- `code/03_features_models/final23_models/eval_mlp.py`
+- `code/03_features_models/final23_models/evaluate.py`
+- `code/03_features_models/final23_models/fit_trees.py`
+- `code/03_features_models/final23_models/fit_window.py`
+- `code/03_features_models/final23_models/freeze.py`
+- `code/03_features_models/final23_models/merge.py`
+- `code/03_features_models/final23_models/merge_mlp.py`
+- `code/03_features_models/final23_models/mlp.py`
+- `code/03_features_models/final23_models/month.py`
+- `code/03_features_models/final23_models/select_arch.py`
+- `code/03_features_models/final23_models/selection_then_pilot.py`
+- `code/03_features_models/final23_models/signal_wf_v9_original.py`
+- `code/03_features_models/general23/analyze18.py`
+- `code/03_features_models/general23/archive_check.py`
+- `code/03_features_models/general23/aux23.py`
+- `code/03_features_models/general23/barrier23.py`
+- `code/03_features_models/general23/cached_hist.py`
+- `code/03_features_models/general23/check18.py`
+- `code/03_features_models/general23/compare23.py`
+- `code/03_features_models/general23/cont18.py`
+- `code/03_features_models/general23/defs18.py`
+- `code/03_features_models/general23/driver23.py`
+- `code/03_features_models/general23/eval18.py`
+- `code/03_features_models/general23/event_template.py`
+- `code/03_features_models/general23/fit14.py`
+- `code/03_features_models/general23/fit18.py`
+- `code/03_features_models/general23/fit23.py`
+- `code/03_features_models/general23/general_template.py`
+- `code/03_features_models/general23/linecheck_server.py`
+- `code/03_features_models/general23/merge18.py`
+- `code/03_features_models/general23/metric_kernel.py`
+- `code/03_features_models/general23/month23.py`
+- `code/03_features_models/general23/naive18.py`
+- `code/03_features_models/general23/parity18.py`
+- `code/03_features_models/general23/pilot_check.py`
+- `code/03_features_models/general23/precision.py`
+- `code/03_features_models/general23/report_figs.py`
+- `code/03_features_models/general23/sens18.py`
+- `code/03_features_models/general23/setup23.py`
+- `code/03_features_models/general23/smoke23.py`
+- `code/03_features_models/general_build.py`
+- `code/03_features_models/gmlp23/accept.py`
+- `code/03_features_models/gmlp23/archive_check.py`
+- `code/03_features_models/gmlp23/common.py`
+- `code/03_features_models/gmlp23/cont18.py`
+- `code/03_features_models/gmlp23/driver23.py`
+- `code/03_features_models/gmlp23/eval18.py`
+- `code/03_features_models/gmlp23/event_template.py`
+- `code/03_features_models/gmlp23/fit14.py`
+- `code/03_features_models/gmlp23/general_template.py`
+- `code/03_features_models/gmlp23/linecheck_server.py`
+- `code/03_features_models/gmlp23/metric_kernel.py`
+- `code/03_features_models/gmlp23/mlp.py`
+- `code/03_features_models/gmlp23/parity.py`
+- `code/03_features_models/gmlp23/precision.py`
+- `code/03_features_models/gmlp23/run.py`
+- `code/03_features_models/oos2026/acceptance.py`
+- `code/03_features_models/oos2026/composition.py`
+- `code/03_features_models/oos2026/consistency.py`
+- `code/03_features_models/oos2026/descriptive.py`
+- `code/03_features_models/oos2026/descriptive_acceptance.py`
+- `code/03_features_models/oos2026/diagnostics.py`
+- `code/03_features_models/oos2026/evaluate.py`
+- `code/03_features_models/oos2026/fit.py`
+- `code/03_features_models/oos2026/metrics.py`
+- `code/03_features_models/oos2026/pilot.py`
+- `code/03_features_models/oos2026/pipeline.py`
+- `code/03_features_models/oos2026/prepare.py`
+- `code/03_features_models/oos2026/references.py`
+- `code/03_features_models/oos2026/safety.py`
+- `code/03_features_models/oos2026/supervise.py`
+- `code/03_features_models/oos2026/trading.py`
+- `code/03_features_models/oos2026/validate_trade.py`
+- `code/03_features_models/rerun23_models/aggregate.py`
+- `code/03_features_models/rerun23_models/causal_pilot.py`
+- `code/03_features_models/rerun23_models/common.py`
+- `code/03_features_models/rerun23_models/d_tolerance.py`
+- `code/03_features_models/rerun23_models/final.py`
+- `code/03_features_models/rerun23_models/finish_legacy.py`
+- `code/03_features_models/rerun23_models/gate.py`
+- `code/03_features_models/rerun23_models/legacy_tables.py`
+- `code/03_features_models/rerun23_models/legacy_window.py`
+- `code/03_features_models/rerun23_models/path_acceptance.py`
+- `code/03_features_models/rerun23_models/pilot_final.py`
+- `code/03_features_models/rerun23_models/reproduce.py`

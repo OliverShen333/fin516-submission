@@ -1,0 +1,8 @@
+feature_set,key,value,source_file,source_row,source_column
+final23,o23_follow_bp_ic,0.3269223135762438,period_metrics.csv,1386,ic
+final23,lasso_follow_bp_delta_ic,-0.0005279188644923,period_metrics.csv,1390,delta_ic
+final23,lasso_follow_bp_delta_ic_lo,-0.0006706091980357,period_metrics.csv,1390,delta_ic_lo
+final23,lasso_follow_bp_delta_ic_hi,-0.0003782780844699,period_metrics.csv,1390,delta_ic_hi
+final23,registered_core_n,0.0,B_core_criteria.csv,sum,core
+final23,pruned_features_n,22.0,../features_pruned.json,0,features.length
+final23,K1_retained_share_h5,0.9655031424352235,D_pooled.csv,ratio,n

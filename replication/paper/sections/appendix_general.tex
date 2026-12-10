@@ -1,0 +1,26 @@
+\FloatBarrier
+\section{Prediction outside deviation events}\label{app:general}
+\subsection{General models}
+This appendix supports Section~\ref{sec:general}, which asks whether the forecastability of the repair also holds at ordinary seconds. The \emph{general models} forecast the repair of the two physical legs (spot and perpetual, direction-oriented, in bp, $h=5$) at ordinary seconds. Eligible seconds are those with both prices and a valid level and fluctuation; their features, listed in Table~\ref{tab:genfeatures}, are built from prices up to the end of second $t$ in the same way as for events, with the running values $d_t$ and $\sigma_t$ of second $t$ in place of the event-frozen quantities and without variables that depend on the event clock. A general tree and a general neural network (MLP) are trained on every fifth calendar second of the twelve preceding months (the grid), with the last 3,600 seconds purged. Both train on a thinned subsample of the grid: every second with $|z|\ge2$, seconds with $1\le|z|<2$ whose clock time is a multiple of 20 seconds, and any second whose clock time is a multiple of 50 seconds. The \emph{event-trained tree} is the event model of the main text applied to the grid. Each forecast month is evaluated on the grid seconds and, separately, on its event seconds.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Features of the general models at second $t$, defined as in Table~\ref{tab:features} unless stated.}\label{tab:genfeatures}
+\begin{tabular}{L{2.5cm}L{4.4cm}L{6.0cm}}\toprule
+Group & Names & Definition\\\midrule
+Deviation & \texttt{log\_absd}, \texttt{log\_sigma}, \texttt{sign} & $\ln\max(D_t,0.01)$ with $D_t=|b_t-\mu_t|$, $\ln\sigma_t$, and the direction $s_t=\mathrm{sign}(b_t-\mu_t)$\\
+Recent returns & \texttt{s1\_1s}, \dots, \texttt{s5\_1s}, \texttt{p1\_1s}, \dots, \texttt{p5\_1s} & The ten lagged one-second returns of the two legs, oriented by $s_t$ and in bp, as in Table~\ref{tab:features}\\
+Driver & \texttt{q}, \texttt{drv\_spot}, \texttt{drv\_perp} & Spot share of the positive movements from the running anchor and the indicators $q\ge2/3$ and $q\le1/3$\\
+Formation & \texttt{ws}, \texttt{wp}, \texttt{log\_since} & Movement of each leg from the running anchor to second $t$, positive when it widens the gap and in bp, as in the event model; $\ln(1+$ seconds since the anchor$)$\\
+Funding & \texttt{fund}, \texttt{fund\_x\_sign}, \texttt{near30}, \texttt{log\_to\_settle} & As in Table~\ref{tab:features}\\
+\bottomrule\end{tabular}
+\end{table}
+
+The IC is computed in six bins of $|z|$: $[0,1)$, $[1,2)$, $[2,3)$, $[3,4)$, $[4,6)$ and $[6,\infty)$ (Figure~\ref{fig:general}). A local linear fit regresses the IC of bins of width 0.25 between $|z|=3$ and 5, weighted by their numbers of seconds, on $|z|$ with a change of intercept and slope at 4; intervals use day blocks of 7 days and 9,999 replications, re-estimating the bins within each replicate. The event-minus-grid comparison uses four bins of $|z|$ above 4: $[4,4.5)$, $[4.5,5)$, $[5,6)$ and $[6,\infty)$.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_general.pdf}
+\caption{IC rises with the standardized deviation for the general tree (blue, solid; band: 95\% day-block interval), the general neural network (green, dotted) and the event-trained tree applied to all seconds (orange, dashed). $h=5$, bp, repair-direction targets of the spot leg (a) and perpetual leg (b), bins of $|z|$; the event region is $|z|\ge4$. Thin lines with markers: 2021--2025; wide light lines: the held-out months of 2026.}\label{fig:general}
+\end{figure}
+\subsection{Results}
+The IC of the general tree rises monotonically with $|z|$ (Figure~\ref{fig:general}, which also draws the held-out months of 2026), and the local test finds no jump at the event threshold $|z|=4$: the jump in the IC is \num{p47.z.T1.cs.jump} \numci{p47.z.T1.cs.jump} for the tree and \num{p47.z.M1.cs.jump} \numci{p47.z.M1.cs.jump} for the neural network on the spot leg, and \num{p47.z.T1.cp.jump} \numci{p47.z.T1.cp.jump} and \num{p47.z.M1.cp.jump} \numci{p47.z.M1.cp.jump} on the perpetual leg; every interval includes zero.
+
+In the four fine bins above $|z|=4$, the interval of the event-minus-grid IC difference excludes zero in \num{p47.z.T1.evgrid.excl0} of \num{p47.z.T1.evgrid.cells} comparisons for the tree and in \num{p47.z.M1.evgrid.excl0} of \num{p47.z.M1.evgrid.cells} for the neural network (four bins and two legs). The general tree is above the general neural network in all twelve comparisons (six bins and two legs): the paired IC difference, neural network minus tree, ranges from \num{p47.z.M1minusT1.min} to \num{p47.z.M1minusT1.max}, with its 95\% interval below zero in \num{p47.z.M1minusT1.n_ci_below0} of \num{p47.z.M1minusT1.n_bins} comparisons. The paired differences with their intervals are in \texttt{results/2026-12-05\_gmlp23/tables/mlp\_vs\_t1.csv}.

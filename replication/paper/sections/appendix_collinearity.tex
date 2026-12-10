@@ -1,0 +1,46 @@
+\clearpage
+\FloatBarrier
+\section{Feature redundancy and funding controls}\label{app:collinearity}
+\subsection{Collinearity and OLS attribution}
+This subsection supports Section~\ref{sec:res-sources}, where the driver and formation groups add little because their features overlap with the recent returns. Several features carry overlapping information. The variance-inflation factors and condition numbers below are computed on the normalized-scale features. In the final set, \num{p50.C.K5S.h5.norm.vif_ge10_features} features have a median variance-inflation factor of at least 10, and the condition number of the correlation matrix across the 60 training windows ranges from \num{p50.C.K5S.h5.norm.condition_after_min} to \num{p50.C.K5S.h5.norm.condition_after_max}. The median correlation of the formation movement and the latest one-second return is \num{app.corr_s1_1s_spot_push} for the spot leg and \num{app.corr_p1_1s_perp_push} for the perpetual leg, the two movements correlate at \num{app.corr_perp_push_spot_push}, and the driver indicator and the spot share $q$ at \num{app.corr_drv_perp_q}. On the normalized scale, removing the deviation group lowers the $R^2$ of the trees by \num{p47.grp.cs.D.DEV.dr2} percentage points for the spot leg and \num{p47.grp.cp.D.DEV.dr2} for the perpetual leg, against \num{p47.grp.cs.D.MOMENTUM.dr2} and \num{p47.grp.cp.D.MOMENTUM.dr2} for the recent returns; in bp the deviation group adds \num{p47.grp.cs.bp.DEV.dr2} percentage points for the spot leg and \num{p47.grp.cp.bp.DEV.dr2} for the perpetual leg, while the recent returns add \num{p47.grp.cs.bp.MOMENTUM.dr2} and \num{p47.grp.cp.bp.MOMENTUM.dr2}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_models.pdf}
+\caption{The recent-returns and deviation groups account for most of the forecasting power, and the driver group matters in OLS on the bp scale. $R^2$ lost when one feature group is removed and the model refitted, $h=5$, with 95\% day-block intervals. Trees (a, b, e, f) and OLS (c, d, g, h), normalized scale (a, c, e, g) and bp (b, d, f, h), in 2021--2025 (a--d) and in the held-out months of 2026 (e--h).}\label{fig:models}
+\end{figure}
+Table~\ref{tab:attrib} gives two attributions of the out-of-sample $R^2$ of the OLS for the spot-leg bp target, 2021--2025, $h=5$ (the attributions for all 23 features and the other targets are in \path{results/2026-12-05_final23_diag/tables/pooled_oos_attribution.csv}). The Shapley contribution allocates the gain of the full model over the empty model (the training-window mean) among the features, so that the contributions of all features add up to that gain and the information that correlated features share is divided between them. The unique contribution is the loss in $R^2$ when the feature is removed and the model refitted; it excludes what a correlated substitute carries, and unique contributions do not add up to the gain. The $R^2$ of this attribution uses a denominator that adds, over the forecast months, the sums of squares around each month's own mean, so it differs from the $R^2$ against the pooled sample mean of Eq.~\eqref{eq:r2}, and the empty model has a negative $R^2$ on this benchmark.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{OLS attribution of the out-of-sample $R^2$ in percentage points: spot-leg bp target, $h=5$, 2021--2025. Shapley contribution relative to the empty model, and unique contribution (drop-one, refitted).}\label{tab:attrib}
+\begin{tabular}{lrr}\toprule
+Feature & Shapley contribution & Unique contribution\\\midrule
+Perpetual-led indicator & \num{p47.attr.drv_perp.phi} & \num{p47.attr.drv_perp.u}\\
+Spot share $q$ & \num{p47.attr.q.phi} & \num{p47.attr.q.u}\\
+Spot-led indicator & \num{p47.attr.drv_spot.phi} & \num{p47.attr.drv_spot.u}\\
+Latest spot return & \num{p47.attr.s1_1s.phi} & \num{p47.attr.s1_1s.u}\\
+Latest perpetual return & \num{p47.attr.p1_1s.phi} & \num{p47.attr.p1_1s.u}\\
+Spot movement $W^S$ & \num{p47.attr.spot_push.phi} & \num{p47.attr.spot_push.u}\\
+Perpetual movement $W^P$ & \num{p47.attr.perp_push.phi} & \num{p47.attr.perp_push.u}\\
+\bottomrule\end{tabular}
+\tabnote{The seven features shown are the driver variables, the two latest returns and the two formation movements, the groups whose members substitute for each other (the table is not comparable with the $R^2$ totals of the main text); all 23 features are in the source file, so the Shapley column sums to less than the gain of the full model. A feature can have a large Shapley and a small unique contribution when correlated substitutes carry the same information.}
+\end{table}
+\FloatBarrier
+\subsection{Funding features}
+This subsection supports the statement of Section~\ref{sec:res-sources} that funding changes the IC by less than 0.001.
+Removing the funding features from the OLS changes the IC by less than 0.001 and the $R^2$ by less than 0.01 percentage points for both legs on both scales (Table~\ref{tab:funding}). A few of the 95\% intervals exclude zero, but the changes are very small.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Effect of removing the funding features from the OLS, $h=5$, 2021--2025: $\Delta$ is the value of the full OLS minus the value without the funding features, for IC and for $R^2$ (percentage points), with 95\% day-block intervals.}\label{tab:funding}
+\begin{tabular}{lrrrr}\toprule
+Target & $\Delta$IC & Interval & $\Delta R^2$ (pp) & Interval\\\midrule
+Spot leg, bp & \num{p47.fundols.Y_cs_bps.dic} & \numci{p47.fundols.Y_cs_bps.dic} & \num{p47.fundols.Y_cs_bps.dr2} & \numci{p47.fundols.Y_cs_bps.dr2}\\
+Perpetual leg, bp & \num{p47.fundols.Y_cp_bps.dic} & \numci{p47.fundols.Y_cp_bps.dic} & \num{p47.fundols.Y_cp_bps.dr2} & \numci{p47.fundols.Y_cp_bps.dr2}\\
+Spot leg, normalized & \num{p47.fundols.Y_cs_norm.dic} & \numci{p47.fundols.Y_cs_norm.dic} & \num{p47.fundols.Y_cs_norm.dr2} & \numci{p47.fundols.Y_cs_norm.dr2}\\
+Perpetual leg, normalized & \num{p47.fundols.Y_cp_norm.dic} & \numci{p47.fundols.Y_cp_norm.dic} & \num{p47.fundols.Y_cp_norm.dr2} & \numci{p47.fundols.Y_cp_norm.dr2}\\
+\bottomrule\end{tabular}
+\tabnote{A negative $\Delta$ means the OLS without funding features scores higher. IC differences are below 0.001 and $R^2$ differences below 0.01 percentage points; some pointwise 95\% intervals exclude zero, but the magnitudes are very small. The sum and the difference of the two legs are in \path{results/2026-12-05_final23_diag/tables/funding_ols_h5.csv}.}
+\end{table}
+\subsection{Finer feature groups in OLS}
+This subsection refines Figure~\ref{fig:models} for OLS as a supplementary diagnostic. Table~\ref{tab:ols-fine} uses signal events with balanced events included, whereas Figure~\ref{fig:models} excludes them, so the table is not an exact decomposition of the group losses of the figure. Table~\ref{tab:ols-fine} splits the groups of Figure~\ref{fig:models} for OLS and gives the $R^2$ lost when each part is removed and the model refitted (2021--2025, $h=5$). No single part carries a group: removing one lag block, one of the deviation variables or one of the two driver parts costs little, because the remaining features hold the same information. The exception is $\ln D$ for the perpetual leg on the normalized scale, where $D$ is the denominator of the target. The driver group as a whole costs more in Figure~\ref{fig:models} than $q$ or the two indicators separately do here, which is consistent with substitution between them.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{OLS: $R^2$ lost (percentage points) when a part of a feature group is removed and the model refitted, 2021--2025, $h=5$, signal events with balanced events included. Negative values mean that the model without the part scores higher.}\label{tab:ols-fine}
+\input{tables/tab_ols_fine}
+\end{table}

@@ -1,0 +1,16 @@
+\section{Conclusion}\label{sec:conclusion}
+We asked which market contributes more to opening the gap when the Binance BTCUSDT spot and perpetual prices diverge sharply, and whether the repair that follows is predictable enough to trade at a profit. The perpetual usually opens the gap, except while spot trading is free, and the follower supplies most of the repair within five seconds, while the leader often keeps moving away from repair. The perpetual leads \num{p63.P1.perp_share} of the events before the zero-fee window on spot trading, \num{p63.P2.perp_share} inside it and \num{p63.P3.perp_share} after it, which we attribute to its lower trading cost. Its returns also add more to the forecast of the spot repair than the spot's returns add to the forecast of the perpetual repair, in spot-led events in every period and in perpetual-led events except inside the window and in the rest of 2023 (P3a), where the 95\% interval of the difference includes zero.
+
+\smallskip
+The repair can be forecast: boosted trees reach an IC of \num{p85.leg.T23.dev.bp.spot.ic} for the spot price and \num{p85.leg.T23.dev.bp.perp.ic} for the perpetual price in bp at five seconds, and \num{p85.leg.T23.oos.bp.spot.ic} and \num{p85.leg.T23.oos.bp.perp.ic} in the held-out 2026 months, positive in all 11 months. The recent returns and the size of the deviation carry most of the forecasting power, and funding adds negligible power at a horizon of seconds. In bp the spot leg is forecast better than the perpetual leg, except in the zero-fee window (Section~\ref{sec:res-legs}). On the normalized scale OLS falls behind the trees mostly because dividing by the deviation turns the unscaled features into products with its inverse, which a linear model cannot represent (Section~\ref{sec:res-sources}).
+
+\smallskip
+The gross return of the forecast falls short of the fees, for three reasons: the deviations are small, with a median of \num{p63.all.D_q50} bp against round-trip costs of 3.4 to 28 bp; they shrink over the years; and after the earliest entry, the next second, predictability drops sharply. With the forecast threshold at 2 bp the gross mean is \num{p52.all.T23.5.1.2.all.retail_dated.mean_g} bp (2021--2025), while the net mean at top-tier fees stays negative because the 3.4 bp cost applies only inside the zero-fee window and the lowest cost outside it is 11.4 bp, and none of the tested combinations of the two-leg taker trade with an entry delay of one or two seconds and at least 1,000 events has a positive net mean in either sample.
+
+\smallskip
+\emph{Future work.} The approach could be improved in three ways.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item Quote and order-book data would measure spreads, slippage and depth, so that costs are measured directly.
+\item Message-level timestamps would allow leadership tests below one second.
+\item Other exchanges and pairs would show whether the fee-regime pattern is specific to Binance.
+\end{itemize}

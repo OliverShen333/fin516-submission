@@ -1,0 +1,284 @@
+[
+  {
+    "template": "slurm/binance_tick.sbatch",
+    "source": "code/binance_tick/compute.sbatch",
+    "directory": "code/binance_tick",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/block_sens.sbatch",
+    "source": "code/block_sens/run.sbatch",
+    "directory": "code/block_sens",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/collinearity_v6.sbatch",
+    "source": "code/collinearity_v6/run.sbatch",
+    "directory": "code/collinearity_v6",
+    "allocation": "--ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/convergence_v12.sbatch",
+    "source": "code/convergence_v12/run.sbatch",
+    "directory": "code/convergence_v12",
+    "allocation": "--partition=all,gpu; --ntasks=1; --cpus-per-task=2; --mem=5G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/cumret.sbatch",
+    "source": "code/cumret/run.sbatch",
+    "directory": "code/cumret",
+    "allocation": "--partition=all; --qos=short; --time=00:30:00; --ntasks=1; --cpus-per-task=1; --mem=4G"
+  },
+  {
+    "template": "slurm/delay23.sbatch",
+    "source": "code/delay23/run.sbatch",
+    "directory": "code/delay23",
+    "allocation": "--partition=all; --ntasks=1; --cpus-per-task=4; --mem=8G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/delay23_monthly.sbatch",
+    "source": "code/delay23_monthly/run.sbatch",
+    "directory": "code/delay23_monthly",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=8G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/event_def_sens.sbatch",
+    "source": "code/event_def_sens/run.sbatch",
+    "directory": "code/event_def_sens",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=12G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/events_v12.sbatch",
+    "source": "code/events_v12/run.sbatch",
+    "directory": "code/events_v12",
+    "allocation": "--partition=all,gpu; --ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/ffill_entry.sbatch",
+    "source": "code/ffill_entry/run.sbatch",
+    "directory": "code/ffill_entry",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=6G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/final23_diag.sbatch",
+    "source": "code/final23_diag/run.sbatch",
+    "directory": "code/final23_diag",
+    "allocation": "--partition=all,class; --ntasks=1; --cpus-per-task=1; --mem=10G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/final23_models.sbatch",
+    "source": "code/final23_models/run.sbatch",
+    "directory": "code/final23_models",
+    "allocation": "--partition=all; --ntasks=1; --cpus-per-task=4; --mem=16G; --time=01:00:00; --qos=short"
+  },
+  {
+    "template": "slurm/general23.sbatch",
+    "source": "code/general23/run23.sbatch",
+    "directory": "code/general23",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=32G; --time=03:00:00"
+  },
+  {
+    "template": "slurm/general_v14.sbatch",
+    "source": "code/general_v14/run.sbatch",
+    "directory": "code/general_v14",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=12G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/gmlp23.sbatch",
+    "source": "code/gmlp23/job.sbatch",
+    "directory": "code/gmlp23",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=24G; --time=02:00:00"
+  },
+  {
+    "template": "slurm/lead_d_base.sbatch",
+    "source": "code/lead_d_base/aggregate.sbatch",
+    "directory": "code/lead_d_base",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=6G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/leg_data.sbatch",
+    "source": "code/leg_data/run.sbatch",
+    "directory": "code/leg_data",
+    "allocation": "--partition=class; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:45:00"
+  },
+  {
+    "template": "slurm/missing_v4.sbatch",
+    "source": "code/missing_v4/run.sbatch",
+    "directory": "code/missing_v4",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=8G; --time=00:30:00; --qos=short"
+  },
+  {
+    "template": "slurm/models_v13.sbatch",
+    "source": "code/models_v13/run.sbatch",
+    "directory": "code/models_v13",
+    "allocation": "--partition=all,gpu; --ntasks=1; --cpus-per-task=2; --mem=12G; --time=01:00:00; --qos=short"
+  },
+  {
+    "template": "slurm/net_grid.sbatch",
+    "source": "code/net_grid/run.sbatch",
+    "directory": "code/net_grid",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:45:00"
+  },
+  {
+    "template": "slurm/od_interact.sbatch",
+    "source": "code/od_interact/run.sbatch",
+    "directory": "code/od_interact",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=8G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/ols_groups.sbatch",
+    "source": "code/ols_groups/run.sbatch",
+    "directory": "code/ols_groups",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=12G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/oos2026.sbatch",
+    "source": "code/oos2026/run.sbatch",
+    "directory": "code/oos2026",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=12G; --time=02:00:00"
+  },
+  {
+    "template": "slurm/p2_spotled.sbatch",
+    "source": "code/p2_spotled/run.sbatch",
+    "directory": "code/p2_spotled",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=12G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/pred_fall.sbatch",
+    "source": "code/pred_fall/run.sbatch",
+    "directory": "code/pred_fall",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=8G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/ratio_robust.sbatch",
+    "source": "code/ratio_robust/run.sbatch",
+    "directory": "code/ratio_robust",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/referee_pkg1.sbatch",
+    "source": "code/referee_pkg1/run.sbatch",
+    "directory": "code/referee_pkg1",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=16G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/referee_pkg2.sbatch",
+    "source": "code/referee_pkg2/run.sbatch",
+    "directory": "code/referee_pkg2",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=16G; --time=02:00:00"
+  },
+  {
+    "template": "slurm/rerun23_lead.sbatch",
+    "source": "code/rerun23_lead/run.sbatch",
+    "directory": "code/rerun23_lead",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/rerun23_models.sbatch",
+    "source": "code/rerun23_models/run.sbatch",
+    "directory": "code/rerun23_models",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=12G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/role_lags.sbatch",
+    "source": "code/role_lags/run.sbatch",
+    "directory": "code/role_lags",
+    "allocation": "--partition=class; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/scale_diag.sbatch",
+    "source": "code/scale_diag/run.sbatch",
+    "directory": "code/scale_diag",
+    "allocation": "--partition=class; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=8G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/slopes_direct.sbatch",
+    "source": "code/slopes_direct/run.sbatch",
+    "directory": "code/slopes_direct",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=16G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/supp23.sbatch",
+    "source": "code/supp23/run.sbatch",
+    "directory": "code/supp23",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=2; --mem=8G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/zero_share.sbatch",
+    "source": "code/zero_share/run.sbatch",
+    "directory": "code/zero_share",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/2026-12-06_data_summary.sbatch",
+    "source": "results/2026-12-06_data_summary/compute.sbatch",
+    "directory": "results/2026-12-06_data_summary",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=1; --mem=16G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/code.sbatch",
+    "source": "results/2026-12-06_oos2026_run/code/run.sbatch",
+    "directory": "results/2026-12-06_oos2026_run/code",
+    "allocation": "--partition=all; --qos=short; --ntasks=1; --cpus-per-task=4; --mem=12G; --time=02:00:00"
+  },
+  {
+    "template": "slurm/data.sbatch",
+    "source": "legacy/sbatch/all_month_prices.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=6G; --time=01:00:00"
+  },
+  {
+    "template": "slurm/events.sbatch",
+    "source": "legacy/sbatch/signal_dataset_build.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=16G; --time=00:30:00"
+  },
+  {
+    "template": "slurm/rms_features.sbatch",
+    "source": "legacy/sbatch/slurm/stage2_rms_features.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:20:00"
+  },
+  {
+    "template": "slurm/rms_catalogue.sbatch",
+    "source": "legacy/sbatch/slurm/stage2_rms_catalogue.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=8G; --time=00:20:00"
+  },
+  {
+    "template": "slurm/rms_outcomes.sbatch",
+    "source": "legacy/sbatch/slurm/stage2_rms_outcomes.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:20:00"
+  },
+  {
+    "template": "slurm/formation.sbatch",
+    "source": "legacy/sbatch/slurm/stage3_formation.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=4G; --time=00:20:00"
+  },
+  {
+    "template": "slurm/formation_aggregate.sbatch",
+    "source": "legacy/sbatch/slurm/stage3_formation_aggregate.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=12G; --time=00:20:00"
+  },
+  {
+    "template": "slurm/continuous_monthly.sbatch",
+    "source": "legacy/sbatch/slurm/stage3_continuous_monthly.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--qos=short; --ntasks=1; --cpus-per-task=1; --mem=3G; --time=00:31:00"
+  },
+  {
+    "template": "slurm/continuous_prepare.sbatch",
+    "source": "legacy/sbatch/slurm/stage3_continuous_prepare.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=3G; --time=00:10:00"
+  },
+  {
+    "template": "slurm/funding_prepare.sbatch",
+    "source": "legacy/sbatch/slurm/stage3_funding_prepare.sbatch",
+    "directory": "legacy/scripts",
+    "allocation": "--ntasks=1; --cpus-per-task=1; --mem=8G; --time=00:10:00"
+  }
+]

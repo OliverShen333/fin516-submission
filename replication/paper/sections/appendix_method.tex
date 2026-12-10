@@ -1,0 +1,83 @@
+\FloatBarrier
+\section{Notation, feature definitions and estimation}\label{app:method}
+\subsection{Notation}
+This table supports the notation of Sections~\ref{sec:method-events} to~\ref{sec:method-trading}.
+\begin{longtable}{lL{11.2cm}}
+\caption{Symbols in the order of first use.}\label{tab:symbols}\\
+\toprule Symbol & Meaning\\\midrule\endfirsthead
+\multicolumn{2}{l}{\small Table~\thetable\ (continued)}\\\toprule Symbol & Meaning\\\midrule\endhead
+\bottomrule\endfoot
+\endlastfoot
+$M\in\{S,P\}$ & Market: spot, perpetual\\
+$S_t,P_t$ & One-second VWAP of spot, perpetual in second $t$ (USDT per BTC)\\
+$b_t$ & Basis $10^4\ln(P_t/S_t)$ in bp\\
+$\mu_t,\sigma_t$ & Local center (half-life 10 s) and RMS residual scale (half-life 2 s) of the basis over the previous 120 s\\
+$\mathcal H_t$ & Observed seconds in the 120-second lookback since the last reset\\
+$i,t_i$ & Event index and its trigger second\\
+$d_i,D_i,s_i$ & Signed deviation at $t_i$, its size $D_i=|d_i|$ in bp, and its sign\\
+$\sigma_i$ & Residual scale $\sigma_{t_i}$ frozen at the trigger second (code name \texttt{sigma0}, feature $\ln\sigma_i$); $z_i=D_i/\sigma_i$ for the events, while the general models use the running $z_t=|d_t|/\sigma_t$\\
+$a_i$ & Formation anchor: latest second before $t_i$ inside the $2\sigma$ band\\
+$W^S_i,W^P_i,q_i$ & Price movements of the legs toward the deviation (bp); spot share of the positive movements\\
+$h$ & Horizon in seconds\\
+$r^M_{i,h}$ & Leg return in bp from $t_i$ to the target price\\
+$CS_{i,h},CP_{i,h}$ & Repair-direction movement of spot, perpetual (bp)\\
+$F_{i,h},L_{i,h}$ & Repair contribution (bp) of the follower leg and of the leader leg of event $i$ (Section~\ref{sec:method-targets}); the subscripts distinguish $L_{i,h}$ from the entry delay $L$\\
+$\rho^M_{i,k}$ & Lagged one-second return of leg $M$, $k=1,\dots,5$, oriented by $s_i$ (formula in Table~\ref{tab:features}), in bp (bp regressions) or divided by $D_i$ (normalized regressions)\\
+$\hat y_i$ & Out-of-sample forecast of the target $y_i$\\
+IC, rank IC, $R^2$ & Pooled Pearson and Spearman correlation of $\hat y$ and $y$ in a sample, and the out-of-sample $R^2$ against the mean of the evaluated sample (Section~\ref{sec:method-metrics}, Eq.~\eqref{eq:r2})\\
+$L$ & Entry delay in seconds\\
+$CS^{(L)}_{i,h},CP^{(L)}_{i,h}$ & Repair-direction movement of each leg measured from the VWAP at $t_i+L$ to the latest VWAP at or before $t_i+L+h$ (bp)\\
+$\hat x_i$ & Trade-selection forecast $\widehat{CS}^{(L)}_{i,h}+\widehat{CP}^{(L)}_{i,h}$ in bp; events with $\hat x_i\ge\theta$ are selected at the forecast threshold $\theta$ (bp)\\
+$f_S,f_P,\kappa$ & Taker fee per fill on spot and perpetual (bp), and the four-fill cost $2f_S+2f_P$\\
+$g_i$ & Gross return of a delayed trade in bp of single-leg notional, Eq.~\eqref{eq:gross}\\
+\bottomrule\end{longtable}
+\subsection{Event-model features}
+All features are known at the signal second, and this subsection gives the definitions behind the five feature groups of Section~\ref{sec:method-features}. Table~\ref{tab:features} defines the features of the event models. The \emph{general models} of Appendix~\ref{app:general} use the corresponding features at ordinary seconds (Table~\ref{tab:genfeatures}).
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Event-model features, 23 in all, one row per feature name (the five lags of each market share one row). All are known at the end of the trigger second $t_i$. $s_i$ is the direction of the deviation, $D_i$ its size in bp, $\sigma_i$ the local fluctuation in bp, $a_i$ the anchor second and $W^S_i$, $W^P_i$ the movements of the two legs (Section~\ref{sec:method-events}). In the normalized regressions the returns and the movements are divided by $D_i$; the other features are the same in both scales.}\label{tab:features}
+\begin{tabular}{L{1.9cm}L{2.6cm}L{9.3cm}}\toprule
+Group & Feature & Definition\\\midrule
+Deviation & \texttt{log\_D} & $\ln D_i$, the log of the deviation size $D_i=|b_{t_i}-\mu_i|$ in bp\\
+ & \texttt{log\_sigma0} & $\ln\sigma_i$, the log of the local fluctuation of the basis in bp, frozen at the trigger second\\
+ & \texttt{sign} & $s_i=\operatorname{sign}(b_{t_i}-\mu_i)$: $+1$ when the basis is above its local level $\mu_i$ (the perpetual is rich relative to the local basis level), $-1$ when it is below\\
+\addlinespace
+Recent returns & \texttt{s1\_1s}, \dots, \texttt{s5\_1s} & Spot return of the $k$-th latest second, $k=1,\dots,5$: $\rho^S_{i,k}=s_i\,10^4\ln(S_{t_i-k+1}/S_{t_i-k})$ in bp (divided by $D_i$ in the normalized regressions); $k=1$ is the trigger second itself. Multiplying by $s_i$ makes a positive spot return a move that narrows the gap and a positive perpetual return a move that widens it. Prices are filled forward as in Section~\ref{sec:method-missing}\\
+ & \texttt{p1\_1s}, \dots, \texttt{p5\_1s} & The same for the perpetual: $\rho^P_{i,k}=s_i\,10^4\ln(P_{t_i-k+1}/P_{t_i-k})$\\
+\addlinespace
+Driver & \texttt{q} & $q_i=\max(W^S_i,0)/[\max(W^S_i,0)+\max(W^P_i,0)]$, the spot share of the positive movements that opened the gap\\
+ & \texttt{drv\_spot} & Indicator of a spot-led event, $\mathbf{1}\{q_i\ge2/3\}$\\
+ & \texttt{drv\_perp} & Indicator of a perpetual-led event, $\mathbf{1}\{q_i\le1/3\}$; both indicators are zero in balanced events\\
+\addlinespace
+Formation & \texttt{spot\_push} & $W^S_i=-s_i10^4\ln(S_{t_i}/S_{a_i})$, the movement of spot between the anchor and the trigger second that widens the gap, in bp (divided by $D_i$ in the normalized regressions)\\
+ & \texttt{perp\_push} & $W^P_i=s_i10^4\ln(P_{t_i}/P_{a_i})$, the same for the perpetual\\
+ & \texttt{log\_form\_s} & $\ln(1+t_i-a_i)$, the log of one plus the number of seconds the gap took to open\\
+\addlinespace
+Funding & \texttt{fund} & Last settled funding rate of the perpetual in bp, available 60 seconds after each of the three daily settlements (a missing value is filled with the training median and flagged, as for every feature)\\
+ & \texttt{fund\_x\_sign} & \texttt{fund} multiplied by $s_i$\\
+ & \texttt{near30} & Indicator that the next settlement is at most 30 minutes (1,800 seconds) away\\
+ & \texttt{log\_to\_settle} & $\ln(1+\text{seconds to the next settlement})$\\
+\bottomrule\end{tabular}
+\end{table}
+\FloatBarrier
+\subsection{Training windows, trees and neural network}
+This subsection gives the estimation details behind Section~\ref{sec:method-wf}.
+For a forecast month, the outer training window is the twelve preceding months. Inside it, candidate models are fitted on the first ten months and compared on the last two (the selection months); the chosen model is then refitted on all twelve months (Figure~\ref{fig:walkforward}). OLS and the regressions of Section~\ref{sec:method-lead} have no tuned quantities and are fitted on the twelve months directly. Events whose start lies within 3,600 seconds of the end of a window are dropped before the next window begins, both between the inner training and selection months and between the outer window and the forecast month; this margin is far larger than the longest target horizon (60 seconds in the horizon analysis, plus the entry delay in the trading analysis). Preprocessing (median filling with a missing flag, clipping at the 0.5th and 99.5th percentiles, standardization) is estimated on the inner training months when candidates are fitted and re-estimated on all twelve months for the final model; training targets are clipped at their 1st and 99th percentiles in the same way, and forecast-month targets are left as they are.
+Table~\ref{tab:grids} gives the tuning grids. The trees take the number of boosting rounds with the smallest squared error on the selection months, and the final model uses that number of rounds; no random validation split is used. The neural network has one network with two outputs, one per leg, for each scale. Its layers, dropout and weight decay are chosen once on 2020 data and then fixed, its number of epochs is chosen on the selection months of each forecast month, and five seeds are averaged.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_walkforward.pdf}
+\caption{Walk-forward estimation. Each forecast month is predicted by a model fitted on the twelve preceding months: ten months fit the candidate models (blue), the last two select among them (orange), and the window then moves forward one month.}\label{fig:walkforward}
+\end{figure}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Tuning grids of the trees and the neural net.}\label{tab:grids}
+\begin{tabular}{L{2.6cm}L{11.6cm}}\toprule
+Model & Grid (all other settings fixed)\\\midrule
+Trees & (learning rate, max.\ leaves, depth) $\in\{(.05,8,4),(.08,16,4),(.05,32,6),(.08,32,6),(.05,64,8),(.08,64,8)\}$, chosen each month with the number of rounds; min.\ leaf 200, L2 penalty 100, at most 600 rounds, early stopping after three checks without improvement on the two selection months\\
+Neural net & Chosen once on 2020: hidden layers $\{[64,64],[128,128],[128,64,32]\}$, dropout $\{0,0.1\}$, weight decay $\{10^{-5},10^{-3}\}$; SiLU, Adam (learning rate $10^{-3}$), batch 4096. Chosen each month on the selection months: number of epochs, at most 60 with patience 5, and up to 120 for the bp scale at $h=1$ when 60 epochs are reached\\
+\bottomrule\end{tabular}
+\end{table}
+\subsection{Bootstrap, labels and targets}
+The bootstrap of Section~\ref{sec:method-metrics} resamples the observed days of a sample, so days without events are not drawn. For every day we store the sufficient statistics of the metrics: the number of events, the sums of the realized repair $y$, the forecast $\hat y$, $y^2$, $\hat y^2$ and $y\hat y$ (for the IC), the corresponding sums of ranks (for the rank IC), and the sums of the squared forecast errors and of the squared errors of the benchmark (for $R^2$). A replicate draws $\lceil n/b\rceil$ starting days at random among the $n-b+1$ possible starts, joins blocks of $b$ consecutive observed days, cuts the result to $n$ days, sums the daily statistics and recomputes the metric from the sums. The block length is $b=3$ days for monthly samples and $b=7$ days for periods, with other lengths in Appendix~\ref{app:sensitivity}. There are 9,999 replications, the intervals are the 2.5th and 97.5th percentiles, differences between models or feature sets use the same draws for both, and the seed is recorded in the replication files for each analysis. The forecasts are held fixed, so the intervals are conditional on the trained models and on the settings chosen, and they are pointwise, without adjustment for the number of comparisons.
+
+The anchor $a_i$ of the leader label uses the running values of the level and the fluctuation estimated at each earlier second, whereas the event itself is measured against the values frozen at $t_i$. The sensitivity of the results to the cuts on $q_i$ is in Appendix~\ref{app:sensitivity}.
+
+The two target prices of an event may come from different seconds, and $CS+CP=s_i(b_{t_i}-b_{t_i+h})$ holds when $b_{t_i+h}$ is formed from them. The gross returns of the economic tables are simple returns of the legs, related to the log returns used in training by $e^{r}-1$.

@@ -1,0 +1,15 @@
+group,n_cells,n_flag,share,feature_set
+"A boundary events (E14, E22)",34,15,0.4412,legacy
+B events whose windows include boundary months,187,63,0.3369,legacy
+"C events with clean windows, excluding M3",406,9,0.0222,legacy
+"C events with clean windows, M3",87,32,0.3678,legacy
+"Random months with clean windows, excluding M3",224,10,0.0446,legacy
+"Random months with clean windows, M3",48,8,0.1667,legacy
+"Random months, all 22 months, all series",374,39,0.1043,legacy
+"A boundary events (E14, E22)",34,16,0.4706,final23
+B events whose windows include boundary months,187,60,0.3209,final23
+"C events with clean windows, excluding M3",406,9,0.0222,final23
+"C events with clean windows, M3",87,32,0.3678,final23
+"Random months with clean windows, excluding M3",224,11,0.0491,final23
+"Random months with clean windows, M3",48,8,0.1667,final23
+"Random months, all 22 months, all series",374,41,0.1096,final23

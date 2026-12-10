@@ -1,0 +1,5 @@
+scenario,cost_bp,spot_taker_bp,perp_taker_bp,confidence,coverage,confidence_detail
+retail_outside,28.0,10.0,4.0,early spot low; later documented rows high,"2021 to zero start, and 2023-03-22 to 2023-06-01; early continuity conditional; later perpetual UNKNOWN","Before 2021-12-21 06:00 UTC: spot low, perpetual high, continuity conditional; later complete intervals high."
+retail_zero,8.0,0.0,4.0,high,2022-07-08 14:00 UTC to 2023-03-22 00:00 UTC,Spot and perpetual high over the exact zero-fee window.
+VIP9_outside,11.4,4.0,1.7,early spot low; later documented rows high,"2021-01 to 2022-07-08 14:00 UTC, and 2023-03-22 to 2023-06-01; early continuity conditional; later VIP perpetual UNKNOWN; numeric intervals from binance_fees/scenarios.md","Before 2021-12-21 06:00 UTC: spot low, perpetual high, continuity conditional; later complete intervals high."
+VIP9_zero,3.4,0.0,1.7,high,2022-07-08 14:00 UTC to 2023-03-22 00:00 UTC,Spot and perpetual high over the exact zero-fee window.

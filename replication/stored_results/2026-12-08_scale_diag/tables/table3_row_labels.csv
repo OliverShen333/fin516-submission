@@ -1,0 +1,22 @@
+model,label,row_order
+dev_only,Deviation only,1
+ln_D_only,ln D only,2
+ln_sigma_only,ln sigma only,3
+sign_only,Direction only,4
+ret_only,Returns only,5
+lag1_only,Latest return of each market,6
+spot_lags_only,Five spot lags,7
+perp_lags_only,Five perpetual lags,8
+leader_lags_only,Five leader lags,9
+follower_lags_only,Five follower lags,10
+funding_only,Funding only,11
+dev_ret,Deviation and returns,12
+O23,OLS all features,13
+ols_spline,OLS nonlinear in D/sigma,14
+dev_inter,Separate slopes: deviation,15
+ret_inter,Separate slopes: returns,16
+dev_ret_inter,Separate slopes: deviation and returns,17
+ols_inter,Separate slopes: all features,18
+ols_inter_spline,Separate slopes: nonlinear D/sigma,19
+T23,Trees,20
+N23,Neural net,21

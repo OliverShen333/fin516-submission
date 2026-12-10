@@ -1,0 +1,276 @@
+{
+  "dpi": 144,
+  "reference_sha256": "c52085213ad9c7f9a6c3872b2a2892b253da25b42681268f64517049f379d73d",
+  "rebuilt_sha256": "d0d0a831ae0480ecbb5b02983c90f3d1dab1fccddde7211348f9b19860786cb2",
+  "pages": [
+    40,
+    40
+  ],
+  "boundary_pages": [
+    "14",
+    "14"
+  ],
+  "text_different_pages": [],
+  "page_pixels": {
+    "1": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "2": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "3": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "4": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "5": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "6": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "7": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "8": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "9": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "10": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "11": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "12": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "13": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "14": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "15": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "16": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "17": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "18": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "19": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "20": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "21": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "22": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "23": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "24": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "25": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "26": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "27": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "28": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "29": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "30": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "31": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "32": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "33": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "34": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "35": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "36": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "37": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "38": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "39": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "40": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    }
+  },
+  "figures": {
+    "figures/fig_calibration.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_conv.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_coverage.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_general.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_gross.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_horizon.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_lead_ic.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_models.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_monthly_legs.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_regime.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    },
+    "figures/fig_walkforward.pdf": {
+      "same_shape": true,
+      "changed_pixels": 0,
+      "max_channel_difference": 0
+    }
+  },
+  "table_differences": [],
+  "ledger_identical": true,
+  "tex_source_identical": true
+}

@@ -1,0 +1,23 @@
+# Claims and evidence
+
+The abstract and Section 5 are the ground truth. Numeric entries below are copied from the register, with its original precision. IC is a pooled Pearson correlation. The fee explanation is an interpretation of observational evidence.
+
+| Claim | Statement and key number | Paper object and location | Ledger ids or prefix | Computational source |
+|---|---|---|---|---|
+| Event sample | The RMS2 catalogue contains 1,908,426 events in 2020-2025; 2020 supplies training data. | Table 12 (tab:data-year, page 17) | `data.events_raw_catalogue` | `code/02_events/legacy/stage2_rms_full.py` |
+| Leadership and fees | The perpetual-led shares before, during and after the zero spot-fee window are 55.8%, 8.3%, 85.1%. The lower-cost interpretation is observational. | Figure 1 (fig:regime, page 7) | `p63.P1.perp_share; p63.P2.perp_share; p63.P3.perp_share` | `code/01_data/data_summary/compute.py` |
+| Repair roles | The follower supplies most repair; after March 2023 the leader generally moves away from repair. The distribution and ratio-of-sums estimators are shown separately. | Figure 2 (fig:conv, page 8); Table 37 (tab:ratio-sens, page 34) | `p60.conv.*; p77.conv.*` | `code/05_sensitivity/ratio_robust/compute.py` |
+| Cross-market forecast gains | Perpetual returns usually add more to the spot-repair forecast; spot-led events show this in each period. Perpetual-led P2 and P3a have difference intervals including zero. | Figure 3 (fig:lead-ic, page 8); Table 26 (tab:lead-detail, page 27) | `p91.leadD.B1.*` | `code/05_sensitivity/lead_d_base/compute.py` |
+| Development forecasts | Five-second boosted-tree ICs in bp are 0.416 for spot and 0.330 for perpetual. | Table 2 (tab:models, page 9) | `p85.leg.T23.dev.bp.spot.ic; p85.leg.T23.dev.bp.perp.ic` | `code/05_sensitivity/leg_data/run.py` |
+| Held-out forecasts | Held-out January-November 2026 tree ICs are 0.426 and 0.350. | Table 2 (tab:models, page 9) | `p85.leg.T23.oos.bp.spot.ic; p85.leg.T23.oos.bp.perp.ic` | `code/05_sensitivity/leg_data/run.py` |
+| Monthly persistence | The 2026 leg forecasts have positive monthly ICs in all 11 months. | Figure 4 (fig:monthly, page 9) | `p85.mon.*` | `code/05_sensitivity/leg_data/run.py` |
+| Physical legs | The spot leg is more predictable in bp except inside the zero-fee window; the period and event-type splits show the qualification. | Table 3 (tab:period, page 10); Table 4 (tab:legs-events, page 10) | `p85.per.*; p85.tt.*` | `code/05_sensitivity/leg_data/run.py` |
+| Forecast information | Recent returns and deviation size provide most forecast information. | Figure 9 (fig:models, page 28); Table 27 (tab:attrib, page 29); Table 5 (tab:baselines, page 11) | `p47.grp.*; p47.attr.*; p86.t3.*` | `code/03_features_models/final23_diag/aggregate.py` |
+| Funding information | Removing funding from OLS changes five-second IC by less than 0.001. | Table 28 (tab:funding, page 29) | `p47.fundols.*` | `code/03_features_models/final23_diag/merge_extra.py` |
+| Normalized targets | OLS loses much of its normalized-scale gap because division by D creates products of unscaled features with 1/D. Adding inverse-D products closes more than half of the tree gap. | Table 22 (tab:od-products, page 24); Table 5 (tab:baselines, page 11) | `p89.od.*; p86.t3.*` | `code/05_sensitivity/od_interact/run.py` |
+| Deviation size | The median initial deviation is 1.048417 bp, and deviations shrink over time. | Figure 1 (fig:regime, page 7); Table 1 (tab:data-summary, page 3) | `p63.all.D_q50; p63.*` | `code/01_data/data_summary/compute.py` |
+| Entry delay | Earliest modeled entry is the next second; predictability and gross returns fall sharply after delay. | Figure 5 (fig:gross, page 12); Table 33 (tab:bridge, page 32) | `p47.g.*; p71.C1.*` | `code/04_trading/delay23/fit.py` |
+| Gross return | For the 2 bp forecast threshold, the 2021-2025 tree gross mean is 3.41 bp; dated top-tier costs leave a negative net mean. | Table 6 (tab:grid, page 13); Figure 5 (fig:gross, page 12) | `p52.all.T23.5.1.2.all.retail_dated.mean_g; p47.cost.*` | `code/04_trading/net_grid/compute.py` |
+| Net feasibility | No tested one- or two-second-delay specification with at least 1,000 events has a positive net mean in either sample. The largest positive-net development cell at delay >=1 has 85 events. Costs span 3.4-28 bp; 3.4 applies only in the zero-fee window. | Table 6 (tab:grid, page 13) | `p92.posnet.maxn; p52.*; p58.*; p47.cost.*` | `code/04_trading/net_grid/compute.py` |
+
+Source cells, estimator definitions and caveats are in `paper/ledger/ledger.csv`; MANIFEST.csv maps each object to its asset generator and copied stored input. The conclusions do not establish a causal fee effect or an executable portfolio backtest.

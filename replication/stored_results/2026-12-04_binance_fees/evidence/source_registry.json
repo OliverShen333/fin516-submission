@@ -1,0 +1,382 @@
+{
+  "A0": {
+    "id": "A0",
+    "title": "Spot fee schedule, archived 2019-12-11",
+    "url": "https://www.binance.com/en/fee/schedule",
+    "archive_url": "https://web.archive.org/web/20191211100242id_/https://www.binance.com/en/fee/schedule",
+    "quote": "Maker / Taker BNB 25% off",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/schedule_20191211.html",
+    "note": ""
+  },
+  "A1": {
+    "id": "A1",
+    "title": "Spot fee schedule, archived 2020-01-04",
+    "url": "https://www.binance.com/en/fee/schedule",
+    "archive_url": "https://web.archive.org/web/20200104084532id_/https://www.binance.com/en/fee/schedule",
+    "quote": "Maker / Taker BNB 25% off",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/schedule_20200104.html",
+    "note": ""
+  },
+  "A2": {
+    "id": "A2",
+    "title": "Spot fee schedule, archived 2020-11-06",
+    "url": "https://www.binance.com/en/fee/trading",
+    "archive_url": "https://web.archive.org/web/20201106001704id_/https://www.binance.com/en/fee/trading",
+    "quote": "Maker / Taker BNB 25% off",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/spot_20201106.html",
+    "note": ""
+  },
+  "A3": {
+    "id": "A3",
+    "title": "Spot fee schedule, archived 2021-11-03",
+    "url": "https://www.binance.com/en/fee/trading",
+    "archive_url": "https://web.archive.org/web/20211103151428id_/https://www.binance.com/en/fee/trading",
+    "quote": "Maker / Taker BNB 25% off",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/spot_20211103.html",
+    "note": ""
+  },
+  "F19": {
+    "id": "F19",
+    "title": "Futures fee update effective 2019-12-20",
+    "url": "https://www.binance.com/en/support/announcement/detail/360037673592",
+    "archive_url": "UNKNOWN",
+    "quote": "Updated Binance Futures Fee Structure",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "V21": {
+    "id": "V21",
+    "title": "VIP program upgrade effective 2021-12-21",
+    "url": "https://www.binance.com/en/support/announcement/detail/88ee9834fef947de96e01b77e888414e",
+    "archive_url": "UNKNOWN",
+    "quote": "Updated VIP structure:",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "V22": {
+    "id": "V22",
+    "title": "VIP4+ receive VIP9 spot fees",
+    "url": "https://www.binance.com/en/support/announcement/detail/40669f3da342426c87b083b659673316",
+    "archive_url": "UNKNOWN",
+    "quote": "Validity Period: 2022-06-01 08:00 AM (UTC) until further notice",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "Z22": {
+    "id": "Z22",
+    "title": "Zero-fee BTC spot launch",
+    "url": "https://www.binance.com/en/support/announcement/detail/10435147c55d4a40b64fcbf43cb46329",
+    "archive_url": "UNKNOWN",
+    "quote": "All users will enjoy zero maker and taker fees for all 13 BTC spot trading pairs.",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "Z23": {
+    "id": "Z23",
+    "title": "BTCUSDT zero-fee termination",
+    "url": "https://www.binance.com/es/support/announcement/detail/be13a645cca643d28eab5b9b34f2dc36",
+    "archive_url": "UNKNOWN",
+    "quote": "Validity Period: 2023-03-22 00:00 (UTC) until further notice",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": "Updated 2023-11-22; BTCUSDT termination unchanged."
+  },
+  "V23": {
+    "id": "V23",
+    "title": "VIP3+ 40% spot fee reduction",
+    "url": "https://www.binance.com/en/support/announcement/detail/28356ec3f2e241eeb8aa0d9c5c524df5",
+    "archive_url": "UNKNOWN",
+    "quote": "At any point between 2023-06-29 02:00 (UTC) and 2023-06-29 06:00 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "V24": {
+    "id": "V24",
+    "title": "VIP3-9 spot fee update",
+    "url": "https://www.binance.com/en/support/announcement/detail/024a848244a84511a70e6e6f60ba4c85",
+    "archive_url": "UNKNOWN",
+    "quote": "before 2024-10-14 06:00 (UTC).",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": "Announcement published 2024-10-07; exact account switch time UNKNOWN."
+  },
+  "FA20": {
+    "id": "FA20",
+    "title": "USD-M fee snapshot 2020-10-03",
+    "url": "https://www.binance.com/en/fee/futureFee",
+    "archive_url": "https://web.archive.org/web/20201003083922id_/https://www.binance.com/en/fee/futureFee",
+    "quote": "Maker/Taker BNB BNB 10% off",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/futures_20201003.html",
+    "note": ""
+  },
+  "FA23": {
+    "id": "FA23",
+    "title": "USD-M fee snapshot 2023-05-31",
+    "url": "https://www.binance.com/en/fee/futureFee",
+    "archive_url": "https://web.archive.org/web/20230531224744id_/https://www.binance.com/en/fee/futureFee",
+    "quote": "USDT Maker / Taker USDT Maker/Taker BNB 10% off",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/futures_20230531.html",
+    "note": ""
+  },
+  "FAQ24": {
+    "id": "FAQ24",
+    "title": "Futures calculation FAQ snapshot 2024-02-20",
+    "url": "https://www.binance.com/en/support/faq/binance-futures-fee-structure-fee-calculations-360033544231",
+    "archive_url": "https://web.archive.org/web/20240220064115id_/https://www.binance.com/en/support/faq/binance-futures-fee-structure-fee-calculations-360033544231",
+    "quote": "regular user's maker commission: 0.02%; taker commission: 0.05%",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/new_faq_20240220.html",
+    "note": "Quote is from USD-M section. Calculation example, not a complete tier schedule."
+  },
+  "FAQ24D": {
+    "id": "FAQ24D",
+    "title": "Futures calculation FAQ snapshot 2024-12-05",
+    "url": "https://www.binance.com/en/support/faq/binance-futures-fee-structure-fee-calculations-360033544231",
+    "archive_url": "https://web.archive.org/web/20241205112302id_/https://www.binance.com/en/support/faq/binance-futures-fee-structure-fee-calculations-360033544231",
+    "quote": "regular user's maker commission: 0.02%; taker commission: 0.05%",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/new_faq_20241205.html",
+    "note": ""
+  },
+  "B19": {
+    "id": "B19",
+    "title": "25% BNB spot discount retained 2019-2020",
+    "url": "https://www.binance.com/en/support/announcement/detail/360030778631",
+    "archive_url": "UNKNOWN",
+    "quote": "the trading fee discount will remain at 25%",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "B21": {
+    "id": "B21",
+    "title": "25% BNB spot discount retained to 2022",
+    "url": "https://www.binance.com/en/support/announcement/detail/2af5831727164545b8a2c665fae8bc04",
+    "archive_url": "UNKNOWN",
+    "quote": "The 25% discount will now be valid through 2022-07-13 at 23:59:59 (UTC).",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "B22": {
+    "id": "B22",
+    "title": "25% BNB spot discount retained until further notice",
+    "url": "https://www.binance.com/en/support/announcement/detail/844f0bae047d4be4903303cb743734e1",
+    "archive_url": "UNKNOWN",
+    "quote": "The 25% discount will now be valid until further notice.",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": "Current official text differs from older secondary copies ending 2023-07-13; original revision date UNKNOWN."
+  },
+  "SM20": {
+    "id": "SM20",
+    "title": "Spot market maker rebates introduced",
+    "url": "https://www.binance.com/en/support/announcement/detail/777646dadd8846dab8a84ce32c9b7cc4",
+    "archive_url": "UNKNOWN",
+    "quote": "Market Maker fees are assigned based on the score rankings.",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM20": {
+    "id": "FM20",
+    "title": "Futures market maker negative fees",
+    "url": "https://www.binance.com/en/support/announcement/detail/360039449551",
+    "archive_url": "UNKNOWN",
+    "quote": "Negative maker fees for selected market making pairs",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "SM22": {
+    "id": "SM22",
+    "title": "Spot LP upgrade 2022",
+    "url": "https://www.binance.com/en/support/announcement/detail/0a24d83ea978466a9525c603e89368ce",
+    "archive_url": "UNKNOWN",
+    "quote": "The maker fees rebates will be updated at: 2022-03-01 00:00 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM22M": {
+    "id": "FM22M",
+    "title": "USD-M LP upgrade March 2022",
+    "url": "https://www.binance.com/en/support/announcement/detail/9ad4e7c30713433f9ebd355567f0d60c",
+    "archive_url": "UNKNOWN",
+    "quote": "The maker fee rebates will be updated on: 2022-03-15 04:00 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM22A": {
+    "id": "FM22A",
+    "title": "USD-M LP upgrade August 2022",
+    "url": "https://www.binance.com/en/support/announcement/detail/5d3a662d3ace4132a95e77f6ab0f5422",
+    "archive_url": "UNKNOWN",
+    "quote": "the maker fee rebates will be updated on 2022-08-02 04:00 (UTC).",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM23P": {
+    "id": "FM23P",
+    "title": "Postponed April 3 upgrade",
+    "url": "https://www.binance.com/en/support/announcement/detail/c50d545525b04592aec0b14536a790fa",
+    "archive_url": "UNKNOWN",
+    "quote": "This upgrade has been postponed until further notice.",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM23": {
+    "id": "FM23",
+    "title": "Actual April 4 USD-M LP upgrade",
+    "url": "https://www.binance.com/en/support/announcement/detail/01007356e6514df3811b0c80ab8c83bf",
+    "archive_url": "UNKNOWN",
+    "quote": "The maker fee rebates will be updated on: 2023-04-04 04:00 (UTC).",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM24J": {
+    "id": "FM24J",
+    "title": "January 2024 USD-M LP upgrade",
+    "url": "https://www.binance.com/en/support/announcement/detail/f5d3200b65104308b8349cee59a2296e",
+    "archive_url": "UNKNOWN",
+    "quote": "With effect from 2024-01-03 12:30 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM24U": {
+    "id": "FM24U",
+    "title": "June 2024 USD-M LP upgrade",
+    "url": "https://www.binance.com/en/support/announcement/detail/fefc6aa25e0947e2bf745c1c56bea13e",
+    "archive_url": "UNKNOWN",
+    "quote": "Maker fee rebates will be updated at approximately 2024-06-11 12:00 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "SM24": {
+    "id": "SM24",
+    "title": "Spot LP threshold and rebate update",
+    "url": "https://www.binance.com/en-IA/support/announcement/detail/6311b67d26804bf48c5d62f5beb91202",
+    "archive_url": "UNKNOWN",
+    "quote": "The new Maker Fee (Rebate) ratio change will take effect from 2024-09-17 00:00 UTC.",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM25M": {
+    "id": "FM25M",
+    "title": "March 2025 USD-M LP promotion",
+    "url": "https://www.binance.com/en/support/announcement/detail/1b1ce5a98e91435aac13d078fe1a94ed",
+    "archive_url": "UNKNOWN",
+    "quote": "from approximately 2025-03-11 04:00 (UTC) to 2025-06-09 23:59 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FM25N": {
+    "id": "FM25N",
+    "title": "November 2025 USD-M LP upgrade",
+    "url": "https://www.binance.com/en/support/announcement/detail/cde392fe431a4045a951d40d7498abbc",
+    "archive_url": "UNKNOWN",
+    "quote": "from approximately 2025-11-11 04:00 (UTC) to 2026-02-02 23:59 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "TK24": {
+    "id": "TK24",
+    "title": "Futures taker discount program 2024",
+    "url": "https://www.binance.com/en/support/announcement/detail/0342dcd0f85044a59bd545bfe6508092",
+    "archive_url": "UNKNOWN",
+    "quote": "The taker fee discounts are applied on top of the BNB fee discount and VIP tier rates.",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "TK25": {
+    "id": "TK25",
+    "title": "Futures taker discount program 2025",
+    "url": "https://www.binance.com/en/support/announcement/detail/bec831262e4b4a49b021e6f4030921be",
+    "archive_url": "UNKNOWN",
+    "quote": "The new Taker Fee Discounts will take effect starting from approximately 2025-08-12 07:00 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FUND25": {
+    "id": "FUND25",
+    "title": "Funding interval adjustment mechanism 2025",
+    "url": "https://www.binance.com/en-TR/support/announcement/detail/3243c81a35bd4f0c86a37315c3dc96cc",
+    "archive_url": "UNKNOWN",
+    "quote": "Effective from 2025-05-02 08:00 (UTC)",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": "Examples dated April 22 precede effective date; examples are hypothetical, not historical BTC events."
+  },
+  "FUND20": {
+    "id": "FUND20",
+    "title": "Funding FAQ archived text",
+    "url": "https://www.binance.com/en/support/faq/360033525031",
+    "archive_url": "UNKNOWN",
+    "quote": "Funding occurs every 8 hours at 00:00 UTC; 08:00 UTC and 16:00 UTC.",
+    "read_date": "2026-12-03",
+    "evidence": "evidence/funding_faq_2020.html",
+    "note": "Archive timestamp unresolved from prior worker files; local content inspected, historical snapshot URL UNKNOWN."
+  },
+  "TUSD": {
+    "id": "TUSD",
+    "title": "BTC/TUSD taker zero-fee ends 2023-09-07",
+    "url": "https://www.binance.com/en/support/announcement/detail/9f438c4249ff45deb34cb9f727f99f83",
+    "archive_url": "UNKNOWN",
+    "quote": "effective from 2023-09-07 00:00 (UTC).",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "FDUSD": {
+    "id": "FDUSD",
+    "title": "BTC/FDUSD zero-fee begins",
+    "url": "https://www.binance.com/en/support/announcement/detail/0e4155610e6f4e8bbaaa332545dc43a2",
+    "archive_url": "UNKNOWN",
+    "quote": "From 2023-08-04 08:00 (UTC) until further notice",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "ALT25": {
+    "id": "ALT25",
+    "title": "Altcoin LiquidityBoost launch, BTCUSDT outside listed pairs",
+    "url": "https://www.binance.com/en/support/announcement/detail/a3df928f353c4893907a26544cd33d99",
+    "archive_url": "UNKNOWN",
+    "quote": "The qualification period for this new program will commence from 2025-06-09 00:00 (UTC).",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": ""
+  },
+  "LIVE": {
+    "id": "LIVE",
+    "title": "Current spot fee page, context only",
+    "url": "https://www.binance.com/en/fee/trading",
+    "archive_url": "UNKNOWN",
+    "quote": "Maker / Taker",
+    "read_date": "2026-12-03",
+    "evidence": "web reader",
+    "note": "Read in 2026; excluded from historical tier calibration."
+  }
+}

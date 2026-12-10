@@ -1,0 +1,86 @@
+\FloatBarrier
+\section{Sensitivity and time consistency}\label{app:sensitivity}
+\subsection{Leader label}
+This subsection supports the statement of Section~\ref{sec:res-lead} that moving the cuts on $q$ changes little. Moving the cut on the spot share $q$ that separates perpetual-led, spot-led and balanced events changes only the assignment of events to roles; the forecasts are those of the main specification. In 2021--2025 and in the held-out months of 2026 the label shares move by at most about two percentage points, the follower IC of the trees stays between \num{p68.lab.50_50.all.follow_ic} and \num{p68.lab.25_75.all.follow_ic} in 2021--2025 and between \num{p68.lab.50_50.y2026.follow_ic} and \num{p68.lab.25_75.y2026.follow_ic} in 2026, and the follower's recovery of the initial gap changes little (Table~\ref{tab:label-sens}).
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Leader label with other cuts on the spot share $q$ of the positive movements ($h=5$, bp). Shares are of the signal events, balanced events included. The follower IC is that of the trees. Recovery is the follower's share of the initial gap, sum over sum. 2026: held out.}\label{tab:label-sens}
+\begin{tabular}{lrrrrr}\toprule
+Cut & Perp.-led & Spot-led & Follower IC & Recovery, perp.-led & Recovery, spot-led\\\midrule
+\multicolumn{6}{l}{\emph{2021--2025}}\\
+$q\ge2/3$ or $\le1/3$ (main) & \num{p68.lab.main.all.perp_share} & \num{p68.lab.main.all.spot_share} & \num{p68.lab.main.all.follow_ic} & \num{p68.lab.main.all.perp_catch} & \num{p68.lab.main.all.spot_catch}\\
+$q\ge0.6$ or $\le0.4$ & \num{p68.lab.40_60.all.perp_share} & \num{p68.lab.40_60.all.spot_share} & \num{p68.lab.40_60.all.follow_ic} & \num{p68.lab.40_60.all.perp_catch} & \num{p68.lab.40_60.all.spot_catch}\\
+$q\ge0.75$ or $\le0.25$ & \num{p68.lab.25_75.all.perp_share} & \num{p68.lab.25_75.all.spot_share} & \num{p68.lab.25_75.all.follow_ic} & \num{p68.lab.25_75.all.perp_catch} & \num{p68.lab.25_75.all.spot_catch}\\
+$q>0.5$ or $<0.5$ & \num{p68.lab.50_50.all.perp_share} & \num{p68.lab.50_50.all.spot_share} & \num{p68.lab.50_50.all.follow_ic} & \num{p68.lab.50_50.all.perp_catch} & \num{p68.lab.50_50.all.spot_catch}\\
+\midrule\multicolumn{6}{l}{\emph{2026}}\\
+$q\ge2/3$ or $\le1/3$ (main) & \num{p68.lab.main.y2026.perp_share} & \num{p68.lab.main.y2026.spot_share} & \num{p68.lab.main.y2026.follow_ic} & \num{p68.lab.main.y2026.perp_catch} & \num{p68.lab.main.y2026.spot_catch}\\
+$q\ge0.6$ or $\le0.4$ & \num{p68.lab.40_60.y2026.perp_share} & \num{p68.lab.40_60.y2026.spot_share} & \num{p68.lab.40_60.y2026.follow_ic} & \num{p68.lab.40_60.y2026.perp_catch} & \num{p68.lab.40_60.y2026.spot_catch}\\
+$q\ge0.75$ or $\le0.25$ & \num{p68.lab.25_75.y2026.perp_share} & \num{p68.lab.25_75.y2026.spot_share} & \num{p68.lab.25_75.y2026.follow_ic} & \num{p68.lab.25_75.y2026.perp_catch} & \num{p68.lab.25_75.y2026.spot_catch}\\
+$q>0.5$ or $<0.5$ & \num{p68.lab.50_50.y2026.perp_share} & \num{p68.lab.50_50.y2026.spot_share} & \num{p68.lab.50_50.y2026.follow_ic} & \num{p68.lab.50_50.y2026.perp_catch} & \num{p68.lab.50_50.y2026.spot_catch}\\
+\bottomrule\end{tabular}
+\end{table}
+\FloatBarrier
+\subsection{Weighting of the repair share}
+This subsection supports the statement of Section~\ref{sec:res-lead} that event-level repair shares are widely dispersed. The contribution of each leg to the repair within five seconds is measured by the ratio of sums used in Section~\ref{sec:res-lead}, which weights events by the size of the gap, and by the mean, the median and the 1\%-trimmed mean (lowest and highest 1\% of the ratios removed) of the event-level ratios $F_i/D_i$ and $L_i/D_i$. The follower's share is positive and the leader's share is negative from March 2023 onward under all four weightings (Table~\ref{tab:ratio-sens}; the mean is in \texttt{results/2026-12-06\_ratio\_robust/tables/ratio\_robust.csv}). For the follower, from March 2023 onward the median of the event ratios is below the ratio of sums and the trimmed mean above it, because the event ratios are widely dispersed. For the leader the order of the weightings differs between the two event types.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Contribution of the follower and the leader to the repair within five seconds as a share of the initial gap $D$ ($h=5$): ratio of sums, median and 1\%-trimmed mean of the event-level ratio, by period and event type, as decimal shares of $D$ (1 is the whole gap; Section~\ref{sec:res-lead} gives percentages); 2026: held out.}\label{tab:ratio-sens}
+\input{tables/tab_ratio}
+\end{table}
+\subsection{Bootstrap block length}
+This subsection supports the choice of block lengths of Section~\ref{sec:method-metrics}. The 95\% day-block intervals were repeated with blocks of 1, 3, 7, 14 and 30 observed days (Table~\ref{tab:block-sens} shows 1, 7 and 30). Longer blocks widen the intervals, as expected when events are dependent across days, but the interval for the trees minus OLS stays above zero for both legs at every block length in both samples. The main results use 3 days for monthly samples and 7 days for periods.
+\begin{table}[!htbp]\centering\footnotesize
+\caption{95\% day-block intervals by block length in days ($h=5$, bp targets, balanced events excluded, 9,999 replications). The point estimate does not depend on the block length. 2026: held out.}\label{tab:block-sens}
+\begin{tabular}{lrccc}\toprule
+Statistic & Point & 1 day & 7 days & 30 days\\\midrule
+Tree IC, spot leg, 2021--2025 & \num{p88.blk.leg.spot_dev.b7.ic} & \numci{p88.blk.leg.spot_dev.b1.ic} & \numci{p88.blk.leg.spot_dev.b7.ic} & \numci{p88.blk.leg.spot_dev.b30.ic}\\
+Tree IC, spot leg, 2026 & \num{p88.blk.leg.spot_oos.b7.ic} & \numci{p88.blk.leg.spot_oos.b1.ic} & \numci{p88.blk.leg.spot_oos.b7.ic} & \numci{p88.blk.leg.spot_oos.b30.ic}\\
+Tree IC, perpetual leg, 2021--2025 & \num{p88.blk.leg.perp_dev.b7.ic} & \numci{p88.blk.leg.perp_dev.b1.ic} & \numci{p88.blk.leg.perp_dev.b7.ic} & \numci{p88.blk.leg.perp_dev.b30.ic}\\
+Tree IC, perpetual leg, 2026 & \num{p88.blk.leg.perp_oos.b7.ic} & \numci{p88.blk.leg.perp_oos.b1.ic} & \numci{p88.blk.leg.perp_oos.b7.ic} & \numci{p88.blk.leg.perp_oos.b30.ic}\\
+Trees minus OLS, spot leg, 2021--2025 & \num{p88.blk.diff.spot_dev.b7.ic} & \numci{p88.blk.diff.spot_dev.b1.ic} & \numci{p88.blk.diff.spot_dev.b7.ic} & \numci{p88.blk.diff.spot_dev.b30.ic}\\
+Trees minus OLS, spot leg, 2026 & \num{p88.blk.diff.spot_oos.b7.ic} & \numci{p88.blk.diff.spot_oos.b1.ic} & \numci{p88.blk.diff.spot_oos.b7.ic} & \numci{p88.blk.diff.spot_oos.b30.ic}\\
+Trees minus OLS, perpetual leg, 2021--2025 & \num{p88.blk.diff.perp_dev.b7.ic} & \numci{p88.blk.diff.perp_dev.b1.ic} & \numci{p88.blk.diff.perp_dev.b7.ic} & \numci{p88.blk.diff.perp_dev.b30.ic}\\
+Trees minus OLS, perpetual leg, 2026 & \num{p88.blk.diff.perp_oos.b7.ic} & \numci{p88.blk.diff.perp_oos.b1.ic} & \numci{p88.blk.diff.perp_oos.b7.ic} & \numci{p88.blk.diff.perp_oos.b30.ic}\\
+\bottomrule\end{tabular}
+\tabnote{Intervals for 3 and 14 days and the other periods are in \path{results/2026-12-08_block_sens/tables/}. The 7-day intervals use the seed of this study, so an endpoint can differ from the main tables by up to 0.001: for the tree IC of the spot leg in 2026 the interval is \numci{p88.blk.leg.spot_oos.b7.ic} here and \numci{p85.leg.T23.oos.bp.spot.ic} in Section~\ref{sec:res-forecast}.}
+\end{table}
+\subsection{Event definition}
+This subsection supports the statement of Section~\ref{sec:method-events} that the trigger and the two half-lives are varied one at a time. The event definition has three free settings: the trigger threshold (four fluctuation units, closing at two), the half-life of the center (10 seconds) and the half-life of the fluctuation scale (2 seconds). Each was changed alone, with the 120-second window and every other rule of Section~\ref{sec:method-events} unchanged. The two trigger variants (3 with closing at 1.5, 5 with closing at 2.5 fluctuation units) change only the trigger and the closing threshold; the arming and formation bands stay at two fluctuation units. The events, features, leader labels and walk-forward forecasts were rebuilt from the raw prices (Table~\ref{tab:evdef}; trees and OLS use the settings of the main specification, with no new search). The rebuilt main definition reproduces the published events, features and ICs to numerical precision.
+
+Under all six alternatives the perpetual's share of leaders falls in the window and rises after it, the follower's repair share exceeds the leader's from March 2023 onward and in 2026, the trees forecast both legs with a positive IC, and the trees lead OLS. The paired 95\% day-block intervals of the follower-minus-leader repair share and of the trees-minus-OLS IC lie above zero in every definition, for the follower-minus-leader share in each period from March 2023 onward and in 2026, and for the IC difference in both samples.
+
+The study does not repeat the lead comparison of Section~\ref{sec:method-lead}, the normalized scale or the trading test under the alternative definitions; the 95\% intervals are in the source file named below Table~\ref{tab:evdef}.
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Main results under alternative event definitions ($h=5$). Events: signal events, 2021--2025. Perp.\ share: share of perpetual-led events. Fol.$-$lead.: in P3, the summed repair share of the follower leg minus that of the leader leg, as a decimal share of the initial gap. IC: trees, bp scale, 2021--2025; Trees$-$OLS: difference in IC.}\label{tab:evdef}
+\begin{tabular}{lrrrrrrrrr}\toprule
+ & & \multicolumn{3}{c}{Perp.\ share} & & \multicolumn{2}{c}{IC trees} & \multicolumn{2}{c}{Trees$-$OLS}\\\cmidrule(lr){3-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Definition & Events & P1 & P2 & P3 & Fol.$-$lead. & Spot & Perp. & Spot & Perp.\\\midrule
+Main (4, 2; 10 s, 2 s) & \num{p93.evsens.base.dev.qualified_events} & \num{p93.evsens.base.P1.perp_share} & \num{p93.evsens.base.P2.perp_share} & \num{p93.evsens.base.P3.perp_share} & \num{p93.evsens.base.P3.F_minus_L_over_D} & \num{p93.evsens.base.dev.spot_T23_ic} & \num{p93.evsens.base.dev.perp_T23_ic} & \num{p93.evsens.base.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.base.dev.perp_T23_minus_O23_ic}\\
+Trigger 3, closure 1.5 & \num{p93.evsens.A.dev.qualified_events} & \num{p93.evsens.A.P1.perp_share} & \num{p93.evsens.A.P2.perp_share} & \num{p93.evsens.A.P3.perp_share} & \num{p93.evsens.A.P3.F_minus_L_over_D} & \num{p93.evsens.A.dev.spot_T23_ic} & \num{p93.evsens.A.dev.perp_T23_ic} & \num{p93.evsens.A.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.A.dev.perp_T23_minus_O23_ic}\\
+Trigger 5, closure 2.5 & \num{p93.evsens.B.dev.qualified_events} & \num{p93.evsens.B.P1.perp_share} & \num{p93.evsens.B.P2.perp_share} & \num{p93.evsens.B.P3.perp_share} & \num{p93.evsens.B.P3.F_minus_L_over_D} & \num{p93.evsens.B.dev.spot_T23_ic} & \num{p93.evsens.B.dev.perp_T23_ic} & \num{p93.evsens.B.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.B.dev.perp_T23_minus_O23_ic}\\
+Center half-life 5 s & \num{p93.evsens.C.dev.qualified_events} & \num{p93.evsens.C.P1.perp_share} & \num{p93.evsens.C.P2.perp_share} & \num{p93.evsens.C.P3.perp_share} & \num{p93.evsens.C.P3.F_minus_L_over_D} & \num{p93.evsens.C.dev.spot_T23_ic} & \num{p93.evsens.C.dev.perp_T23_ic} & \num{p93.evsens.C.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.C.dev.perp_T23_minus_O23_ic}\\
+Center half-life 20 s & \num{p93.evsens.D.dev.qualified_events} & \num{p93.evsens.D.P1.perp_share} & \num{p93.evsens.D.P2.perp_share} & \num{p93.evsens.D.P3.perp_share} & \num{p93.evsens.D.P3.F_minus_L_over_D} & \num{p93.evsens.D.dev.spot_T23_ic} & \num{p93.evsens.D.dev.perp_T23_ic} & \num{p93.evsens.D.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.D.dev.perp_T23_minus_O23_ic}\\
+Scale half-life 1 s & \num{p93.evsens.E.dev.qualified_events} & \num{p93.evsens.E.P1.perp_share} & \num{p93.evsens.E.P2.perp_share} & \num{p93.evsens.E.P3.perp_share} & \num{p93.evsens.E.P3.F_minus_L_over_D} & \num{p93.evsens.E.dev.spot_T23_ic} & \num{p93.evsens.E.dev.perp_T23_ic} & \num{p93.evsens.E.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.E.dev.perp_T23_minus_O23_ic}\\
+Scale half-life 5 s & \num{p93.evsens.F.dev.qualified_events} & \num{p93.evsens.F.P1.perp_share} & \num{p93.evsens.F.P2.perp_share} & \num{p93.evsens.F.P3.perp_share} & \num{p93.evsens.F.P3.F_minus_L_over_D} & \num{p93.evsens.F.dev.spot_T23_ic} & \num{p93.evsens.F.dev.perp_T23_ic} & \num{p93.evsens.F.dev.spot_T23_minus_O23_ic} & \num{p93.evsens.F.dev.perp_T23_minus_O23_ic}\\
+\bottomrule\end{tabular}
+\tabnote{Counts and leadership shares include balanced events; IC and the follower-minus-leader comparison exclude them. All estimates, the 2026 values and the 30-day windows around the two fee changes are in \path{results/2026-12-08_event_def_sens/tables/event_def_sens_summary.csv}.}
+\end{table}
+\subsection{Spot-leg predictability in the zero-fee window}
+This subsection supports Section~\ref{sec:res-legs}, where the spot leg is forecast worse in P2 than in P1 and P3a. The spot leg's IC is lower in P2 than in P1 and P3a in both event types (Table~\ref{tab:spotfall}), and in every quartile of $D$ (Table~\ref{tab:quartile}); the quartiles pool the two event types, so the second comparison covers both groups together. Table~\ref{tab:spotfall} gives, by event type, the IC of the trees for each leg and, for the spot repair, the $R^2$ (in percentage points) of the market's own five lagged returns and the increment from adding the perpetual's five lagged returns (regressions on lagged returns alone, without the deviation terms of Section~\ref{sec:method-lead}).
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Spot-leg IC of the trees by quartile of the initial deviation $D$ (1 = smallest; common cut points for the three samples), event types pooled, balanced events excluded, $h=5$, bp, P1, P2 and P3a. Cut points of $D$: \num{p96.quartile.cut.q25.D}, \num{p96.quartile.cut.q50.D} and \num{p96.quartile.cut.q75.D} bp.}\label{tab:quartile}
+\input{tables/tab_quartile}
+\tabnote{Source: \path{results/2026-12-06_pred_fall/tables/D_size_quartile_ic.csv} (cut points in \path{D_cutpoints.csv}), rounded to three decimals.}
+\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Spot-leg predictability by event type and period ($h=5$, bp, P1, P2 and P3a). IC: trees. Own lags and Perp.\ lags: OLS $R^2$ (percentage points) of the spot's own five lagged returns for the spot repair, and the increment from adding the perpetual's five lagged returns.}\label{tab:spotfall}
+\begin{tabular}{llrrrr}\toprule
+Group & Period & IC spot leg & IC perp.\ leg & Own lags & Perp.\ lags\\\midrule
+Spot-led & P1 & \num{p79.legic.spot.spotled.P1.ic} & \num{p79.legic.perp.spotled.P1.ic} & \num{p79.own.spotled.P1.pp} & \num{p79.cross.spotled.P1.pp}\\
+ & P2 & \num{p79.legic.spot.spotled.P2.ic} & \num{p79.legic.perp.spotled.P2.ic} & \num{p79.own.spotled.P2.pp} & \num{p79.cross.spotled.P2.pp}\\
+ & P3a & \num{p79.legic.spot.spotled.P3a.ic} & \num{p79.legic.perp.spotled.P3a.ic} & \num{p79.own.spotled.P3a.pp} & \num{p79.cross.spotled.P3a.pp}\\
+\midrule
+Perpetual-led & P1 & \num{p79.legic.spot.perpled.P1.ic} & \num{p79.legic.perp.perpled.P1.ic} & \num{p79.own.perpled.P1.pp} & \num{p79.cross.perpled.P1.pp}\\
+ & P2 & \num{p79.legic.spot.perpled.P2.ic} & \num{p79.legic.perp.perpled.P2.ic} & \num{p79.own.perpled.P2.pp} & \num{p79.cross.perpled.P2.pp}\\
+ & P3a & \num{p79.legic.spot.perpled.P3a.ic} & \num{p79.legic.perp.perpled.P3a.ic} & \num{p79.own.perpled.P3a.pp} & \num{p79.cross.perpled.P3a.pp}\\
+\bottomrule\end{tabular}
+\end{table}
+

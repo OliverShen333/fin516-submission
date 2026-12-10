@@ -1,0 +1,2752 @@
+[
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-01",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip",
+    "size": 214923676,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip",
+    "sha256": "ea2f0aa850fb08b5c8124d2f8080c03689c30cdadf797363fc74b506b92a8d8b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-02",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-02.zip",
+    "size": 257304829,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-02.zip",
+    "sha256": "f7f56e2d26261d7c6ce97859c7064ad650b106602db28c59365de8a315c9bc99",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-03",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03.zip",
+    "size": 394451403,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03.zip",
+    "sha256": "cd4ea1f7795a35b6c8e7e4e3c7a1050b22f09eb907cec04510eb4bc8730481f3",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-04",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-04.zip",
+    "size": 308144501,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-04.zip",
+    "sha256": "94048b161517f2299b22e90a8a736f77f7c88e76b44c7e5d886884ba05f19935",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-05",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-05.zip",
+    "size": 358364065,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-05.zip",
+    "sha256": "aa3fd6cfd761c4c74e22777eb95b8718424566705572a4970894be3d79c839dd",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-06",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-06.zip",
+    "size": 221733819,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-06.zip",
+    "sha256": "ecf7ff0737dde7cb331f54579c276ddec1e7b1361733a4c8650580055375fbf1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-07",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-07.zip",
+    "size": 277117854,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-07.zip",
+    "sha256": "65c948cf3d564bea39ec17a07f6c408164fa1286c4b6fc830e24f3ee0d528f4e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-08",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-08.zip",
+    "size": 387525281,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-08.zip",
+    "sha256": "ae9e76d34ef90179fa5548b308bb5acb922bd013a9e8dfee599241e2e6824cf7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-09",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-09.zip",
+    "size": 326073370,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-09.zip",
+    "sha256": "8a5e42ca83492dfcee4e4ad3d2d03a0f7eccc8906b23bf6b0f47b270a645e4fb",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-10",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-10.zip",
+    "size": 267408909,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-10.zip",
+    "sha256": "dfe4ce8ec1ef04ddeec888ec34b56f6bd05f902359718604f9cfd1f011f7303a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-11",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-11.zip",
+    "size": 506462233,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-11.zip",
+    "sha256": "6ffc17890013df71dc9e8ab1e44fe687207bf1bdb58ba925ec31e33a272b4716",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2020-12",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12.zip",
+    "size": 585162605,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12.zip",
+    "sha256": "1a90fdd37ea9635af11641826f828a714e7d3f39c1b7416f63ec0e65212b88e1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-01",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-01.zip",
+    "size": 1004319450,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-01.zip",
+    "sha256": "36ec7f23cea403ecd040b01b6eb4562dc035466fa269599edd76f6270e2dbbed",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-02",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-02.zip",
+    "size": 901070030,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-02.zip",
+    "sha256": "8c8cbb14c061c3b7dc9acd3965c5b3c6a2d671ef8a5cc61c3c77026271e9a739",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-03",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-03.zip",
+    "size": 827846806,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-03.zip",
+    "sha256": "e80a1b3ccddd210f850c5bc480bba7733f79d3762ac24a4508ad29c1f62daa3f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-04",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-04.zip",
+    "size": 784690641,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-04.zip",
+    "sha256": "cde7e2fb3647143b994337f474c22ce4af7b8b17e5944e7f7714d6d5078199c8",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-05",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-05.zip",
+    "size": 1119069626,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-05.zip",
+    "sha256": "19f2b095ccffba90c9be84a0864d845cb859e2d83a7e3a173caefb5d1861c945",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-06",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-06.zip",
+    "size": 713347281,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-06.zip",
+    "sha256": "ad9eb0eed3c49fed631942bad159bc365b58eed580e82b29c31db26be40675a5",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-07",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-07.zip",
+    "size": 492306386,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-07.zip",
+    "sha256": "150a7815fae5378edc42b3f2d26bf4697d529b19b4f552fc11c68629341df42b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-08",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-08.zip",
+    "size": 574367420,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-08.zip",
+    "sha256": "94587b981b05fc2228b85493691df7934e2f648521b0ab049b8d1b1225e55216",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-09",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-09.zip",
+    "size": 500555801,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-09.zip",
+    "sha256": "b786adc7f362c594d08b65967bafae892f3eec4c2232391af35cb3ffdf0e1ab9",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-10",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-10.zip",
+    "size": 593247533,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-10.zip",
+    "sha256": "0416f8fe93439f9fcf03fe9a2ccae872677fe15800657f6d5edfbb03c6e398bf",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-11",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-11.zip",
+    "size": 566323681,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-11.zip",
+    "sha256": "ce8dfe87129f78efb5047f4d764454970362aff04229857b14ded6fc91f4be76",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2021-12",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-12.zip",
+    "size": 970678033,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-12.zip",
+    "sha256": "2ff67048929833d8db2ec32df829d2594052c31799d694486d997bc85b89d42c",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-01",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-01.zip",
+    "size": 443094740,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-01.zip",
+    "sha256": "89ab10f323b53d5d8c4de40ec6833b93f37ebd9be8f520688d4f080be3dec001",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-02",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-02.zip",
+    "size": 382097433,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-02.zip",
+    "sha256": "84074272816323f4af4c45ef48ce550429fd12b5af98d0c95a7731daf6e6d89c",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-03",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-03.zip",
+    "size": 418697157,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-03.zip",
+    "sha256": "c970b71594351b1e5feb97796a0c234f5d11aaa157b4a63abb51b2170ffed6d2",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-04",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-04.zip",
+    "size": 360485100,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-04.zip",
+    "sha256": "2d215b317ace4a4f2ff74ad33d9dd71c46865f9e4e02817efd1bed088d639f72",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-05",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-05.zip",
+    "size": 529004310,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-05.zip",
+    "sha256": "d907f8858c7f161f9067515c7897cc3177dd2cb83f83cb8f392be033066ae479",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-06",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-06.zip",
+    "size": 477803237,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-06.zip",
+    "sha256": "b3975ceb7666d9d27d8f29760c6ff7b5e385373101f8afce81e508db1299bc05",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-07",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-07.zip",
+    "size": 1530382626,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-07.zip",
+    "sha256": "cb0f3a5a4a0a63f3440642c9bbda229e30f40dacdbf05e943213f29368353207",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-08",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-08.zip",
+    "size": 2238736907,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-08.zip",
+    "sha256": "6469d05e76327f92debc71ea22ef56d31f418ad8eac8897647c02d4e13b8d22d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-09",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-09.zip",
+    "size": 2254775142,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-09.zip",
+    "sha256": "3de2f4dcf73c7e59c8e18ba8f75876761d15e76db1742d0a25f84620c7313c53",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-10",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-10.zip",
+    "size": 1897220182,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-10.zip",
+    "sha256": "f933409fc7a9a987c366928de0f9b1ef0b99bf65170f5e58bcde6c9b0334b0d4",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-11",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-11.zip",
+    "size": 2460042801,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-11.zip",
+    "sha256": "09d3c20e467b50921172986ae41615eb97043354eca24c7a4785fe14720f8ac5",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2022-12",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-12.zip",
+    "size": 1582989803,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-12.zip",
+    "sha256": "18816b904549e62c485a29b56ecf0c4b139cf2a7379efc74d8ed7caa717219ab",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-01",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-01.zip",
+    "size": 2278512445,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-01.zip",
+    "sha256": "183a1a7b76a6fd451d057a9f543ee6537ef245a95a987076a4fec1202419a4e9",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-02",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-02.zip",
+    "size": 2624704281,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-02.zip",
+    "sha256": "e774176a49181dcc260fcc1fab23a4fbdd19d8420732634ee6deb9f9e1afd7f1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-03",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-03.zip",
+    "size": 2658089884,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-03.zip",
+    "sha256": "7cf72c122904abccc2d6cd3fe2614b94b89c6d747653eb8eaae8bedde6c4e224",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-04",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-04.zip",
+    "size": 392591107,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-04.zip",
+    "sha256": "957181967871816db30c674c2f445b7d887f766c9fc272add0fde1c2213c771a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-05",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-05.zip",
+    "size": 327821304,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-05.zip",
+    "sha256": "10b783ee0fa015dba06074808c1665c0551392370c746b21631892b235fc7096",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-06",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-06.zip",
+    "size": 317893465,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-06.zip",
+    "sha256": "2fc41412732f3d00f0404c7ea1649e46ed0295d167bd5a2bc0099fef02be5394",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-07",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-07.zip",
+    "size": 230203311,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-07.zip",
+    "sha256": "46d1c77edc0381446a88947d31c78ff434010f1459ebef516451494ec1992f56",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-08",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-08.zip",
+    "size": 221084986,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-08.zip",
+    "sha256": "9a1cb942fdec911bde0783794c12b4bd05565440ed663d38780da9e9348fd4a4",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-09",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-09.zip",
+    "size": 227441546,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-09.zip",
+    "sha256": "339d011e9c41fa9b40ad965a5656fa921337158b48da5d21d28f7a6fec037fef",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-10",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-10.zip",
+    "size": 422423079,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-10.zip",
+    "sha256": "4086f8b319f950ee1d568b6b86c92ec07c93f12372c411120447541528541528",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-11",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-11.zip",
+    "size": 404195156,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-11.zip",
+    "sha256": "ac67c2b049babf2546a3df5a0de481345c7671550b7a7ce2c2284c76c1d76aaa",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2023-12",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-12.zip",
+    "size": 483390162,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-12.zip",
+    "sha256": "a5a890bdf2cc349435f61bb134c7726fef1dd9d88bea7356716d5975f2ee5ce7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-01",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip",
+    "size": 566954365,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip",
+    "sha256": "6713db84b8836aec43bb52471735b2e057ed2cd8b571d7bdc81672826d8c8a19",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-02",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-02.zip",
+    "size": 504930291,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-02.zip",
+    "sha256": "5134af82d946b46c2be160f71d94e3ef5b0f4e8565b4211869169092ea7e5ca5",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-03",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-03.zip",
+    "size": 812423059,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-03.zip",
+    "sha256": "a8422806f8ea1b32ca01500690d7e40e1a6b9192a5e63bc33a46cecaedd3e621",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-04",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-04.zip",
+    "size": 598656631,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-04.zip",
+    "sha256": "2ec052570a4665e386c55b607856f5c6650e2212bd5b4a216836edf8effca4d8",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-05",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-05.zip",
+    "size": 428790217,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-05.zip",
+    "sha256": "ddca1ae99be8085ee0698c8fc7aa76bcc64be1bc8e4f9b79cf07216d214d5069",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-06",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-06.zip",
+    "size": 353905374,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-06.zip",
+    "sha256": "9d1974850dfc5545156c1b95462cb6103962f609b65d156d605914395d8c7036",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-07",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-07.zip",
+    "size": 508450051,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-07.zip",
+    "sha256": "dc8bce722672a68c4659ff30dc41842b89416e53a735ec99b66bcf72459a2cf1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-08",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-08.zip",
+    "size": 549860689,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-08.zip",
+    "sha256": "7907ddfba9109ad94668945f66b28cbb84f35fb1a7ad64e1c23f2132be777789",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-09",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-09.zip",
+    "size": 476263781,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-09.zip",
+    "sha256": "89a543b1d3fd1c6461f6c775a2e698a9339826fe01e5fac1807cf0016878eb18",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-10",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-10.zip",
+    "size": 521055221,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-10.zip",
+    "sha256": "f06a5b527b26c44c434ebffda790aad0caca9ef3830521fb8b563864ddf75952",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-11",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-11.zip",
+    "size": 942421554,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-11.zip",
+    "sha256": "548cb1ae70d1a51f1e7fb180c114cc619bb9f96bf40fb6b0cabede880526c22e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2024-12",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-12.zip",
+    "size": 865044678,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-12.zip",
+    "sha256": "2293764f3dee1c4b4a396c81bc24ac58ce9b211fcf8c4a77faf0840a65280116",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-01",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-01.zip",
+    "size": 756026457,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-01.zip",
+    "sha256": "c1f82956a09ed8bdde59a85202a175f561a50bc86240ca9803366be671a330f4",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-02",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02.zip",
+    "size": 707091719,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02.zip",
+    "sha256": "ae405ceb2f05f96e325d72f5fdb0691066b1d4846d8c3c4d42887bdfb96376fe",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-03",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-03.zip",
+    "size": 814623840,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-03.zip",
+    "sha256": "6416235374838bb2061f7a92f694e3310e3e7a6678dcd2047c28ac416ba7830b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-04",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-04.zip",
+    "size": 589194834,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-04.zip",
+    "sha256": "306b71fea83af10dab521d3db5c916a140bcda5c77324b63a869130203583eca",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-05",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-05.zip",
+    "size": 493937345,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-05.zip",
+    "sha256": "ce9e8a1dc46db6d63082e929908444efbbfc42cd0654a8f3516f5513da140238",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-06",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-06.zip",
+    "size": 409446741,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-06.zip",
+    "sha256": "341cd05dd0738d30223bc8fc4bb1915fabd55dfa8648595dd585e636a6c85c2b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-07",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-07.zip",
+    "size": 381769770,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-07.zip",
+    "sha256": "92f92454eec1b994afa20ca734c5619b02312fa0830efea7a42ea74c11f19b94",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-08",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-08.zip",
+    "size": 367398550,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-08.zip",
+    "sha256": "be06ef14cd7df5e6e5c994f4cd19e6f58447ea5c841284d93cc169c188aa63b7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-09",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-09.zip",
+    "size": 301688191,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-09.zip",
+    "sha256": "e61d2a08e23cdd7f57f7778b9c4413874543eadeb9b150bba76797dcc5c4efa7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-10",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-10.zip",
+    "size": 589103673,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-10.zip",
+    "sha256": "6f55e6b44e12de9ad41e172f747b358dbf4b5b555c3e20d973ba799976c8bf1e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-11",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-11.zip",
+    "size": 616164999,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-11.zip",
+    "sha256": "84ee7d360e3b114807696d7d4d07013b0171edf553299489109664af3053a1cb",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_spot_aggTrades",
+    "date": "2025-12",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-12.zip",
+    "size": 494400782,
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-12.zip",
+    "sha256": "60a448ceac1f6ffa9b65189df9e49a7efc8a550085aa02f8ab6004a998f92246",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip",
+    "size": 102586079,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip",
+    "sha256": "d93f4201d012c74648d65727be0e17b2f7e38d2f6f9d8cb6817e8486b7ffe435",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-02.zip",
+    "size": 95404861,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-02.zip",
+    "sha256": "b7dc6afee2b2620226f2adc6b2b9d1b2b7f556a6df4414502ca47bfe2cf4906a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03.zip",
+    "size": 278452440,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03.zip",
+    "sha256": "67f9a6c1de9b3ac7aac9627ebfe626797103521fdf32b33b494d3e74cde0501d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-04.zip",
+    "size": 264084162,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-04.zip",
+    "sha256": "5e639fe3454b7488cc6ce0ceb46887ca9a02a7b50ab2c633774467d1583ad779",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-05.zip",
+    "size": 271584445,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-05.zip",
+    "sha256": "b30d82e565b5ab4d3a0fbe799771506711465a9b54f3a44a184c025b1276f9ec",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-06.zip",
+    "size": 171082940,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-06.zip",
+    "sha256": "63970e3dfa969cb707d07145ef8729dc98d9d0cfa207bd83c9a1298ce7241450",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-07.zip",
+    "size": 143914643,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-07.zip",
+    "sha256": "f2c2bb4fd5c19d2d1876107c36fd95db6decc16ab11b1c5c5980e548f9a8370a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-08.zip",
+    "size": 188469212,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-08.zip",
+    "sha256": "adf3a390a6976495f6a7e556d9698fd442ae76dfe80fc03fc65e683d04b6d039",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-09.zip",
+    "size": 173277644,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-09.zip",
+    "sha256": "9ec215595ce7e678829d6fdf893bb76ce53b8eb40a002c59ac95b100ea79b584",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-10.zip",
+    "size": 193037027,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-10.zip",
+    "sha256": "8a6889342a3703b61436e95e2c8530c9d42a0c09afa1bc2bbead3308132128c9",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-11.zip",
+    "size": 270677573,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-11.zip",
+    "sha256": "29ae7f18acbc10c3b93925b65ffc852a4991de9ba1508b2d2c95fd09272a46f2",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2020-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12.zip",
+    "size": 455123064,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12.zip",
+    "sha256": "48d164fa72b2b7e34c86f4400444cfa07036ba105ff1bf22dce3ffef670d29fb",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-01.zip",
+    "size": 917138866,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-01.zip",
+    "sha256": "27ba71d5da2bdf4933bc176a855e93797a8b94598cace9725de34b2dd4896844",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-02.zip",
+    "size": 741585262,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-02.zip",
+    "sha256": "6f8fe48bc9b634ab364163b321a456b71286d7816957de7d9aa38a0721335cd1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-03.zip",
+    "size": 825286804,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-03.zip",
+    "sha256": "50af1fc70d949b4986f2accef9a356842fd5403d4aa24595e3bc3b78a6470b8a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-04.zip",
+    "size": 651957126,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-04.zip",
+    "sha256": "58fb7066d32f37cdd7ff702f6c5731a297642662884aa4d85037a66a475677fa",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-05.zip",
+    "size": 1312994321,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-05.zip",
+    "sha256": "11d546ec4752291f425d3bdeac0df1af5a7f48a08a700ba33a571bcbe590330b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-06.zip",
+    "size": 1389535988,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-06.zip",
+    "sha256": "4dbaa7b1a10719e1f365fed37b1b182c1f6de85f96bf3a0b90ae839656fd4aec",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-07.zip",
+    "size": 918401418,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-07.zip",
+    "sha256": "e803c876d0861b2ff417e770c718692713b9f503cea800c7140833cbbcf03dd6",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-08.zip",
+    "size": 868784067,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-08.zip",
+    "sha256": "14d9ec6159be7762bae6cce54d80e966284db0c1832f89d305f6961204a025cd",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-09.zip",
+    "size": 706068758,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-09.zip",
+    "sha256": "62b07cc69a0ef8e0b4f8ee758711990e972f34204a62bbc35a35a067c84d750b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-10.zip",
+    "size": 715736480,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-10.zip",
+    "sha256": "d8934b9d0d68a509b9ddf1c2708b148a6af2fb6ed0e4c87e4ea284c419a74a31",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-11.zip",
+    "size": 589726378,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-11.zip",
+    "sha256": "a577856c9233677adaf0e4738eaa833c795da880b7fbd5ea0b6db093c7e8d488",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2021-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-12.zip",
+    "size": 710121918,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-12.zip",
+    "sha256": "0b12890c302188b203490087fefb517120dba6513a7dd4b6f227b1f50ddfa772",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-01.zip",
+    "size": 782927921,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-01.zip",
+    "sha256": "873b626270ec6317ccf8d2ccdecce744f3ebe8ea289ede1495713b5dfda11ce0",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-02.zip",
+    "size": 704418112,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-02.zip",
+    "sha256": "40b7bf2a16b847b35083827bd96689558fce736fc7238d7dd32d6c8709957a2b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-03.zip",
+    "size": 626225460,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-03.zip",
+    "sha256": "2ab2e1c9acf2ff9808dcb0d5c739a5527fe071aba0dab54c6a66b9fb99f7249d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-04.zip",
+    "size": 476128482,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-04.zip",
+    "sha256": "765ca594403f9bc6b00371457f3d5033561c5cad59c997bbe287ac219920f748",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-05.zip",
+    "size": 803006107,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-05.zip",
+    "sha256": "9faf406cb4a4c94a6b36735ee59bd4c8f63520706c14139bd7106ed2c5f23659",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-06.zip",
+    "size": 977571627,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-06.zip",
+    "sha256": "0ebb64cfc49dc8f842af23d3f139c718f6a688775606033e489b6f861c9311de",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-07.zip",
+    "size": 829086641,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-07.zip",
+    "sha256": "5facf3abcde715b0c625ee5c9837f148bf3c79d0b107122ef78812df3a5636fb",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-08.zip",
+    "size": 541529123,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-08.zip",
+    "sha256": "e9232addc9ebc351b327280e23d75785ee3639cc32ae9054293a6c0481d9fb89",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-09.zip",
+    "size": 548619640,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-09.zip",
+    "sha256": "b39acd27634cdb861fce7196182110f585b6c17fae7baae116f0d72ecd5f891b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-10.zip",
+    "size": 382702187,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-10.zip",
+    "sha256": "94ce0bc37751a64ed4fd425aa7b021c1ee43ff52c4a531b6d524063685e03ffe",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-11.zip",
+    "size": 465824209,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-11.zip",
+    "sha256": "0eb04067026d5d9493c1b5c14b45d1e0a04ed281d627f0ae480f6604665ccad8",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2022-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-12.zip",
+    "size": 235806432,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2022-12.zip",
+    "sha256": "dc966c85fe09ddce5b39f448c6760aa062917af27ecf2aa94b989e795d87a19d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-01.zip",
+    "size": 388543348,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-01.zip",
+    "sha256": "1d94d39b36b5e15bf1b6df323ef0764d9b7a5ec648a87d7b9388dc661c900c66",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-02.zip",
+    "size": 432051041,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-02.zip",
+    "sha256": "c96a721238c9dca750ec5498501e3a5091d96f5f95f9b8878a9496e168e5a46d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-03.zip",
+    "size": 767678501,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-03.zip",
+    "sha256": "b527a01289ba5c1804219a9eaf5cf684e8a401b7d66a79f8fcaa488d8ad990ac",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-04.zip",
+    "size": 512842183,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-04.zip",
+    "sha256": "ccf03f522d5f84597dfb714c350ccf6224f7b640918aed4cdd6e08c31cad0de7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-05.zip",
+    "size": 482266862,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-05.zip",
+    "sha256": "9f887bd4472773cc534e915def658e92a2ee9a24aa42099246070475eabc354f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-06.zip",
+    "size": 509287275,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-06.zip",
+    "sha256": "36bbf14b48f8552c57ee79c6f3054bbc2aa58d90206a1ead2a0ec1b42b9954d8",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-07.zip",
+    "size": 329652487,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-07.zip",
+    "sha256": "03607e1cb87a22462898b1dcfbd5b96de72e2eb5912124ae12aa4576d122b78a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-08.zip",
+    "size": 316899048,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-08.zip",
+    "sha256": "de112685f8f6bf7d6341fdee2ea46075d8661926cbcff7c478466be3f6ac9b52",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-09.zip",
+    "size": 295563986,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-09.zip",
+    "sha256": "15cd54b4be3d6f5975a6e6e237ecad37c524db9a39be276784b5881a2737e7cf",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-10.zip",
+    "size": 490304204,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-10.zip",
+    "sha256": "df6851fd1f54ad31dae32b5c89203206379e1d8cf489136c5c1df085eeac9dac",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-11.zip",
+    "size": 408417791,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-11.zip",
+    "sha256": "64d34dc8970219f232cc2e5655fef1a3af6064d17399e1b1624f82525d6ea518",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2023-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-12.zip",
+    "size": 431442108,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-12.zip",
+    "sha256": "f56d85c15dc93b658f808c56688658d9f9aabe9797823b973830b3696642d03f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip",
+    "size": 522743749,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip",
+    "sha256": "d752f50932091dd209803187ca2354a9eadbfe8e4b9c481c3581a1bbb1bd8282",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-02.zip",
+    "size": 472350747,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-02.zip",
+    "sha256": "3c2426d3f2435ace18b0e9b3acf45144b1710dad08cb184487539d5d829ccef3",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-03.zip",
+    "size": 847406944,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-03.zip",
+    "sha256": "8ceb6fd06fc3bff87870e7adc362ca0e2f463f57a04599d2506e40320921401d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-04.zip",
+    "size": 673475890,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-04.zip",
+    "sha256": "d1e56775acae2b93b387df44f6074e94fb635dfdb65271537889e32e1556f05d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-05.zip",
+    "size": 502066717,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-05.zip",
+    "sha256": "8fca38cac627bb1fb3a5c9982ce56351be6783ec136369a3e856ae49bb971a43",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-06.zip",
+    "size": 340036587,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-06.zip",
+    "sha256": "5ded996c5ee1985b4e3d7935f9be95c2e1f946a173fd87dbb0107c02fa68ca89",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-07.zip",
+    "size": 488332735,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-07.zip",
+    "sha256": "d6a6528d6fb5a78ddcc0607469e9569f40ab497359b2e3ba876145a5463d68c5",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-08.zip",
+    "size": 621175912,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-08.zip",
+    "sha256": "91c95f779e58f8aea2735c838085dcaaaf0a9f3e162ebf9cd477b686666a93c8",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-09.zip",
+    "size": 457356098,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-09.zip",
+    "sha256": "3450edcaeb8a2c7f2f70f3136cc28753245311452369de0e990fad390a5a9113",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-10.zip",
+    "size": 480827973,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-10.zip",
+    "sha256": "f8c76ee5d4467c85a592d7ef9433ee6f7f7c4b2af9c1b9b2538ae4795f60dad3",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-11.zip",
+    "size": 729944402,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-11.zip",
+    "sha256": "28a34b83dc97c8519515d5a2982629906d748a98e7a9aa52796ad1d1380d9fe7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2024-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-12.zip",
+    "size": 683913057,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-12.zip",
+    "sha256": "4d17630b90c9497bfba4d18e94d5fb8a66d8ade41ecab1583824baffd6d8a513",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-01.zip",
+    "size": 692363439,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-01.zip",
+    "sha256": "9a4dedaeb6e2ac6896856781a659e5508debcd5071558c501b648cb39a123eaa",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02.zip",
+    "size": 567527394,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02.zip",
+    "sha256": "bf4ae9e44d47a44a8b553e4afbf074f3a6b6af15b05faeb4ce6f76e4ad82ea8a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-03.zip",
+    "size": 708582622,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-03.zip",
+    "sha256": "41a362b0560a6b0ef1c457831cb60789fec779684b1d31f665d4c95a438db3c1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-04.zip",
+    "size": 596176579,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-04.zip",
+    "sha256": "edff11b0f0558e569f42bbeacf3250339cda26d994ffc3baf6c286b5c5b78c3b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-05.zip",
+    "size": 504086793,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-05.zip",
+    "sha256": "ca849dfc75fed55cc1a12703351a68797f7541b289085c8f4622e8a8d3c3c5d3",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-06.zip",
+    "size": 407768914,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-06.zip",
+    "sha256": "c815b84f96b764e428b3da2b3060d145b92cafde5d74a697ec95ae006db54f71",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-07.zip",
+    "size": 393122038,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-07.zip",
+    "sha256": "a71064a7407dcc1fda4e1a7a60a77bb03dffa1c3cd0c4813a3e5bcc96a9591de",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-08.zip",
+    "size": 430144584,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-08.zip",
+    "sha256": "5ff7c5bbfb8c00b5f9627f70cbc1d82b3f2727ca1d2cc422c27e979771a16928",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-09.zip",
+    "size": 338553600,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-09.zip",
+    "sha256": "ea3aa46d8f4c8275379f29d1efee41bf9f549b2a315bc4e32836f4330a16d63a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-10.zip",
+    "size": 678684486,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-10.zip",
+    "sha256": "89087666ced6455db10f39a1725c09a23e6c3432fc3c65c4df221617c259cd1f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-11.zip",
+    "size": 776936266,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-11.zip",
+    "sha256": "58b7bcada7ff83f072b00aa416929b10733351e7a8c835af1c3ca5f22d89fffa",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_perp_aggTrades",
+    "date": "2025-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-12.zip",
+    "size": 609312983,
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-12.zip",
+    "sha256": "cf1a54ff0406bd0a901ad631acbe429764924a9907ee185f2b6096add4735312",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-01.zip",
+    "size": 825,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-01.zip",
+    "sha256": "7f81b2f3694d13779e7e896b69d60cd61e9444d7b9f9e90df761935e1c1b76e2",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-02.zip",
+    "size": 885,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-02.zip",
+    "sha256": "6599466d108d120c64a078824326c063ed2d4335b3292e52c5e572f79166533a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-03.zip",
+    "size": 928,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-03.zip",
+    "sha256": "eee845fde6336e29d25889563cba3d2cff2d4d640e51fb1f82ae9b28cedaee77",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-04.zip",
+    "size": 867,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-04.zip",
+    "sha256": "d009ce034d08c3dcf3e7f874b0f8b0ec76ba507bc6bb4e007e541df537bafbce",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-05.zip",
+    "size": 839,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-05.zip",
+    "sha256": "3f2b56dd6b9a42457009bb367d0adadd3cf7e2216cd325172d0089e3883125a8",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-06.zip",
+    "size": 791,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-06.zip",
+    "sha256": "30b3470ff98576578973d75e3c157a5cbf1778b11e4c26b4b4ff70a3cbb348ec",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-07.zip",
+    "size": 712,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-07.zip",
+    "sha256": "18dae7b11075fc0fba79ad47df46683415cba5d027caa69c66bc2a5c9d9b459a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-08.zip",
+    "size": 854,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-08.zip",
+    "sha256": "e6f6d1749f674c85d4766e0eb36af6ea40d91a0674234d30df80eb9876b094e3",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-09.zip",
+    "size": 838,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-09.zip",
+    "sha256": "7ae9a3b6afb2dc06e46080582908ec8c27063b707a14c7f1e679dc991ff48032",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-10.zip",
+    "size": 828,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-10.zip",
+    "sha256": "4c55b191c101f39c7fb193a6529665dd9e83302ca21876521e4c93b3902e9fb1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-11.zip",
+    "size": 854,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-11.zip",
+    "sha256": "676356a2d075caa51b4f8ada026e9430dc320ffd23d2343b13b7aa25324ed6d1",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2020-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-12.zip",
+    "size": 852,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-12.zip",
+    "sha256": "d7390f90edf54cc4ad9bbe78e2f6b291ae06ad9539f591a2d0fce445873bbd63",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-01.zip",
+    "size": 981,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-01.zip",
+    "sha256": "cff916dc4b638ec3de97828e8911cd91cf7d7a3d0836ec0175869c374e66823d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-02.zip",
+    "size": 956,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-02.zip",
+    "sha256": "819a7b107443686adb313fc5fc223302a29f3981e1d1bd9828ad0ade65a8a8af",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-03.zip",
+    "size": 918,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-03.zip",
+    "sha256": "2125fd300848938c7b992b8f7b7b5007d5b277a4ff1ebda7da083b40242729da",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-04.zip",
+    "size": 914,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-04.zip",
+    "sha256": "9cd888e3b0a1954813d0062c2e60426fdc8e34a7f258f6838371ec67f535b028",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-05.zip",
+    "size": 960,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-05.zip",
+    "sha256": "ed934afb9cf84df6ecae742e755147333a84244836a66b51523abc66dd5f63af",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-06.zip",
+    "size": 883,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-06.zip",
+    "sha256": "7b8d9bfb8816636b800764dafb2aa2307d19166c695bfa245adbf7d01d61f766",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-07.zip",
+    "size": 973,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-07.zip",
+    "sha256": "8ab3df641d3bcf40527491f8e26d046ad2b662d1950ead9555ad32975571b7fe",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-08.zip",
+    "size": 781,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-08.zip",
+    "sha256": "7eb681cc45b94176f4b9192a62c3a1925d79031ba001cea2d8dec6ff6e5b9c35",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-09.zip",
+    "size": 828,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-09.zip",
+    "sha256": "03f25a7c25eef18d5f5b5b7bb0b664cab7a210b409f37e95a54e141808a0752d",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-10.zip",
+    "size": 951,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-10.zip",
+    "sha256": "f25820d6add687addbca3ef43bee58f70853a6da53832a0c1bc22d00dc8ec64a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-11.zip",
+    "size": 919,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-11.zip",
+    "sha256": "e2e6b2d7218607e7e4a38137d50f553c2cfb901275c19edf567024c1cc6de85f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2021-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-12.zip",
+    "size": 815,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2021-12.zip",
+    "sha256": "bf3ce484faf41d7dccfd38c5cc3d8de34d8297df30ab10784e874cc10fd1b310",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-01.zip",
+    "size": 906,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-01.zip",
+    "sha256": "22ee19079b620f5c6d820e7d7f8bafa7fde866d89bd664863b8bd527749c12cb",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-02.zip",
+    "size": 890,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-02.zip",
+    "sha256": "fa95088258a905c79ab79e8984d2f6f66933ec2e814dbab4ef9da89b01ab484a",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-03.zip",
+    "size": 904,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-03.zip",
+    "sha256": "4cf0883bc07f4ed4cdd3b0d8c0d166b4d15d21e666ab752f9f44401af4d6172f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-04.zip",
+    "size": 926,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-04.zip",
+    "sha256": "57e2776cc68b3169fc9f8632dad67278f470cd453407a8ebe6c87963c8a31357",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-05.zip",
+    "size": 915,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-05.zip",
+    "sha256": "bced8a5013d09742b96682e6fd01ad4456213515a03d7586ec2b1f2689af5255",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-06.zip",
+    "size": 966,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-06.zip",
+    "sha256": "0cd0708f8903829eb46f98cf60f4b2516c986e1ccddf6620a5912b48e16baf93",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-07.zip",
+    "size": 917,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-07.zip",
+    "sha256": "29d58cce0cd45f74c6a112039835c6d9ee5a7e60e7c38c2503beb7930453a4fe",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-08.zip",
+    "size": 997,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-08.zip",
+    "sha256": "6f4f0c6c84c05694b4b4a5c085776730fd4059723eecd98ee6ffeb3fde4da811",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-09.zip",
+    "size": 960,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-09.zip",
+    "sha256": "d62cd4e13009de37add446dc4f63ead4c56dcc4955a1e60f6726bcadc5a68fa9",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-10.zip",
+    "size": 950,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-10.zip",
+    "sha256": "ad9efed10d4ca1567b865d7a158790977cec1b925395634217069df6696c8bc9",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-11.zip",
+    "size": 1000,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-11.zip",
+    "sha256": "8febe5bec1a029e993bbf27490761f8c47c32849bf7dd13441b2b2f6ec1ffb51",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2022-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-12.zip",
+    "size": 982,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2022-12.zip",
+    "sha256": "4218c78331bcc4dbeb5768fa112242a880971c1f2cfd1d3f32aaa26ca34069af",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-01.zip",
+    "size": 863,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-01.zip",
+    "sha256": "05e3df32f28d0d50f4c5a280adee9368b4a66fc68c6ddca1b3277087ac0d19f5",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-02.zip",
+    "size": 808,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-02.zip",
+    "sha256": "5227accd9aaa59f71f5e682abffb58be5f99573ed208ab968b1704c81ac11345",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-03.zip",
+    "size": 956,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-03.zip",
+    "sha256": "ab022adff9b853d2f33cf80154e77c770f57c3392f0bbc36564b2e2cdbd0e872",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-04.zip",
+    "size": 952,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-04.zip",
+    "sha256": "2931039d26818edc65d4faefba84945fd1ba52989dd58fb127dc3cd7a12c7fbf",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-05.zip",
+    "size": 983,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-05.zip",
+    "sha256": "5d026fece46df86293054c8c56c2c8de575d30161b82979b11831831217a246e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-06.zip",
+    "size": 845,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-06.zip",
+    "sha256": "3ffdde6f1dc9c3c065d77ae43f3ba64d19d4cb76512d4bc1d541933d4fb2e6f7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-07.zip",
+    "size": 861,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-07.zip",
+    "sha256": "0304baed9fd407293a8a8040b30a1b68bd344803b630d33530375b421733a930",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-08.zip",
+    "size": 846,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-08.zip",
+    "sha256": "516a8f50631c6ede6a9642f6d1590b6a22c33ba09935501d2ace8dc1396501fd",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-09.zip",
+    "size": 914,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-09.zip",
+    "sha256": "3fd9df6fd1eef33cf5fe625c27012359bc6d64a68c109305d7b44a0354f533c2",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-10.zip",
+    "size": 865,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-10.zip",
+    "sha256": "03105cc140150bffca834bcccbddc6cfee245e079d2df1759653243bd6e92448",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-11.zip",
+    "size": 696,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-11.zip",
+    "sha256": "8015d2997f8d5e757ff3707ee87800ca30a74da0129daa747b64117f07bcc186",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2023-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-12.zip",
+    "size": 810,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2023-12.zip",
+    "sha256": "8f02fdd2a2da261bbf13ab301c74bdb57fae005f19d5088e9ece5f8824c1a2a7",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-01.zip",
+    "size": 696,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-01.zip",
+    "sha256": "3e0d30870672aa8f0f937881056e3cfd55913ae5c780cd50b33f2763aa0ba58e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-02.zip",
+    "size": 776,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-02.zip",
+    "sha256": "daf1e4901e3d6436d82ad60f90d007eb5300be8047cfef121007203a7212cde6",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-03.zip",
+    "size": 939,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-03.zip",
+    "sha256": "711dcaf2a341aedfd06447b4117b540f60adb0784c5e64a313c718e4cf092bc3",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-04.zip",
+    "size": 842,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-04.zip",
+    "sha256": "6d220b8e2815362a11d294d35dbca28568370d8295351937eceec10f2b359b85",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-05.zip",
+    "size": 830,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-05.zip",
+    "sha256": "aef8c5fdce1493fd570b5829a72f2f17c7e459483390f25544d16c2a30be592e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-06.zip",
+    "size": 721,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-06.zip",
+    "sha256": "43fc4473820d1fb4fe340d1b1951a87555f6841aa352e684fa95d6adffce04c6",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-07.zip",
+    "size": 847,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-07.zip",
+    "sha256": "acab0593c1452660ce74a6c239fb215c1192b0a9c6e8c1689e6495de40a0174b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-08.zip",
+    "size": 904,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-08.zip",
+    "sha256": "7003d29a43dd5f9357f838da8766834954939e22c1d80af682d9f33984f67b71",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-09.zip",
+    "size": 924,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-09.zip",
+    "sha256": "6ef23b02392b481ef9c3855434bf3644289fb6e228b4f7d9a0dfc6d3cdff1116",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-10.zip",
+    "size": 801,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-10.zip",
+    "sha256": "26db65ac8020d80ece35df79c254c5f7e24427529bcceeb2972748c4fe2d2707",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-11.zip",
+    "size": 746,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-11.zip",
+    "sha256": "e1b19cccfe2cdcba48b022790789b7b01edd86c075f39bc152e44c267d43bd51",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2024-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-12.zip",
+    "size": 808,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-12.zip",
+    "sha256": "069409f525ebf6370ee1c7defe475167de4b97284c5ac8e68768652968cd3dc9",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-01",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-01.zip",
+    "size": 825,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-01.zip",
+    "sha256": "df725010d55458866eb5a47e9ee708c6796c9d7e77b14c38342cea11f381815e",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-02",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-02.zip",
+    "size": 854,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-02.zip",
+    "sha256": "e918b90fb33df3a3317feea13807a892047f1ec86eeac100bdb7b3dd83285d46",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-03",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-03.zip",
+    "size": 938,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-03.zip",
+    "sha256": "a3b95cfb315641fbfddc61eb32adf2a2588afb7a3973a61f464aca007ad43e3f",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-04",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-04.zip",
+    "size": 929,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-04.zip",
+    "sha256": "01dbb7bd0135f98bd63bdde6b943cde1accc1770cabf92f68a1ec0653ced3888",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-05",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-05.zip",
+    "size": 943,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-05.zip",
+    "sha256": "e7355e2775b88009c984db1783bb8ed6b5f24ede2b52bb764151b5722d6a5e42",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-06",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-06.zip",
+    "size": 946,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-06.zip",
+    "sha256": "a1f4a40953740fa83ee9ad97776ff8325d1958654a67f1325614071a983819d4",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-07",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-07.zip",
+    "size": 796,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-07.zip",
+    "sha256": "b097dff828f6e43fece23db0d3cb98042a9d7bc19693b8cbfd051d88eb973b7b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-08",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-08.zip",
+    "size": 927,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-08.zip",
+    "sha256": "1180129860b6e196e8d70bb9719e81573aa6b4acb423ba5ee7f82f10c836f7ab",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-09",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-09.zip",
+    "size": 941,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-09.zip",
+    "sha256": "21dc6570fc6bffad0e7b5f9e99211b82ad07c95ab4f18c3a2daa3b95ec98344c",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-10",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-10.zip",
+    "size": 944,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-10.zip",
+    "sha256": "9ecdedab6344fc4cdb154763266b8e09627a71c3cc5574cf868158b541c259c2",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-11",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-11.zip",
+    "size": 941,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-11.zip",
+    "sha256": "23735400405627d610123e3a43db3e98ae7addb93459cd670e65a7659a5f081b",
+    "receipt_status": "verified"
+  },
+  {
+    "dataset": "binance_funding",
+    "date": "2025-12",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-12.zip",
+    "size": 963,
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2025-12.zip",
+    "sha256": "35318b789f020b0e04c9043112480743855554e52e1d188437cbdaa67246d51d",
+    "receipt_status": "verified"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip",
+    "size": 453693915,
+    "modified": "2026-02-02T08:47:49.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-01",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip",
+    "size": 764966979,
+    "modified": "2026-03-02T08:17:19.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-02",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip",
+    "size": 558035435,
+    "modified": "2026-04-06T08:28:33.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-03",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip",
+    "size": 383056394,
+    "modified": "2026-05-04T08:19:01.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-04",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip",
+    "size": 312088417,
+    "modified": "2026-06-01T08:00:19.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-05",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip",
+    "size": 498167146,
+    "modified": "2026-07-06T10:11:21.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-06",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip",
+    "size": 361916372,
+    "modified": "2026-08-03T11:29:45.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-07",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip",
+    "size": 357661918,
+    "modified": "2026-09-07T11:59:10.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-08",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
+    "size": 395740063,
+    "modified": "2026-10-05T12:18:06.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-09",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip",
+    "size": 377977261,
+    "modified": "2026-11-02T11:55:58.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-10",
+    "path": "binance/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip",
+    "url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip",
+    "size": 542757450,
+    "modified": "2026-02-01T08:18:56.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-01",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-01.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip",
+    "size": 1006713302,
+    "modified": "2026-03-01T08:51:43.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-02",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-02.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip",
+    "size": 799224859,
+    "modified": "2026-04-01T08:31:37.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-03",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-03.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip",
+    "size": 508207480,
+    "modified": "2026-05-01T08:49:19.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-04",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-04.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip",
+    "size": 413059686,
+    "modified": "2026-06-01T09:47:01.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-05",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-05.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip",
+    "size": 700931799,
+    "modified": "2026-07-01T10:14:40.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-06",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip",
+    "size": 418358663,
+    "modified": "2026-08-01T08:49:46.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-07",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-07.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip",
+    "size": 435674588,
+    "modified": "2026-09-01T09:01:23.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-08",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-08.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
+    "size": 437374990,
+    "modified": "2026-10-01T09:28:38.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-09",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip",
+    "size": 400633308,
+    "modified": "2026-11-11T15:41:44.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-10",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11.zip",
+    "size": 677053484,
+    "modified": "2026-12-01T08:48:39.000Z",
+    "dataset": "binance_perp_aggTrades",
+    "date": "2026-11",
+    "path": "binance/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-01.zip",
+    "size": 965,
+    "modified": "2026-02-01T07:59:29.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-01",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-01.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-01.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-01.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-02.zip",
+    "size": 937,
+    "modified": "2026-03-01T08:10:26.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-02",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-02.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-02.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-02.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-03.zip",
+    "size": 1008,
+    "modified": "2026-04-01T08:06:34.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-03",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-03.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-03.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-03.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-04.zip",
+    "size": 960,
+    "modified": "2026-05-01T08:16:04.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-04",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-04.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-04.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-04.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-05.zip",
+    "size": 980,
+    "modified": "2026-06-01T08:47:56.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-05",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-05.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-05.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-05.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-06.zip",
+    "size": 964,
+    "modified": "2026-07-01T09:42:05.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-06",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-06.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-06.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-06.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-07.zip",
+    "size": 914,
+    "modified": "2026-08-01T08:09:06.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-07",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-07.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-07.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-07.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-08.zip",
+    "size": 896,
+    "modified": "2026-09-01T08:24:26.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-08",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-08.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-08.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-08.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-09.zip",
+    "size": 924,
+    "modified": "2026-10-01T08:47:54.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-09",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-09.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-09.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-09.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-10.zip",
+    "size": 943,
+    "modified": "2026-11-01T08:26:46.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-10",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-10.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-10.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-10.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-11.zip",
+    "size": 897,
+    "modified": "2026-12-01T08:09:12.000Z",
+    "dataset": "binance_funding",
+    "date": "2026-11",
+    "path": "binance/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-11.zip",
+    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-11.zip",
+    "checksum_url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-11.zip.CHECKSUM",
+    "granularity": "monthly",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-01.zip",
+    "size": 6320381,
+    "modified": "2026-11-02T02:40:38.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-01",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-01.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-01.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-01.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-02.zip",
+    "size": 12078358,
+    "modified": "2026-11-03T02:42:39.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-02",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-02.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-02.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-02.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-03.zip",
+    "size": 10869580,
+    "modified": "2026-11-04T02:01:09.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-03",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-03.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-03.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-03.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-04.zip",
+    "size": 17821892,
+    "modified": "2026-11-05T01:35:33.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-04",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-04.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-04.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-04.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-05.zip",
+    "size": 19850875,
+    "modified": "2026-11-06T02:44:56.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-05",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-05.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-05.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-05.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-06.zip",
+    "size": 14540869,
+    "modified": "2026-11-07T02:09:50.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-06",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-06.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-06.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-06.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-07.zip",
+    "size": 4519861,
+    "modified": "2026-11-08T01:37:58.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-07",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-07.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-07.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-07.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-08.zip",
+    "size": 7335689,
+    "modified": "2026-11-09T02:40:30.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-08",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-08.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-08.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-08.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-09.zip",
+    "size": 13453020,
+    "modified": "2026-11-10T02:43:06.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-09",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-09.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-09.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-09.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-10.zip",
+    "size": 13873141,
+    "modified": "2026-11-11T02:12:55.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-10",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-10.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-10.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-10.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-11.zip",
+    "size": 11749302,
+    "modified": "2026-11-12T01:55:08.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-11",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-11.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-11.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-11.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-12.zip",
+    "size": 13194161,
+    "modified": "2026-11-13T01:36:34.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-12",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-12.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-12.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-12.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-13.zip",
+    "size": 24027756,
+    "modified": "2026-11-14T01:55:18.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-13",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-13.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-13.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-13.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-14.zip",
+    "size": 31330138,
+    "modified": "2026-11-15T02:37:50.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-14",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-14.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-14.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-14.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-15.zip",
+    "size": 28587766,
+    "modified": "2026-11-16T03:06:29.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-15",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-15.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-15.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-15.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-16.zip",
+    "size": 16786805,
+    "modified": "2026-11-17T02:10:25.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-16",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-16.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-16.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-16.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-17.zip",
+    "size": 17855404,
+    "modified": "2026-11-18T02:40:43.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-17",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-17.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-17.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-17.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-18.zip",
+    "size": 13563062,
+    "modified": "2026-11-19T03:16:34.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-18",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-18.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-18.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-18.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-19.zip",
+    "size": 14497447,
+    "modified": "2026-11-20T02:01:37.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-19",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-19.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-19.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-19.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-20.zip",
+    "size": 26688997,
+    "modified": "2026-11-21T02:01:55.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-20",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-20.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-20.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-20.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-21.zip",
+    "size": 27209707,
+    "modified": "2026-11-22T02:01:14.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-21",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-21.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-21.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-21.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-22.zip",
+    "size": 14901776,
+    "modified": "2026-11-23T01:44:17.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-22",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-22.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-22.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-22.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-23.zip",
+    "size": 20960318,
+    "modified": "2026-11-24T03:06:47.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-23",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-23.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-23.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-23.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-24.zip",
+    "size": 18176984,
+    "modified": "2026-11-25T03:07:28.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-24",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-24.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-24.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-24.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-25.zip",
+    "size": 25120001,
+    "modified": "2026-11-26T02:37:42.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-25",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-25.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-25.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-25.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-26.zip",
+    "size": 15005685,
+    "modified": "2026-11-27T02:22:13.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-26",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-26.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-26.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-26.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-27.zip",
+    "size": 17065752,
+    "modified": "2026-11-28T02:16:10.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-27",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-27.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-27.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-27.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-28.zip",
+    "size": 7965095,
+    "modified": "2026-11-29T02:04:54.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-28",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-28.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-28.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-28.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-29.zip",
+    "size": 12720307,
+    "modified": "2026-11-30T01:46:15.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-29",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-29.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-29.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-29.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  },
+  {
+    "key": "data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-30.zip",
+    "size": 18147050,
+    "modified": "2026-12-01T01:48:44.000Z",
+    "dataset": "binance_spot_aggTrades",
+    "date": "2026-11-30",
+    "path": "binance/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-30.zip",
+    "url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-30.zip",
+    "checksum_url": "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-11-30.zip.CHECKSUM",
+    "granularity": "daily",
+    "sha256": "",
+    "receipt_status": "receipt unavailable"
+  }
+]
