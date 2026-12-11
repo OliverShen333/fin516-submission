@@ -1,4 +1,4 @@
-# Who Leads in Bitcoin Basis Deviations: replication package
+# Leadership and Predictable Repair in Bitcoin Spot-Perpetual Basis Deviations: replication package
 
 ## What the project asks and finds
 

@@ -3,7 +3,7 @@
   "appendix_sha256": "5f4c514f99ed657bc841fa393276aeed06b24a679d4f58d89f1d7de6d8b3ba94",
   "make_all_sha256": "f8609491bb2544811a01a22366a6765c3dc4977343825d9d27d0263e4b1bc598",
   "source_sha256": {
-    "main.tex": "3c1316e3778d8b104deeb3245a4cb4adf450d48360323978d560a3c0d98477a1",
+    "main.tex": "7686f3ff2c2b8f4066e0ab33457ddd65a10714e5bed662262425b9d5755a6c33",
     "sections/01_introduction.tex": "1ba3a4e5aebdafbf1b5c4c180d0f3c95d8b834219dc1b3c7509d233e87661bc0",
     "sections/02_data.tex": "a58501473e2bdf3f0efc461c0d8be620905e109fceecfa5ec10b1b833933b4df",
     "sections/03_methodology.tex": "45361c469c0a5aef57f23583be797597ce97baf5e58781ac2931916a4cf4e89d",

@@ -10,9 +10,7 @@ import sys
 
 root = Path(sys.argv[1])
 head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
-paths = ["paper/build/main.pdf",
-         "results/2026-12-05_paper_draft_v4/main_v4_edit12.pdf",
-         "slides/build/slides.pdf", "results/2026-12-07_slides/slides.pdf"]
+paths = ["paper/build/main.pdf"]
 # Read every input before changing documentation; missing deliveries are errors.
 hashes = [(p, hashlib.sha256((root / p).read_bytes()).hexdigest()) for p in paths]
 start, end = "<!-- FINAL_HASHES_BEGIN -->", "<!-- FINAL_HASHES_END -->"

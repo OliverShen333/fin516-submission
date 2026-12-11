@@ -1,6 +1,6 @@
 # Paper summary
 
-*Who Leads in Bitcoin Basis Deviations*, by Shiying (Catherine) Zhang and Xiaotian (Oliver) Shen, studies which Binance BTCUSDT market opens large spot-perpetual price gaps and whether their repair can be traded profitably.
+*Leadership and Predictable Repair in Bitcoin Spot-Perpetual Basis Deviations*, by Shiying (Catherine) Zhang and Xiaotian (Oliver) Shen, studies which Binance BTCUSDT market opens large spot-perpetual price gaps and whether their repair can be traded profitably.
 
 The perpetual usually leads outside the zero spot-fee window. The follower supplies most repair, and recent returns and deviation size predict subsequent repair. The tested delayed two-leg taker trades with at least 1,000 events do not have a positive net mean in either sample. See the [claim-to-evidence map](../replication/CLAIMS.md) for exact numbers and qualifications.
 
