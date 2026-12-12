@@ -10,9 +10,9 @@ For a release, use the environment and commands in [Path A](../replication/READM
 The [raw-data pipeline](../replication/PIPELINE.md) has separate prerequisites and has not been rerun end to end. Passing the stored-results checks does not certify a full raw-data rerun.
 
 <!-- FINAL_HASHES_BEGIN -->
-Snapshot git HEAD: `1b99582c483742c66a254c36d113133a2ef1a681`.
+Snapshot git HEAD: `7c4a5db065e7c1eef1f60775ecd7835f7f9fa2a9`.
 
 | Artifact | SHA256 |
 |---|---|
-| `paper/build/main.pdf` | `5caa5d32dd06994433f08cf9bbcb2b2031e91fb9f29d44f66a239fd1edffc988` |
+| `paper/build/main.pdf` | `51a69f68091bd16417c5529b404cf72375fc04d839b438f711106a5e73c4c7e0` |
 <!-- FINAL_HASHES_END -->

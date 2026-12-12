@@ -15,9 +15,9 @@ Run `python replication/check_package.py` for package checks. Run `bash docs/ver
 The block records a source snapshot and delivery file bytes. PDF timestamps may differ between equivalent builds. `bash docs/sync_final_hash.sh` updates this block and the checklist after deliveries are frozen.
 
 <!-- FINAL_HASHES_BEGIN -->
-Snapshot git HEAD: `1b99582c483742c66a254c36d113133a2ef1a681`.
+Snapshot git HEAD: `7c4a5db065e7c1eef1f60775ecd7835f7f9fa2a9`.
 
 | Artifact | SHA256 |
 |---|---|
-| `paper/build/main.pdf` | `5caa5d32dd06994433f08cf9bbcb2b2031e91fb9f29d44f66a239fd1edffc988` |
+| `paper/build/main.pdf` | `51a69f68091bd16417c5529b404cf72375fc04d839b438f711106a5e73c4c7e0` |
 <!-- FINAL_HASHES_END -->
