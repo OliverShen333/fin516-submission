@@ -8,7 +8,7 @@ One command takes a fresh clone on a Slurm cluster to the finished paper PDF:
 bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --detach
 ```
 
-The login node needs outbound internet access and Python 3.13. The compute nodes need Slurm, shared storage and TeX Live with pdfLaTeX, BibTeX, Latin Modern fonts and Ghostscript. The launcher uses `python3` or the interpreter set in `FIN516_PYTHON`, creates a shared venv and runs `pip install -r replication/requirements.txt`. See [the runtime requirements](ENVIRONMENT.md).
+Prepare the login and compute nodes using the [requirements](#requirements) below.
 
 The command runs these steps in order and writes everything below the work directory (put it on a large disk, for example your scratch space):
 
