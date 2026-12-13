@@ -129,10 +129,10 @@ def fetch_partial(row, destination, progress):
                     request.add_header('Range', f'bytes={have}-')
                 with urllib.request.urlopen(request, timeout=60) as response:
                     if response.status == 206:
-                        expected = f'bytes {have}-{row["size"]-1}/{row["size"]}'
-                        if response.headers.get('Content-Range') != expected:
+                        content_range = f'bytes {have}-{row["size"]-1}/{row["size"]}'
+                        if response.headers.get('Content-Range') != content_range:
                             partial.unlink(missing_ok=True)
-                            raise OSError(f'Unexpected Content-Range, expected {expected}')
+                            raise OSError(f'Unexpected Content-Range, expected {content_range}')
                     else:
                         have = 0
                     mode = 'ab' if have else 'wb'

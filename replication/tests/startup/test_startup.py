@@ -49,8 +49,14 @@ class StartupTests(WorkspaceTest):
         cfg.write_text(f'export FIN516_WORKDIR="{self.root / "configured root"}"\n')
         env = dict(os.environ, FIN516_PYTHON=sys.executable, FIN516_PYTHON_MODULE='')
         env.pop('FIN516_WORKDIR', None)
+        bin_dir = self.root/'bin'
+        bin_dir.mkdir()
+        for name in ('sbatch', 'squeue', 'sacct'):
+            tool = bin_dir/name
+            tool.symlink_to('/bin/true')
+        env['PATH'] = str(bin_dir)+os.pathsep+env['PATH']
         result = subprocess.run(['bash', str(PACKAGE/'run_all.sh'), '--config', str(cfg),
-                                 '--to-stage', 'preflight'], env=env, capture_output=True, text=True)
+                                 '--to-stage', 'preflight', '--skip-space-check'], env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('configured root', result.stdout)
         self.assertFalse((self.root/'configured root').exists())
@@ -287,6 +293,25 @@ class MonitorTests(unittest.TestCase):
         self.shim('sacct', '100_1|OUT_OF_MEMORY|0:125')
         with self.assertRaisesRegex(SystemExit, 'R.0, job 100_1: OUT_OF_MEMORY'):
             run_all.wait_and_report(self.args)
+
+    def test_missing_receipt_waits_for_shared_filesystem_visibility(self):
+        self.shim('squeue')
+        self.shim('sacct', '100|COMPLETED|0:0')
+
+        def publish(_):
+            self.write('receipts/R.0.retry.json', dict(status='succeeded', job_id='100'))
+
+        with mock.patch.object(run_all.time, 'sleep', side_effect=publish) as wait:
+            run_all.wait_and_report(self.args)
+        wait.assert_called_once()
+
+    def test_missing_receipt_after_grace_is_an_error(self):
+        self.shim('squeue')
+        self.shim('sacct', '100|COMPLETED|0:0')
+        with mock.patch.object(run_all.time, 'monotonic', side_effect=[0, 61]), \
+                mock.patch.object(run_all.time, 'sleep'):
+            with self.assertRaisesRegex(SystemExit, 'job 100: left Slurm without receipts'):
+                run_all.wait_and_report(self.args)
 
     def test_impossible_dependency_is_reported(self):
         self.shim('squeue', '100_[1]|fin516-R.0|PENDING|DependencyNeverSatisfied')

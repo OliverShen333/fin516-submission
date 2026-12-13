@@ -34,6 +34,7 @@ import time
 import urllib.request
 from download_raw import read_manifest as load_manifest, sha256_of as file_digest
 from pipeline.storage_preflight import budgets, missing_raw_bytes
+from pipeline.writable_copy import copytree_writable, make_writable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent          # replication/
@@ -178,9 +179,9 @@ def venv_python(args):
 
 
 def environment_ready(args):
-    expected = args.workdir/'venv/.requirements-sha256'
-    return (not (args.workdir/'venv').is_symlink() and expected.is_file()
-            and expected.read_text().strip() == file_digest(REQUIREMENTS)
+    stamp = args.workdir/'venv/.requirements-sha256'
+    return (not (args.workdir/'venv').is_symlink() and stamp.is_file()
+            and stamp.read_text().strip() == file_digest(REQUIREMENTS)
             and os.access(venv_python(args), os.X_OK))
 
 
@@ -220,15 +221,6 @@ def make_read_only(root):
         d.chmod(d.stat().st_mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
 
 
-def make_writable(root):
-    for current, dirs, files in os.walk(root):
-        Path(current).chmod(Path(current).stat().st_mode | stat.S_IWUSR)
-        for name in files:
-            f = Path(current) / name
-            if not f.is_symlink():
-                f.chmod(f.stat().st_mode | stat.S_IWUSR)
-
-
 def ignore_copy(directory, names):
     return [n for n in names if n in ('.git', '__pycache__')]
 
@@ -257,9 +249,10 @@ def preflight(args, cfg, todo, nodes):
     say('== Step 0: preflight')
     problems = []
     stages = {node['node'].split('.')[0] for node in nodes}
-    needs_pipeline = 'pipeline' in todo
-    needs_environment = 'environment' in todo or bool(stages - {'init'})
-    needs_data = 'data' in todo or 'R' in stages
+    checks_only = todo == ['preflight']
+    needs_pipeline = 'pipeline' in todo or checks_only
+    needs_environment = 'environment' in todo or bool(stages - {'init'}) or checks_only
+    needs_data = 'data' in todo or 'R' in stages or checks_only
     tools = ('sbatch', 'squeue', 'sacct') if needs_pipeline or 'finish' in todo else ()
     for tool in tools:
         path = shutil.which(tool)
@@ -299,12 +292,12 @@ def preflight(args, cfg, todo, nodes):
         say('  network: probes skipped')
     requirements = [(args.workdir, 1.0 if needs_pipeline else 0.01)]
     if needs_data:
-        requirements.append((args.raw_root, missing_raw if 'data' in todo and not args.skip_download else 0))
+        requirements.append((args.raw_root, missing_raw if ('data' in todo or checks_only) and not args.skip_download else 0))
     if needs_environment:
         requirements.append((args.workdir/'venv', 0 if environment_ready(args) else 3))
     if needs_pipeline:
         # Keep the full peak budget on resume. Leftovers moved aside still use space.
-        requirements.append((args.run_root, min(cfg['need_run'], 3) if stages <= {'init', 'environment'} else cfg['need_run']))
+        requirements.append((args.run_root, min(cfg['need_run'], 3) if stages and stages <= {'init', 'environment'} else cfg['need_run']))
         temporary = env('FIN516_TMP_DIR')
         if temporary:
             requirements.append((Path(temporary).expanduser().resolve(), 0))
@@ -394,7 +387,8 @@ def release_step(args):
     release.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix='.release-', dir=release.parent))
     try:
-        shutil.copytree(REPO, staging, ignore=ignore_copy, symlinks=True, dirs_exist_ok=True)
+        copytree_writable(REPO, staging, ignore=ignore_copy, symlinks=True,
+                          dirs_exist_ok=True, copy_function=shutil.copy2)
         if tree_digest(staging)[:16] != digest:
             raise SystemExit('Source changed during the release copy. Retry from a stable checkout.')
         make_read_only(staging)
@@ -431,7 +425,7 @@ def launcher_env(args, cfg):
              FIN516_PARTITION=cfg['partition'], FIN516_QOS=cfg['qos'], FIN516_ACCOUNT=cfg['account'],
              PYTHONDONTWRITEBYTECODE='1')
     for key in ('FIN516_RUN_ROOT', 'FIN516_PACKAGE_DIR', 'FIN516_DATA_DIR', 'FIN516_WORK_DIR',
-                'FIN516_RESULTS_DIR', 'FIN516_PAPER_DIR', 'FIN516_RAW_DIR', 'FIN516_MODE'):
+                'FIN516_RESULTS_DIR', 'FIN516_PAPER_DIR', 'FIN516_RAW_DIR', 'FIN516_RAW_ROOT', 'FIN516_MODE'):
         e.pop(key, None)  # the launcher sets these for the run
     return e
 
@@ -618,7 +612,8 @@ def status(args):
     jobs = live_jobs(job_nodes)
     problems, vanished = scheduler_problems(job_nodes, missing, jobs)
     failures.extend(problems)
-    failures.extend(f'{job_nodes[job]}, job {job}: absent from queue with missing receipts' for job in sorted(vanished) if not problems)
+    if vanished and not problems:
+        say('Jobs awaiting accounting or receipts: ' + ', '.join(f'{job_nodes[job]} ({job})' for job in sorted(vanished)))
     states = {}
     for _, _, st, _ in jobs:
         states[st] = states.get(st, 0) + 1
@@ -634,7 +629,9 @@ def status(args):
 
 def wait_and_report(args):
     say('== Step 4: wait for the jobs and report')
-    absent_last_poll = set()
+    absent_since = {}
+    # Allow time for Slurm accounting and shared directory caches to catch up.
+    receipt_grace_seconds = 60
     while True:
         if (args.run_root/'work/submission_pending.json').exists():
             raise SystemExit('Launcher submission was interrupted. Rerun it before waiting for completion.')
@@ -647,8 +644,11 @@ def wait_and_report(args):
         queued = live_jobs(job_nodes)
         problems, absent = scheduler_problems(job_nodes, missing, queued)
         errors.extend(problems)
-        for job in sorted(absent & absent_last_poll):
-            errors.append(f'{job_nodes[job]}, job {job}: left Slurm without receipts for {", ".join(missing[job][:4])}')
+        now = time.monotonic()
+        absent_since = {job: absent_since.get(job, now) for job in absent}
+        for job, since in sorted(absent_since.items()):
+            if now - since >= receipt_grace_seconds:
+                errors.append(f'{job_nodes[job]}, job {job}: left Slurm without receipts for {", ".join(missing[job][:4])}')
         if '' in missing:
             errors.append('Missing receipts with no submitted job: ' + ', '.join(missing['']))
         say(f'[{time.strftime("%H:%M:%S")}] receipts {done}/{total}, queue entries {len(queued)}, failures {len(errors)}')
@@ -656,7 +656,6 @@ def wait_and_report(args):
             raise SystemExit('\n'.join(errors) + '\nSee work/logs under the run root. Fix the cause and rerun.')
         if not missing and not queued:
             break
-        absent_last_poll = absent
         time.sleep(min(args.poll_seconds, 30) if absent else args.poll_seconds)
     if 'comparison' not in by_stage:
         if 'PDF' in by_stage:

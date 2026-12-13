@@ -383,6 +383,8 @@ def main():
                     help='Launcher-side cap on CPUs running at once across all arrays (short QOS: 80)')
     ap.add_argument('--max-concurrent-jobs', type=int, default=32,
                     help='Launcher-side cap on tasks running at once across all arrays (short QOS: 32)')
+    ap.add_argument('--site-submit-limit', type=int, default=os.environ.get('FIN516_SITE_SUBMIT_LIMIT'),
+                    help='Reject array groups larger than this site-specific submit limit')
     ap.add_argument('--submit-limit-wait-seconds', type=int, default=600,
                     help='Maximum wait per node when a recognized submit limit blocks sbatch')
     ap.add_argument('--max-task-cpus', type=int, help='Cap CPUs requested by an individual task')
@@ -457,7 +459,7 @@ def main():
     interpreter = os.path.abspath(env.get('FIN516_VENV_PYTHON') or sys.executable)
     env.update(FIN516_MODE='rerun', FIN516_RUN_ROOT=str(root), FIN516_DATA_DIR=str(root/'data'),
                FIN516_WORK_DIR=str(root/'work'), FIN516_RESULTS_DIR=str(root/'results'),
-               FIN516_PAPER_DIR=str(root/'paper'), FIN516_RAW_DIR=str(raw or ''),
+               FIN516_PAPER_DIR=str(root/'paper'), FIN516_RAW_DIR=str(raw or ''), FIN516_RAW_ROOT=str(raw or ''),
                FIN516_PACKAGE_DIR=str(P), FIN516_PYTHON=interpreter,
                FIN516_PROTOCOL=str(P/'pipeline/protocol.json'), FIN516_SMOKE=str(int(args.smoke)),
                PYTHONNOUSERSITE='1', PYTHONDONTWRITEBYTECODE='1')
@@ -467,6 +469,11 @@ def main():
         env['FIN516_INPUT_DATA'] = str(args.input_data.resolve())
     if min(args.max_array_tasks, args.max_concurrent_cpus, args.max_concurrent_jobs, args.legacy_chunk_size) < 1:
         ap.error('--max-array-tasks, --legacy-chunk-size and the concurrency caps must be positive')
+    if args.site_submit_limit is not None:
+        if args.site_submit_limit < 1:
+            ap.error('--site-submit-limit must be positive')
+        if args.max_array_tasks > args.site_submit_limit:
+            ap.error('--max-array-tasks exceeds the site submit limit')
     if args.submit_limit_wait_seconds < 0:
         ap.error('--submit-limit-wait-seconds must be nonnegative')
     if any(cap is not None and cap < 1 for cap in
@@ -754,6 +761,9 @@ def main():
             if not reuse and args.resume and not (binding and name in binding['stale']):
                 pending = pending_indices(node, group)
             complete = not pending
+            if args.site_submit_limit is not None and not reuse and len(pending) > args.site_submit_limit:
+                ap.error(f'{node} has {len(pending)} pending tasks, exceeding the site submit limit')
+
             # An active array submitted by the old launcher is held in Slurm as a chain.
             legacy_active = bool(reuse and ('chunk' not in jobindex[node] or jobindex[node].get('chained')))
             direct = [node_of[f'{name}.{p}'] for p in ([index-1] if legacy_active and index else predecessors[index])]

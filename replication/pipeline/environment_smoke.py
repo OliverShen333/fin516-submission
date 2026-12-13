@@ -31,14 +31,14 @@ def paper_toolchain():
 
 
 def installed_versions():
-    expected = dict(line.strip().split('==') for line in REQUIREMENTS.read_text().splitlines() if '==' in line)
+    pinned = dict(line.strip().split('==') for line in REQUIREMENTS.read_text().splitlines() if '==' in line)
     actual = {}
-    for package in expected:
+    for package in pinned:
         try:
             actual[package] = version(package)
         except PackageNotFoundError:
             actual[package] = None
-    differences = {p: (expected[p], actual[p]) for p in expected if expected[p] != actual[p]}
+    differences = {p: (pinned[p], actual[p]) for p in pinned if pinned[p] != actual[p]}
     if differences:
         raise RuntimeError(f'Installed versions differ from requirements.txt: {differences}')
     return actual
