@@ -371,7 +371,7 @@ Other exclusions:
 - `paper/sections/appendix_events.tex`: retired section, absent from the current main.tex include chain.
 - `legacy/paper_old/`, legacy notebooks and reports: historical manuscripts and exploratory records.
 - Result-directory reports and operational logs are excluded; selected numerical inputs are in stored_results.
-- Public raw ZIPs and large derived caches: distributed by Binance or rebuilt through Path B; excluded from git due to size.
+- Public raw ZIPs and large derived caches: distributed by Binance or rebuilt by the pipeline; excluded from git due to size.
 - Old ledger rows unreferenced by the current manuscript and asset generators: retained in the repository full ledger.
 
 Stored numeric inputs are listed individually in [STORED_RESULTS_NOTES](STORED_RESULTS_NOTES.md). No original numeric result is replaced.

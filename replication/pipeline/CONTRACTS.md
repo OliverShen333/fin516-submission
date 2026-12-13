@@ -1,13 +1,12 @@
 # Raw archives to paper: stage interface v2
 
-Path A replays shipped results. Path B computes from raw archives in an empty run.
-The full Path B graph below is a contract, not a claim of completed validation.
+The pipeline computes from raw archives in an empty run.
 
 All paths below are relative to these configured roots: `raw:` =
 `FIN516_RAW_DIR` (read only), `data:` = `FIN516_DATA_DIR`, `results:` =
 `FIN516_RESULTS_DIR`, `work:` = `FIN516_WORK_DIR`, and `paper:` =
 `FIN516_PAPER_DIR`. `FIN516_RAW_ROOT` is accepted as an alias for RAW_DIR;
-conflicting aliases fail. No stage may read shipped results during Path B.
+conflicting aliases fail. No stage may read shipped results during a run.
 The launcher sets all writable roots beneath the supplied run root by default.
 
 | Stage | Owner of schema and adapter | Inputs / dependencies | Outputs (root-relative) | Task list / array rule |

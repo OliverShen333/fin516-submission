@@ -6,7 +6,7 @@ Start with the [replication guide](../replication/README.md). It describes the p
 |---|---|
 | Paper and findings | [Paper summary](PAPER.md), [claim-to-evidence map](../replication/CLAIMS.md) |
 | Tables, figures and quoted numbers | [Object manifest](../replication/MANIFEST.csv) |
-| Rebuild the paper | [Path A](../replication/README.md#path-a-rebuild-the-paper-from-stored-results) |
+| Run everything | [Run everything](../replication/README.md#run-everything) |
 | Raw-data stages and resources | [Pipeline guide](../replication/PIPELINE.md) |
 | Held-out evaluation | [2026 protocol summary](OOS_PROTOCOL_2026.md) |
 | Baseline analysis definitions | [Research protocol](PROTOCOL.md) |

@@ -1,7 +1,6 @@
 # Raw-data pipeline and source interfaces
 
-Path A replays shipped numerical results. Path B computes from read-only raw
-archives into an empty writable run.
+The pipeline computes from read-only raw archives into an empty writable run.
 
 The canonical full command, measured costs, storage and isolation procedure
 are in [FULL_RUN.md](pipeline/FULL_RUN.md). Run from the repository root:

@@ -64,7 +64,7 @@ export FIN516_WHEELHOUSE=/path/to/wheelhouse
 
 Compute nodes install from this directory offline. The launcher creates a virtual environment with `--system-site-packages`, installs the locked wheels with `--no-index --find-links "$FIN516_WHEELHOUSE"` and checks the base package versions with `pipeline/environment_smoke.py`. More detail is in [ENVIRONMENT.md](ENVIRONMENT.md).
 
-Path B also needs a Slurm cluster with the module system and about 170 GiB of scratch space (see Resources).
+The pipeline needs a Slurm cluster with the module system and about 170 GiB of scratch space (see Resources).
 
 ## Data availability / how to obtain data
 
@@ -78,7 +78,7 @@ https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-
 
 Each archive has a neighboring `.CHECKSUM` file containing its SHA256. [Binance's public-data documentation](https://github.com/binance/binance-public-data) describes the schema, checksum convention and the change of spot timestamps to microseconds from January 2025. Preserve archive bytes, checksums and receipts: Binance may revise historical files. The price constructors handle timestamp units and exact duplicate records; 2026 uses the adapted constructor. The historic 2020-2025 archive-size estimate was about 96 GB compressed; the full 2026 extension was not remeasured. Historical derived caches occupied about 14 GB for RMS2, 85 GB for event/prediction caches and 8.8 GB for general features. Allow several hundred GB plus temporary decode space; these are planning estimates.
 
-`fetch_manifest.py` enumerates the 278 archive URLs (249 monthly inputs, with November 2026 spot as 30 daily files) and records each server-reported byte count and the exchange SHA256 from the neighboring `.CHECKSUM` file. [`acquire.py`](code/01_data/legacy/acquire.py) downloads the listed files and verifies their exchange SHA256 before atomic completion. Commands are in [Obtaining the raw data](#obtaining-the-raw-data). The provided [CSV manifest](raw_data_manifest.csv) and [JSON manifest](raw_data_manifest.json) list every archive with its size and SHA256. Raw ZIPs and large derived caches are excluded from git. Path A needs only the stored inputs shipped here.
+`fetch_manifest.py` enumerates the 278 archive URLs (249 monthly inputs, with November 2026 spot as 30 daily files) and records each server-reported byte count and the exchange SHA256 from the neighboring `.CHECKSUM` file. [`acquire.py`](code/01_data/legacy/acquire.py) downloads the listed files and verifies their exchange SHA256 before atomic completion. Commands are in [Obtaining the raw data](#obtaining-the-raw-data). The provided [CSV manifest](raw_data_manifest.csv) and [JSON manifest](raw_data_manifest.json) list every archive with its size and SHA256. Raw ZIPs and large derived caches are excluded from git. the stored-results rebuild needs only the stored inputs shipped here.
 
 The integrated manifest records 278 physical ZIPs for 249 logical month/market
 inputs: November 2026 spot uses 30 daily archives in place of its monthly ZIP.
@@ -99,30 +99,9 @@ python replication/code/01_data/legacy/acquire.py --workers 8
 
 To regenerate the URL list from the live site, run `python replication/fetch_manifest.py --output NEW_FILE.json`; it writes a list in the same layout (add `--spot-2026-11 monthly` to list the monthly November 2026 spot archive instead of the 30 daily files). The shipped list is the one the pipeline stages are registered for.
 
-The pipeline reads only these 278 archives. After downloading, point Path B at the same directory (`--raw-root`, which contains `binance/`); stage R recomputes every size and SHA256 and compares them with `raw_data_manifest.json`.
+The pipeline reads only these 278 archives. After downloading, point the launcher at the same directory (`--raw-root`, which contains `binance/`); stage R recomputes every size and SHA256 and compares them with `raw_data_manifest.json`.
 
-## Path A: rebuild the paper from stored results
-
-Run from the repository root. Use a fresh output directory each time; the rebuild refuses a non-empty directory. This is a small job (about one minute); on a cluster run it inside an allocation.
-
-```bash
-module purge; module load anaconda3/2025.12      # or activate an equivalent environment
-export PYTHONDONTWRITEBYTECODE=1
-export FIN516_WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/fin516-runtime.XXXXXX")"
-export FIN516_BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/fin516-paper.XXXXXX")"
-python replication/check_package.py
-python replication/rebuild.py --mode stored --output "$FIN516_BUILD_DIR"
-```
-
-Expected PDF: `$FIN516_BUILD_DIR/paper/build/main.pdf`. Logs: `reference_build.log`, `artifact_build.log`, `pdf_build.log`, `comparison.log`; details in `comparison/comparison.json`. The command regenerates the numeric macros, redraws 11 figures, rewrites the generated table fragments, compiles the reference and rebuilt sources and compares them. A successful run ends with:
-
-```text
-PASS: 40 pages, main text ends on page 14; table, ledger, text and pixel differences: 0
-```
-
-`check_package.py` checks exact numeric-column strings against stored hashes, unchanged ledger cells, complete paper-label coverage and the stored-grid maximum of 85 events for `p92.posnet.maxn`. `python replication/pipeline/static_gate.py` validates the launcher graph, imports and Slurm templates (`--skip-sbatch` skips the Slurm `--test-only` calls).
-
-## Path B: run the full pipeline from the raw archives
+## Run the pipeline step by step
 
 ### 1. Raw archives
 
@@ -178,11 +157,11 @@ About 1,100 CPU hours (1,063 allocated CPU hours measured over 3,192 tasks), 170
 - Existing build directory or changed configuration: select new `FIN516_BUILD_DIR` and `FIN516_WORK_DIR` locations.
 - Missing stored input or changed numeric hash: restore the committed snapshot.
 - Different PDF pixels: compare TeX, font and Ghostscript versions and inspect `comparison.json`.
-- Missing cache or prediction in Path B: inspect the failed task report under `work/failures/` and the upstream receipts.
+- Missing cache or prediction in a run: inspect the failed task report under `work/failures/` and the upstream receipts.
 - A resumed run refuses changed source: use a fresh run root, or see "Resume after a fix" in [pipeline/FULL_RUN.md](pipeline/FULL_RUN.md).
 
 ## Updating the source inventory
 
 After an authorized manuscript revision, compile `paper/` and run `python replication/generate_manifest.py`. It discovers objects through the current `main.tex` include graph, reads labels and pages from `paper/build/main.aux`, uses Appendix H for generator/input mappings, and groups only currently cited ledger ids. It does not assume a fixed number of appendix tables. `python replication/check_package.py --paper-dir paper` checks that live manuscript against the regenerated inventory. Missing mappings are explicitly marked `UNVERIFIED` for review.
 
-Before distributing an updated package, update the manuscript/artifacts in `replication/paper/`, refresh the paper-source reference hashes and any newly required inputs, and rerun both builds. The default self-check validates the packaged snapshot. A later manuscript edit does not silently replace the snapshot or change the paper that Path A reproduces.
+Before distributing an updated package, update the manuscript/artifacts in `replication/paper/`, refresh the paper-source reference hashes and any newly required inputs, and rerun the checks. The default self-check validates the packaged snapshot. A later manuscript edit does not silently replace the snapshot.

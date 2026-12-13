@@ -38,20 +38,7 @@ Deliver `replication/`, this `README.md`, the public `docs/` directory and `pape
 
 Everything is run from the repository root. Details and expected output are in the [replication guide](replication/README.md).
 
-**Path A: rebuild the paper from the stored results** (about one minute, one CPU node).
-
-```bash
-module purge; module load anaconda3/2025.12      # or an environment with the pins in replication/requirements.lock
-export PYTHONDONTWRITEBYTECODE=1
-export FIN516_WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/fin516-runtime.XXXXXX")"
-export FIN516_BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/fin516-paper.XXXXXX")"
-python replication/check_package.py
-python replication/rebuild.py --mode stored --output "$FIN516_BUILD_DIR"
-```
-
-The build ends with `PASS: 40 pages, main text ends on page 14; table, ledger, text and pixel differences: 0` and writes `$FIN516_BUILD_DIR/paper/build/main.pdf`.
-
-**Path B: recompute everything from the raw Binance archives** (Slurm cluster).
+**Run the stages manually** (Slurm cluster; `replication/run_all.sh` above does these steps for you).
 
 ```bash
 # one-time: build the offline wheelhouse on a host with network access
@@ -68,7 +55,7 @@ python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_R
 
 Outputs are written below `$NEW_RUN`: result tables in `results/`, the rebuilt paper in `render/paper/` (`build/main.pdf`), per-task receipts in `work/receipts/`, and the comparison with the stored results in `work/comparison/` and `work/pdf_comparison/`.
 
-## Resources for Path B
+## Resources
 
 | Item | Amount |
 |---|---|

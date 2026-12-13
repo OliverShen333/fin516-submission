@@ -6,4 +6,4 @@ The perpetual usually leads outside the zero spot-fee window. The follower suppl
 
 The delivered source is [replication/paper/main.tex](../replication/paper/main.tex); the current compiled paper is [paper/build/main.pdf](../paper/build/main.pdf). The replication snapshot reproduces the delivered 40-page paper, with main text and references ending on page 14. Its [manifest](../replication/MANIFEST.csv) maps every current table, figure and quoted number family to its source. Object counts and locations should be regenerated after manuscript changes.
 
-Use [Path A](../replication/README.md#path-a-rebuild-the-paper-from-stored-results) to rebuild the snapshot from stored results. The build regenerates presentation artifacts and numeric macros without retraining the models.
+The pipeline (see [Run everything](../replication/README.md#run-everything)) rebuilds the paper. The build regenerates presentation artifacts and numeric macros without retraining the models.

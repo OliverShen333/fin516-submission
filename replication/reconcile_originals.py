@@ -1,6 +1,6 @@
 """Independently compare every numeric CSV cell with its original source.
 
-The originals are needed only for this audit, never for the Path A rebuild.
+The originals are needed only for this audit, never for the pipeline.
 Numeric cells in mixed-type columns are included; exact decimal text is checked.
 """
 from pathlib import Path
