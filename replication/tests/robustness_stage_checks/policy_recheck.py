@@ -1,4 +1,4 @@
-"""Reclassify retained diagnostic outputs under approved one-ULP policy.
+"""Reclassify retained diagnostic outputs under the float32 prediction rule of comparison_tolerances.json.
 
 Original strict-check CSVs and unmodified-source outputs are never overwritten.
 Coefficient and metric checks retain PLAN tolerances; printed panel inputs use
@@ -28,13 +28,11 @@ def main():
     parser.add_argument('--run-data',type=Path,required=True)
     parser.add_argument('--reference-data',type=Path,required=True)
     parser.add_argument('--out',type=Path,required=True)
-    parser.add_argument('--frozen-policy',type=Path,required=True)
-    parser.add_argument('--policy-commit',required=True)
+    parser.add_argument('--tolerances',type=Path,required=True,help='comparison_tolerances.json')
     args=parser.parse_args()
-    frozen=json.loads(args.frozen_policy.read_text())
-    if frozen['policy_version']!=3:raise ValueError('Require the pushed paper stage frozen v3 policy before numerical recheck')
-    if frozen[POLICY]['absolute_floor']!=1e-9 or frozen[POLICY]['max_float32_ulps']!=1:
-        raise ValueError('Frozen prediction bounds differ from the approved v3 implementation')
+    rules=json.loads(args.tolerances.read_text())
+    if rules[POLICY]['absolute_floor']!=1e-9 or rules[POLICY]['max_float32_ulps']!=1:
+        raise ValueError('Prediction bounds in the tolerance file differ from the implementation')
     args.out.mkdir(parents=True,exist_ok=False)
     start=time.perf_counter();predictions=[];analytics=[];printed=[];ulp_failures=[]
     month='2025-01'
@@ -106,15 +104,15 @@ def main():
                            changed_values=int(g.changed_values.sum()),ulp_only_values=int(g.ulp_only_values.sum()),
                            over_one_ulp_values=int(g.over_one_ulp_values.sum()),
                            max_float32_ulp=int(g.max_float32_ulp.max()),passed=bool(g.passed.all())))
-    summary=dict(job=os.environ['SLURM_JOB_ID'],policy=POLICY,frozen_policy_version=frozen['policy_version'],
-                 policy_commit=args.policy_commit,frozen_policy_sha256=hashlib.sha256(args.frozen_policy.read_bytes()).hexdigest(),
+    summary=dict(job=os.environ['SLURM_JOB_ID'],policy=POLICY,
+                 tolerance_sha256=hashlib.sha256(args.tolerances.read_bytes()).hexdigest(),
                  prediction_groups=groups,analytic_checks=len(analytics),analytic_failures=sum(not r['passed'] for r in analytics),
                  printed_checks=len(printed),printed_digit_changes=sum(not r['printed_unchanged'] for r in printed),
                  passed=all(r['passed'] for r in predictions+analytics+printed),seconds=time.perf_counter()-start,
                  scope='retained diagnostic fits; monthly panel printing checked; full manuscript validation remains separate')
     (args.out/'summary.json').write_text(json.dumps(summary,indent=2))
     print(json.dumps(summary,indent=2),flush=True)
-    assert summary['passed'],'Policy or downstream checks failed; see preserved reports'
+    assert summary['passed'],'Prediction or downstream checks failed; see preserved reports'
 
 
 if __name__=='__main__':main()

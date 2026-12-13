@@ -1,4 +1,4 @@
-"""Slurm-only edge cases for approved prediction ULP policy."""
+"""Slurm-only edge cases for the float32 prediction ULP rule."""
 import os
 from pathlib import Path
 import sys

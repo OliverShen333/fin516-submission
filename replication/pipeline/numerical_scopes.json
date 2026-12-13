@@ -289,7 +289,6 @@
    "compare_results.py",
    "compare_paper_build.py",
    "code/06_paper_assets/comparison_tolerances.json",
-   "code/06_paper_assets/comparison_tolerances_v4.json",
    "code/06_paper_assets/paper_precision.py",
    "code/06_paper_assets/comparison_known_classes.json",
    "stored_results"

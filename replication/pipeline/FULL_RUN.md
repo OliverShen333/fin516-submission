@@ -78,8 +78,8 @@ The authoritative graph is [stages.json](stages.json), with command expansion in
 
 The shared method protocol contains 12 training months, a 3,600-second purge
 and three-day monthly blocks. These are method inputs, not measured values.
-The frozen v3 float32 comparison policy is unchanged; coefficients, point
-metrics, counts, outcomes and printed-digit rules keep their existing policies.
+The float32 prediction rule applies only to declared prediction arrays and columns; coefficients, point
+metrics, counts, outcomes and printed-digit rules keep their own class tolerances.
 
 ## Measured costs and requests
 
@@ -444,10 +444,10 @@ stage runs `code/06_paper_assets/paper_precision.py`. It writes `paper_precision
 in the delivered macros with identical text; every table file that the paper inputs is byte-identical; every figure
 PDF the paper includes is identical after removing creation time, modification time and file ID (or has 0 changed
 pixels); the rebuilt PDF has the same page count, no text difference and 0 changed pixels. FAIL lists the exact items.
-It is informational: it is never merged with the tolerance policies (see
-`code/06_paper_assets/TOLERANCE_POLICY.md`), does not alter `compare_results.py`, and preserves the result of the numerical comparison. The one-command monitor displays the paper-precision result when it publishes the rebuilt PDF. It covers only what the paper prints; literal numerals typed in the LaTeX sources are the same
+It is informational: it is never merged with the cell comparison verdict (see
+`code/06_paper_assets/TOLERANCES.md`), does not alter `compare_results.py`, and preserves the result of the numerical comparison. The one-command monitor displays the paper-precision result when it publishes the rebuilt PDF. It covers only what the paper prints; literal numerals typed in the LaTeX sources are the same
 source on both sides, and pixel identity cannot see a sub-pixel change.
 `code/06_paper_assets/comparison_known_classes.json` is a machine-readable classification that the layer reads
 for reporting only: identity columns that contain a run path, a draw counter blank in the delivered file but filled in
-the rebuilt one, and registry text that names html or txt evidence. The layer counts how many policy-v3 failures fall
+the rebuilt one, and registry text that names html or txt evidence. The layer counts how many cells outside their class tolerance fall
 in each class and how many fall in none; it changes no outcome.

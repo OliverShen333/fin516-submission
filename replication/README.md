@@ -124,7 +124,7 @@ python replication/compare_results.py --reference replication/stored_results --n
 python replication/code/06_paper_assets/summarize_comparison.py comparison_out/cells.csv.gz
 ```
 
-`cells.csv.gz` has one row per compared cell (status, source file, key, column, reference value, new value, difference and the tolerance class applied). `report.txt` and `comparison.json` summarise the counts per class; `paper_precision.txt` compares the printed paper (number macros, table files, figures and PDF pages). `summarize_comparison.py` counts numeric cells and the cells outside a band you choose (`--atol`, `--rtol`). The tolerance classes are described in [code/06_paper_assets/TOLERANCE_POLICY.md](code/06_paper_assets/TOLERANCE_POLICY.md). `--help` of each script lists its options.
+`cells.csv.gz` has one row per compared cell (status, source file, key, column, reference value, new value, difference and the tolerance class applied). `report.txt` and `comparison.json` summarise the counts per class; `paper_precision.txt` compares the printed paper (number macros, table files, figures and PDF pages). `summarize_comparison.py` counts numeric cells and the cells outside a band you choose (`--atol`, `--rtol`). The tolerance classes are described in [code/06_paper_assets/TOLERANCES.md](code/06_paper_assets/TOLERANCES.md). `--help` of each script lists its options.
 
 ### 5. Resources
 

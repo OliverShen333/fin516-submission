@@ -85,9 +85,9 @@ def assets(stage):
         return []
     if stage == 'comparison':
         return [['compare_results.py', '--reference', str(P/'stored_results'), '--new', str(results), '--out', str(root/'work/comparison'),
-                 '--policy', 'both', '--reference-inventory'],
+                 '--reference-inventory'],
                 ['compare_paper_build.py','--pdf-only',str(P.parent/'paper/build/main.pdf'),str(root/'render/paper/build/main.pdf'),str(root/'work/pdf_comparison')],
-                # Informational third layer: reads the two comparisons above, never changes policy v3 or v4.
+                # Informational third layer: reads the two comparisons above, never changes the cell comparison verdict.
                 ['code/06_paper_assets/paper_precision.py','--reference-paper',str(P/'paper'),'--new-paper',str(root/'render/paper'),
                  '--pdf-comparison',str(root/'work/pdf_comparison/comparison.json'),'--comparison-dir',str(root/'work/comparison')]]
     raise ValueError(stage)

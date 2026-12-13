@@ -11,7 +11,7 @@ Start with the [replication guide](../replication/README.md). It describes the p
 | Held-out evaluation | [2026 protocol summary](OOS_PROTOCOL_2026.md) |
 | Baseline analysis definitions | [Research protocol](PROTOCOL.md) |
 | Scope and interpretation | [Scope and interpretation](SCOPE.md), [pipeline guide](../replication/PIPELINE.md) |
-| Comparison tolerances | [Tolerance policy](../replication/code/06_paper_assets/TOLERANCE_POLICY.md) |
+| Comparison tolerances | [Tolerance classes](../replication/code/06_paper_assets/TOLERANCES.md) |
 | Full raw-data run: measured results and differences | [Full run report](FULL_RUN_REPORT.md) |
 | Checks | [Package checks](#package-checks) |
 
