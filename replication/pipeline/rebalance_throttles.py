@@ -179,11 +179,13 @@ def locked(file):
 
 
 def tick(args, selected=None):
-    # Run-scoped monitors already hold an exclusive lock in the run root.
+    # Serialize updates among cooperating rebalancers for this user.
     # Dry runs only query the scheduler and never need the update lock.
-    if args.dry_run or args.run_root is not None:
+    if args.dry_run:
         return sample(args, selected)
-    with (Path.home() / ".fin516-rebalance.lock").open("a") as file:
+    configured = os.environ.get("FIN516_REBALANCE_LOCK")
+    path = Path(configured).expanduser() if configured else Path.home() / ".fin516-rebalance.lock"
+    with path.open("a") as file:
         if locked(file):
             return sample(args, selected)
     return None

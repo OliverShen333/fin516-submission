@@ -195,6 +195,9 @@ def main(argv=None):
     parser.add_argument('--quiet', action='store_true')
     args = parser.parse_args(argv)
 
+    if any(count is not None and count < 1 for count in (args.workers, args.limit_files, args.smallest)):
+        parser.error('Worker and subset counts must be positive.')
+
     rows = select(read_manifest(args.manifest), args)
     if not rows:
         parser.error('No archives match the selection')

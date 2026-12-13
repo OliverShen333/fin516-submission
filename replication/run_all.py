@@ -340,7 +340,6 @@ def environment_step(args, install):
         raise SystemExit(f'The shared environment {root} changed. Use a new work directory.')
     if not install:
         raise SystemExit('Create the environment first with --from-stage environment --to-stage environment.')
-    (root.parent/'logs').mkdir(exist_ok=True)
     start = time.monotonic()
     say(f'  install pinned requirements into {root}')
     with tempfile.TemporaryDirectory(prefix='.pip-', dir=root.parent) as tmp:
@@ -567,15 +566,15 @@ def scheduler_problems(jobs, missing, queued):
     pending_ids = sorted(set(missing) & jobs.keys())
     if not pending_ids:
         return problems, set()
-    result = run(['sacct', '-X', '-n', '-P', '-j', ','.join(pending_ids), '-o', 'JobID,State,ExitCode'],
+    result = run(['sacct', '-X', '-n', '-P', '-j', ','.join(pending_ids), '-o', 'JobID%64,State%32,ExitCode'],
                  capture_output=True)
     if result.returncode:
         raise SystemExit(f'sacct failed for run jobs {",".join(pending_ids)}: {result.stderr.strip()}')
     for line in result.stdout.splitlines():
         parts = line.split('|')
-        if len(parts) < 3 or not parts[1].strip() or job_base(parts[0]) not in jobs:
+        if len(parts) < 3 or not parts[1].strip() or job_base(parts[0].strip()) not in jobs:
             continue
-        job, state, code = parts[:3]
+        job, state, code = (part.strip() for part in parts[:3])
         if state.split()[0].rstrip('+') in FAILED_STATES:
             problems.append(f'{jobs[job_base(job)]}, job {job}: {state} (exit {code})')
     return problems, set(pending_ids) - active
@@ -598,14 +597,13 @@ def status(args):
     say(f'Python venv    : {runtime}')
     ok, total = present_counts(args.raw_root, read_manifest())
     say(f'Raw data       : {ok}/{total} files present with the right size (hash check: run with --download-only)')
+    if (args.run_root/'work/submission_pending.json').exists():
+        say('Submission    : in progress or interrupted; resume to finish submitting')
     progress = pipeline_progress(args.run_root)
     if progress is None:
         say('Pipeline       : not submitted yet')
         return 0
     by_stage, failures, missing, job_nodes = progress
-    pending = (args.run_root/'work/submission_pending.json').exists()
-    if pending:
-        say('Submission    : in progress or interrupted; resume to finish submitting')
     order = json.loads((HERE / 'pipeline/stages.json').read_text())['stage_order'] + ['prune']
     say('Pipeline stages (receipts / tasks):')
     finished = 0
@@ -627,7 +625,7 @@ def status(args):
     say('Jobs in queue  : ' + (', '.join(f'{v} {k}' for k, v in sorted(states.items())) or 'none'))
     say(f'Failed tasks   : {len(failures)}' + (' -> ' + ', '.join(failures[:10]) if failures else ''))
     outputs = final_outputs(args.run_root)
-    if outputs['pdf'].exists():
+    if 'PDF' in by_stage and by_stage['PDF']['done'] == by_stage['PDF']['total'] and outputs['pdf'].exists():
         say(f'Paper PDF      : {outputs["pdf"]}')
     return 1 if failures else 0
 
@@ -661,6 +659,10 @@ def wait_and_report(args):
         absent_last_poll = absent
         time.sleep(min(args.poll_seconds, 30) if absent else args.poll_seconds)
     if 'comparison' not in by_stage:
+        if 'PDF' in by_stage:
+            pdf = final_outputs(args.run_root)['pdf']
+            recorded_hash(args.run_root, 'PDF', pdf)
+            say(f'Paper PDF built at {pdf}.')
         say('The submitted stages are complete. The comparison stage was outside this run.')
         return
     report(args)

@@ -136,11 +136,7 @@ unmeasured.
 | MD window | 0.0258 | 0.0243 | 1.270 | 0.050 |
 | replacement pilot | 0.2278 | 0.2077 | 2.367 | 73.381 |
 
-These are development smoke costs, with source changes recorded in diagnostic
-receipts. Production runs require an immutable checkout. The public source tree
-contains no wheel binaries; install the pinned requirements into a shared venv
-before offline installation. Historical launcher merge commits retain wheel blobs,
-which is why this repository publishes a clean source snapshot.
+Production runs require an immutable checkout and a shared venv prepared from requirements.txt on a host with network access.
 
 The completed smoke has 78 successful GM task receipts and no GM failures;
 both aggregate acceptance files and all 46 generated table files passed
@@ -200,7 +196,7 @@ sufficient extra scratch space or a separately validated streaming-storage plan.
 3. On a network-enabled host with Python 3.13, download the locked official
    dependencies with `pip install -r replication/requirements.txt` in the shared venv;
    Use the shared venv interpreter when invoking the launcher.
-   Compute nodes lack outbound networking; installation itself is offline.
+   Compute nodes use the shared venv without network access.
    Run the package/static/unit gates in Slurm; record the live quota/QOS and
    ensure storage can accommodate the prefix projection plus model and sensitivity caches.
    Obtain the initial 200 GB free allowance from the owner before the full run;

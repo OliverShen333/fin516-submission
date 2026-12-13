@@ -12,7 +12,6 @@ import fcntl
 import re
 from adapters import records, levels
 from receipt_outputs import is_staging, recorded_versions
-from task import digest
 import aside
 import source_binding
 import source_scope
@@ -573,7 +572,7 @@ def main():
         return stage_hash_cache[stage]
 
     verified_outputs = {}
-    requirements_sha256 = digest(P/'requirements.txt')
+    requirements_sha256 = aside.digest(P/'requirements.txt')
 
     def check_receipt_content(node, task, receipt, verify_hashes=False):
         previous = json.loads(receipt.read_text())
@@ -599,7 +598,7 @@ def main():
                 stat = path.stat()
                 key = (path, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
                 if key not in verified_outputs:
-                    verified_outputs[key] = digest(path)
+                    verified_outputs[key] = aside.digest(path)
                 versions = stage_versions(node.split('.')[0]).get(rel, [])
                 if verified_outputs[key] not in {entry['sha256'] for entry in [output, *versions]}:
                     raise RuntimeError('Receipt output SHA256 changed; use a fresh run root: '+rel)

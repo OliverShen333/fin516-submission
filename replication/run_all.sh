@@ -6,7 +6,7 @@ read_only=
 for ((i = 0; i < ${#args[@]}; i++)); do
     case "${args[i]}" in
         --) keep+=("${args[@]:i}"); break ;;
-        -h|--help) exec python3 "$HERE/run_all.py" --help ;;
+        -h|--help) exec "${FIN516_PYTHON:-python3}" "$HERE/run_all.py" --help ;;
         --status) read_only=1; keep+=("${args[i]}") ;;
         --workdir) workdir="${args[i+1]:-}"; keep+=("${args[i]}") ;;
         --workdir=*) workdir="${args[i]#--workdir=}"; keep+=("${args[i]}") ;;
@@ -28,7 +28,7 @@ if [[ -n "$config" ]]; then
     eval "$saved"
 fi
 if [[ -n "$read_only" ]]; then
-    exec python3 "$HERE/run_all.py" "${keep[@]}"
+    exec "${FIN516_PYTHON:-python3}" "$HERE/run_all.py" "${keep[@]}"
 fi
 source "$HERE/slurm/runtime.sh"
 fin516_load_modules

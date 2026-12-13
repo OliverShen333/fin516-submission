@@ -1,0 +1,322 @@
+"""Exercise blank-run startup, frozen archives, and run-scoped Slurm monitoring."""
+import contextlib
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+PACKAGE = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(PACKAGE), str(PACKAGE/'pipeline')]
+import download_raw
+import environment_smoke
+import integrated_runner
+import run_all
+from storage_preflight import budgets, missing_raw_bytes
+
+
+class WorkspaceTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.args = ['--workdir', str(self.root/'work')]
+
+class StartupTests(WorkspaceTest):
+    def test_subset_guard_and_month_prefix(self):
+        for args in (['--smallest', '0'], ['--limit-files', '-1'], ['--months', ''],
+                     ['--datasets', 'missing'], ['--from-stage', 'pipeline', '--smallest', '1']):
+            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                run_all.parse(self.args + args)
+        parsed = run_all.parse(self.args + ['--months', '2026-11', '--datasets', 'binance_spot_aggTrades'])
+        self.assertTrue(parsed.download_only)
+        self.assertEqual(len(run_all.selected_rows(parsed)), 30)
+
+    def test_roots_cannot_overlap(self):
+        for args in (['--run-root', str(self.root/'work/raw/nested')],
+                     ['--raw-root', str(self.root/'work/release/unpacked')],
+                     ['--run-root', str(PACKAGE/'runs')]):
+            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                run_all.parse(self.args + args)
+
+    def test_config_only_preflight_does_not_create_workdir(self):
+        cfg = self.root/'config'
+        cfg.write_text(f'export FIN516_WORKDIR="{self.root / "configured root"}"\n')
+        env = dict(os.environ, FIN516_PYTHON=sys.executable, FIN516_PYTHON_MODULE='')
+        env.pop('FIN516_WORKDIR', None)
+        result = subprocess.run(['bash', str(PACKAGE/'run_all.sh'), '--config', str(cfg),
+                                 '--to-stage', 'preflight'], env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('configured root', result.stdout)
+        self.assertFalse((self.root/'configured root').exists())
+
+    def test_help_ignores_unavailable_module(self):
+        env = dict(os.environ, FIN516_PYTHON_MODULE='no-such-module')
+        result = subprocess.run(['bash', str(PACKAGE/'run_all.sh'), '--help'], env=env,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('--config', result.stdout)
+
+    def test_initial_environment_is_installed_on_login_and_reused(self):
+        args = run_all.parse(self.args)
+        args.workdir.mkdir()
+        calls = []
+
+        def command(argv, **options):
+            calls.append(argv)
+            if 'venv' in argv:
+                python = run_all.venv_python(args)
+                python.parent.mkdir(parents=True)
+                python.symlink_to(sys.executable)
+            return subprocess.CompletedProcess(argv, 0, '', '')
+
+        with mock.patch.object(run_all, 'run', side_effect=command):
+            run_all.environment_step(args, install=True)
+            run_all.environment_step(args, install=False)
+        self.assertIn(str(PACKAGE/'requirements.txt'), calls[1])
+        self.assertEqual(calls[-1][-1], '--versions-only')
+        self.assertTrue(run_all.environment_ready(args))
+
+    def test_default_launcher_plan_is_visible_without_raw_archives(self):
+        args = run_all.parse(self.args + ['--dry-run'])
+        node = dict(node='init.0', tasks=1, resources={}, dependencies=[])
+        result = subprocess.CompletedProcess([], 0, json.dumps(node), '')
+        with mock.patch.object(run_all, 'run', return_value=result) as launch, \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(run_all.launcher_plan(args, run_all.settings()), [node])
+        self.assertIn('--dry-run', launch.call_args.args[0])
+        self.assertIn('init.0', output.getvalue())
+        self.assertFalse(args.workdir.exists())
+
+    def test_status_uses_recorded_roots(self):
+        args = run_all.parse(self.args)
+        run_all.save_state(args, dict(raw_root=str(self.root/'custom raw'),
+                                     run_root=str(self.root/'other run')))
+        status = run_all.parse(self.args + ['--status'])
+        self.assertEqual(status.run_root, self.root/'other run')
+        self.assertEqual(status.raw_root, self.root/'custom raw')
+
+    def test_release_digest_covers_exec_modes_and_directory_links(self):
+        executable = self.root/'program'
+        executable.write_text('exit 0')
+        first = run_all.tree_digest(self.root)
+        executable.chmod(0o755)
+        second = run_all.tree_digest(self.root)
+        self.assertNotEqual(first, second)
+        (self.root/'directory').mkdir()
+        (self.root/'shortcut').symlink_to('directory', target_is_directory=True)
+        self.assertNotEqual(second, run_all.tree_digest(self.root))
+
+    def test_quota_budget_groups_roots_on_same_device(self):
+        with mock.patch('storage_preflight.quota_limits', return_value={'device': 2}), \
+                mock.patch('storage_preflight.free_gib', return_value=(2, 'quota')):
+            group, = list(budgets([(self.root/'work', 1), (self.root/'raw', 2)]))
+        self.assertEqual(group[1:], (3, 2, 'quota'))
+
+    def test_pins_are_exact_and_checked(self):
+        pins = dict(line.split('==') for line in (PACKAGE/'requirements.txt').read_text().splitlines()
+                    if line.strip() and not line.startswith('--'))
+        for package, value in {'numpy': '2.3.5', 'pandas': '2.3.3', 'scipy': '1.16.3',
+                               'pyarrow': '21.0.0', 'torch': '2.15.0+cpu',
+                               'scikit-learn': '1.7.2', 'matplotlib': '3.10.6'}.items():
+            self.assertEqual(pins[package], value)
+        with mock.patch.object(environment_smoke, 'version', side_effect=lambda name: pins.get(name)):
+            self.assertEqual(environment_smoke.installed_versions(), pins)
+        pins['torch'] = '2.15.0'
+        with mock.patch.object(environment_smoke, 'version', side_effect=lambda name: pins.get(name)):
+            with self.assertRaisesRegex(RuntimeError, 'torch'):
+                environment_smoke.installed_versions()
+
+    def test_missing_paper_font_is_attributable(self):
+        def lookup(command, **_):
+            if command[-1] == 'lmr10.pfb':
+                return subprocess.CompletedProcess(command, 1, '', '')
+            return subprocess.CompletedProcess(command, 0, 'found', '')
+
+        with mock.patch.object(environment_smoke.shutil, 'which', return_value='tool'), \
+                mock.patch.object(environment_smoke.subprocess, 'check_output', return_value='version\n'), \
+                mock.patch.object(environment_smoke.subprocess, 'run', side_effect=lookup):
+            with self.assertRaisesRegex(RuntimeError, 'missing lmr10.pfb'):
+                environment_smoke.paper_toolchain()
+
+
+class RawDownloadTests(WorkspaceTest):
+    class Response(io.BytesIO):
+        def __init__(self, data, status, content_range=None):
+            super().__init__(data)
+            self.status = status
+            self.headers = {'Content-Range': content_range}
+
+    def test_changed_upstream_never_becomes_final(self):
+        path = self.root/'archive.zip'
+        row = self.row(b'true')
+        with mock.patch.object(download_raw, 'ATTEMPTS', 1), mock.patch.object(download_raw.time, 'sleep'), \
+                mock.patch.object(download_raw.urllib.request, 'urlopen', return_value=self.Response(b'fake', 200)):
+            problem = download_raw.fetch(row, path, download_raw.Progress(1, 4, True))
+        self.assertIn(row['sha256'], problem)
+        self.assertFalse(path.exists())
+        self.assertFalse(path.with_suffix('.zip.part').exists())
+        path.write_bytes(b'fake')
+        with mock.patch.object(download_raw.urllib.request, 'urlopen') as urlopen:
+            self.assertIn('Move it', download_raw.fetch(row, path, download_raw.Progress(1, 4, True)))
+        urlopen.assert_not_called()
+        self.assertEqual(path.read_bytes(), b'fake')
+
+    def test_invalid_range_restarts_and_verifies(self):
+        path = self.root/'archive.zip'
+        path.with_suffix('.zip.part').write_bytes(b'tr')
+        row = self.row(b'true')
+        self.assertEqual(missing_raw_bytes(self.root, row), 2)
+        with mock.patch.object(download_raw.time, 'sleep'), \
+                mock.patch.object(download_raw.urllib.request, 'urlopen', side_effect=[
+                    self.Response(b'xx', 206, 'bytes 0-1/4'), self.Response(b'true', 200)]) as urlopen:
+            self.assertIsNone(download_raw.fetch(row, path, download_raw.Progress(1, 4, True)))
+        self.assertEqual(urlopen.call_args_list[0].args[0].get_header('Range'), 'bytes=2-')
+        self.assertIsNone(urlopen.call_args_list[1].args[0].get_header('Range'))
+        self.assertEqual(path.read_bytes(), b'true')
+
+    def test_stage_r_uses_frozen_daily_names_and_sizes(self):
+        with mock.patch.object(sys, 'path', [str(PACKAGE/'code/01_data'), *sys.path]):
+            import raw_inputs
+        prefix = Path('binance/spot')
+        daily = str(prefix/'daily/2026-11-01.zip')
+        month = prefix/'monthly/2026-11.zip'
+        row = dict(self.row(b'true'), path=daily, date='2026-11-01',
+                   dataset='binance_spot_aggTrades', logical_month='2026-11')
+        archive = self.root/daily
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(b'true')
+        (self.root/month).parent.mkdir(parents=True)
+        (self.root/month).write_bytes(b'extra')
+        (self.root/'raw_data_manifest.json').write_text(json.dumps([row]))
+        with mock.patch.object(raw_inputs, 'PACKAGE', self.root), \
+                mock.patch.object(raw_inputs.config, 'DATA_DIR', self.root/'derived'), \
+                mock.patch.object(raw_inputs, 'raw_root', return_value=self.root):
+            raw_inputs.make_manifest('2026-11')
+            manifest = json.loads((self.root/'derived/manifests/through_2026-11.json').read_text())
+            self.assertEqual([record['path'] for record in manifest], [daily])
+            archive.write_bytes(b'fake')
+            with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+                raw_inputs.make_manifest('2026-11')
+            archive.write_bytes(b'too long')
+            with self.assertRaisesRegex(ValueError, 'registered byte count'):
+                raw_inputs.make_manifest('2026-11')
+
+    @staticmethod
+    def row(data):
+        return dict(path='archive.zip', url='https://example.org/archive.zip',
+                    size=len(data), sha256=hashlib.sha256(data).hexdigest())
+
+
+class MonitorTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.work = self.root/'work'
+        (self.work/'receipts').mkdir(parents=True)
+        (self.work/'failures').mkdir()
+        self.write('submission.json', [dict(node='R.0', job_id='100', tasks=2,
+                                            task_ids=['old', 'retry'], array_indices=[1])])
+        self.write('receipts/R.0.old.json', dict(status='succeeded', job_id='99'))
+        self.write('failures/R.0.retry.json', dict(job_id='99', reason='earlier error'))
+        args = run_all.parse(['--workdir', str(self.root/'outer'), '--run-root', str(self.root/'run')])
+        args.run_root = self.root
+        args.poll_seconds = 1
+        self.args = args
+        self.bin = self.root/'bin'
+        self.bin.mkdir()
+        self.env = mock.patch.dict(os.environ, PATH=str(self.bin)+os.pathsep+os.environ['PATH'])
+        self.env.start()
+        self.addCleanup(self.env.stop)
+
+    def write(self, relative, value):
+        (self.work/relative).write_text(json.dumps(value))
+
+    def shim(self, name, output='', status=0):
+        path = self.bin/name
+        path.write_text(f'#!{sys.executable}\nimport sys\nprint({output!r}, file=sys.{"stderr" if status else "stdout"})\nsys.exit({status})\n')
+        path.chmod(0o755)
+
+    def launch_init(self, *arguments):
+        with mock.patch.object(sys, 'argv', ['launcher', '--run-root', str(self.root/'new run'),
+                                             '--raw-root', str(self.root/'raw, data'),
+                                             '--through', 'init', *arguments]), \
+                mock.patch.object(integrated_runner.path_preflight, 'analyse_once', return_value={}), \
+                mock.patch.object(integrated_runner.path_preflight, 'undeclared', return_value=[]), \
+                mock.patch.object(integrated_runner.import_resolution, 'launch_findings', return_value=[]):
+            integrated_runner.main()
+
+    def test_launcher_honors_request_caps_with_shared_python(self):
+        self.shim('squeue')
+        self.shim('sbatch', '101')
+        interpreter = '/opt/shared env/bin/python'
+        with mock.patch.dict(os.environ, FIN516_VENV_PYTHON=interpreter):
+            self.launch_init('--max-task-memory-gib', '1', '--max-task-minutes', '2')
+        work = self.root/'new run/work'
+        node, = json.loads((work/'submission.json').read_text())
+        self.assertEqual(node['resources'], dict(cpus=1, mem='1G', time='00:02:00'))
+        script = (work/'tasks/init.0.sbatch').read_text()
+        self.assertIn(interpreter, script)
+        self.assertNotIn('module load', script)
+        self.assertIn('NUMBA_CACHE_DIR', script)
+
+    def test_submit_limit_wait_can_be_bounded_to_zero(self):
+        self.shim('squeue')
+        self.shim('sbatch', 'QOSGrpSubmitJobsLimit', status=1)
+        with self.assertRaisesRegex(RuntimeError, 'Slurm submit limit for init.0'):
+            self.launch_init('--submit-limit-wait-seconds', '0')
+
+    def test_retry_retains_old_success_and_ignores_old_failure(self):
+        self.write('receipts/R.0.extra.json', dict(status='succeeded', job_id='100'))
+        by_stage, failures, missing, jobs = run_all.pipeline_progress(self.root)
+        self.assertEqual((by_stage['R']['done'], by_stage['R']['total']), (1, 2))
+        self.assertEqual(failures, [])
+        self.assertEqual(missing, {'100': ['R.0.retry']})
+        self.assertEqual(jobs, {'100': 'R.0'})
+        self.write('receipts/R.0.retry.json', dict(status='succeeded', array_job_id='100', job_id='101'))
+        self.assertFalse(run_all.pipeline_progress(self.root)[2])
+
+    def test_accounting_failure_terminates_even_with_unrelated_job_running(self):
+        self.shim('squeue', '200|fin516-other|RUNNING|node1')
+        self.shim('sacct', '100_1|OUT_OF_MEMORY|0:125')
+        with self.assertRaisesRegex(SystemExit, 'R.0, job 100_1: OUT_OF_MEMORY'):
+            run_all.wait_and_report(self.args)
+
+    def test_impossible_dependency_is_reported(self):
+        self.shim('squeue', '100_[1]|fin516-R.0|PENDING|DependencyNeverSatisfied')
+        self.shim('sacct')
+        with self.assertRaisesRegex(SystemExit, 'DependencyNeverSatisfied'):
+            run_all.wait_and_report(self.args)
+
+    def test_queue_error_terminates_with_attributable_message(self):
+        self.shim('squeue', 'controller unavailable', status=1)
+        with self.assertRaisesRegex(SystemExit, 'squeue failed.*controller unavailable'):
+            run_all.wait_and_report(self.args)
+
+    def test_published_pdf_requires_same_size_hash_match(self):
+        pdf = self.root/'render/paper/build/main.pdf'
+        pdf.parent.mkdir(parents=True)
+        pdf.write_bytes(b'wrong')
+        rel = pdf.relative_to(self.root).as_posix()
+        self.write('receipts/PDF.0.0.json', dict(outputs={rel: {'sha256': hashlib.sha256(b'right').hexdigest()}}))
+        with self.assertRaisesRegex(SystemExit, 'SHA256 does not match'):
+            run_all.recorded_hash(self.root, 'PDF', pdf)
+        pdf.write_bytes(b'right')
+        self.assertEqual(run_all.recorded_hash(self.root, 'PDF', pdf), hashlib.sha256(b'right').hexdigest())
+
+    def test_partial_run_does_not_publish_stale_pdf(self):
+        self.write('receipts/R.0.retry.json', dict(status='succeeded', job_id='100'))
+        self.shim('squeue', '200|fin516-other|RUNNING|node1')
+        with mock.patch.object(run_all, 'report') as report:
+            run_all.wait_and_report(self.args)
+        report.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()
