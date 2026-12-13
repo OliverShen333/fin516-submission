@@ -272,6 +272,23 @@ class MonitorTests(unittest.TestCase):
         self.assertNotIn('module load', script)
         self.assertIn('NUMBA_CACHE_DIR', script)
 
+    def test_resume_rejects_same_size_changed_output(self):
+        self.shim('squeue')
+        root = self.root/'new run'
+        work = root/'work'
+        (work/'receipts').mkdir(parents=True)
+        (work/'proof.txt').write_text('fake')
+        def digest(path):
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+
+        receipt = dict(task={'commands': []},
+                       protocol_sha256=digest(PACKAGE/'pipeline/protocol.json'),
+                       lock_sha256=digest(PACKAGE/'requirements.lock'),
+                       outputs={'work/proof.txt': {'bytes': 4, 'sha256': hashlib.sha256(b'real').hexdigest()}})
+        (work/'receipts/init.0.0.json').write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(RuntimeError, 'Receipt output SHA256 changed'):
+            self.launch_init('--resume', '--smoke')
+
     def test_submit_limit_wait_can_be_bounded_to_zero(self):
         self.shim('squeue')
         self.shim('sbatch', 'QOSGrpSubmitJobsLimit', status=1)
@@ -334,6 +351,21 @@ class MonitorTests(unittest.TestCase):
             run_all.recorded_hash(self.root, 'PDF', pdf)
         pdf.write_bytes(b'right')
         self.assertEqual(run_all.recorded_hash(self.root, 'PDF', pdf), hashlib.sha256(b'right').hexdigest())
+
+    def test_paper_difference_is_disclosed_and_published_atomically(self):
+        final = run_all.final_outputs(self.root)
+        pdf = final['pdf']
+        comparison = final['comparison']/'paper_precision.json'
+        for stage, path, data in (('PDF', pdf, b'rebuilt'),
+                                  ('comparison', comparison, b'{"verdict": "FAIL"}')):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+            self.write(f'receipts/{stage}.0.0.json', dict(outputs={
+                path.relative_to(self.root).as_posix(): {'sha256': hashlib.sha256(data).hexdigest()}}))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            run_all.report(self.args)
+        self.assertIn('Completed with paper differences.', output.getvalue())
+        self.assertEqual((self.args.workdir/'output/main.pdf').read_bytes(), b'rebuilt')
 
     def test_partial_run_does_not_publish_stale_pdf(self):
         self.write('receipts/R.0.retry.json', dict(status='succeeded', job_id='100'))
