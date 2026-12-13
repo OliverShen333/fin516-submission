@@ -2,8 +2,8 @@
 
 The pipeline computes from read-only raw archives into an empty writable run.
 
-The canonical full command, measured costs, storage and isolation procedure
-are in [FULL_RUN.md](pipeline/FULL_RUN.md). Run from the repository root:
+The launcher invocation, options, resources, run directory layout, isolation and
+resume rules are in [FULL_RUN.md](pipeline/FULL_RUN.md). Run from the repository root:
 
 ```bash
 python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" --max-running 8 --max-array-tasks 8 --prune
