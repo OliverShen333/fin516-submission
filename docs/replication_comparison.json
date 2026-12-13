@@ -1,7 +1,7 @@
 {
   "dpi": 144,
-  "reference_sha256": "46ab0024a0588311bc354880a0d50f55450b5b0b02beebb58c57cd8739c7dc5d",
-  "rebuilt_sha256": "c18dfb133072de7e1b703ea63205bcf32d0d479a8ad68a57256e0a59d1d87c93",
+  "reference_sha256": "661ed5e8974c0302a2c26a6772d52170ca1b1901b0fe98a47f95e7727456a43c",
+  "rebuilt_sha256": "ed948d0890f6fb06cb2ddb73ddfeec4cf6d31b20a4ebc8ed0208ee4b0e99b198",
   "pages": [
     36,
     36
@@ -252,5 +252,6 @@
   },
   "table_differences": [],
   "ledger_identical": true,
-  "tex_source_identical": true
+  "tex_source_identical": true,
+  "shipped_pdf_sha256": "f686fe83e2743c59a5ae737dfb8f0f5479ccb30d6ae3e2a04bbf6776caf975ca"
 }

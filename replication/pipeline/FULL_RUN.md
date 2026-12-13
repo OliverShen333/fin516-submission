@@ -161,7 +161,7 @@ Historical 85 GB model/event caches and 8.8 GB general-feature estimates are
 planning evidence, not measured new-run upper bounds. Event-definition outputs
 add seven separately fitted definitions. robustness stage's conservative 300 GiB escalation
 threshold is not permission to allocate that space from the present quota.
-Use an initial full-run planning allowance of 200 GB free, including the
+Early planning allowance, superseded by the measured full run (about 170 GiB for the run directory, 95.4 GiB for the raw archives, about 270 GiB in total; see [the full-run report](../../docs/FULL_RUN_REPORT.md)): 200 GB free, including the
 55.4 GB prefix projection, historical 85 GB model/event and 8.8 GB general
 allowances, and about 50 GB contingency. This is a starting allowance, not a
 measured peak bound. Relative to the 70.5 GB free check, it requires about
@@ -199,7 +199,7 @@ sufficient extra scratch space or a separately validated streaming-storage plan.
    Compute nodes use the shared venv without network access.
    Run the package/static/unit gates in Slurm; record the live quota/QOS and
    ensure storage can accommodate the prefix projection plus model and sensitivity caches.
-   Obtain the initial 200 GB free allowance from the owner before the full run;
+   Before the full run, provide about 270 GiB of free space (the early 200 GB planning allowance was exceeded by the measured run);
    monitor and request further space explicitly as stage measurements improve.
 4. Execute the one command above inside that controlled context. Preserve every
    submission/task/job/failure/receipt and runtime access trace. Missing outputs,
@@ -345,7 +345,7 @@ fail loudly until the operator has moved that stage's old outputs aside.
 Resources are scheduling data. `stages.json` and the task builders' resource records are outside every
 numerical scope, so changing a request never changes a stage's numerical hash and never makes a stage
 stale. Full-calendar measurements of the first full run (peak RSS from Slurm accounting, which can include
-page cache and then sits at the request) raised the following requests: memory 24 GiB for H4, H8, H9, H13,
+page cache and then sits at the request) raised the following requests (current requests are in `stages.json`: 64 GiB for DS; 32 GiB for F, GM and H18; 24 GiB for C, H13, H16, H4, H8, H9, O and replacement): memory 24 GiB for H4, H8, H9, H13,
 C, H16 and replacement (split tasks inherit the stage request); R 8 GiB, DA 4 GiB, E_features 16 GiB.
 Time limits of stages that are unmeasured at full scale: H17 and M 3 h; Q1, Q2, MD, S1, S2, O_post and
 O_descriptive 4 h; cumret 2 h. The per-task time of Q1, Q2, MD, S1 and S2 now comes from the stage's

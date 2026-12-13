@@ -14,7 +14,7 @@ The command runs these steps in order and writes everything below the work direc
 
 1. Preflight: Slurm commands, Python version, network, free space and quota.
 2. Environment: the pinned Python dependencies in a shared virtual environment (`venv/`).
-3. Data: the 278 archives of `raw_data_manifest.csv`, about 95 GiB, downloaded with 8 connections and checked for size and SHA256 (`raw/`).
+3. Data: the 278 archives of `raw_data_manifest.csv`, 95.4 GiB, downloaded with 8 connections and checked for size and SHA256 (`raw/`).
 4. Pipeline: a read-only copy of this checkout (`release/`), then the launcher submits every stage to Slurm (`run/`).
 5. Paper: the last stages build the PDF. The command prints its location together with the ledger, the result tables and the comparison summary, and copies the PDF to `output/main.pdf`.
 
@@ -130,7 +130,7 @@ python replication/code/06_paper_assets/summarize_comparison.py comparison_out/c
 
 ### 5. Resources
 
-The default plan has 39 stages, 276 submissions and 3,532 tasks. Arrays have up to 32 elements and throttle at up to 8 concurrent tasks per array. Individual task limits reach 64 GiB (DS), 8 CPUs (H18) and 12 hours (T and O). The launcher targets 32 simultaneous tasks and 80 CPUs. Each ready array has a minimum throttle of one, so an especially wide graph can exceed the targets. Slurm enforces the site limits. Budget 170 GiB for the run and 95.4 GiB for the raw archives. The reference configuration used 1,063 allocated CPU hours over 3,192 tasks and took about 20 to 30 hours of computation plus queue and transfer time.
+The default plan has 39 stages, 276 submissions and 3,532 tasks. Arrays have up to 32 elements and throttle at up to 8 concurrent tasks per array. Individual task requests reach 64 GiB of memory (DS), 8 CPUs (H18) and 12 hours (T and O); F, GM and H18 request 32 GiB, and C, H13, H16, H4, H8, H9, O and replacement request 24 GiB. The launcher targets 32 simultaneous tasks and 80 CPUs. Each ready array has a minimum throttle of one, so an especially wide graph can exceed the targets. Slurm enforces the site limits. Budget about 170 GiB for the run directory and 95.4 GiB for the raw archives, so provide about 270 GiB of free space in total (the preflight defaults check 170 GiB for the run and 96 GiB for the raw archives). The reference configuration used 1,063 allocated CPU hours over 3,192 tasks and took about 20 to 30 hours of computation plus queue and transfer time.
 
 Slurm must support job arrays and per-array throttles, `afterok` dependencies, `--kill-on-invalid-dep=yes`, `sbatch --parsable`, `squeue` and `sacct` accounting for array tasks. The optional background rebalancer uses `scontrol` and `sinfo`; set `-- --no-rebalance` on sites that restrict those commands. Partition, QOS and account default to the site's settings.
 

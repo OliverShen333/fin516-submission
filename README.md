@@ -18,7 +18,7 @@ The command runs these steps in order and writes everything below the work direc
 
 1. Preflight: Slurm commands, Python version, network, free space and quota.
 2. Environment: the pinned Python dependencies in a shared virtual environment (`venv/`).
-3. Data: the 278 archives of `raw_data_manifest.csv`, about 95 GiB, downloaded with 8 connections and checked for size and SHA256 (`raw/`).
+3. Data: the 278 archives of `raw_data_manifest.csv`, 95.4 GiB, downloaded with 8 connections and checked for size and SHA256 (`raw/`).
 4. Pipeline: a read-only copy of this checkout (`release/`), then the launcher submits every stage to Slurm (`run/`).
 5. Paper: the last stages build the PDF. The command prints its location together with the ledger, the result tables and the comparison summary, and copies the PDF to `output/main.pdf`.
 
@@ -26,7 +26,7 @@ Resume and status: run the same command again. Finished files and stages are ver
 
 Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](replication/config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
 
-The [documentation index](docs/INDEX.md) lists the reader guides.
+The [documentation index](docs/INDEX.md) lists the reader guides. The [full-run report](docs/FULL_RUN_REPORT.md) records one complete execution from the raw archives and its comparison with the delivered results.
 
 ## Contents
 
@@ -61,14 +61,15 @@ Outputs are written below `$NEW_RUN`: result tables in `results/`, the rebuilt p
 
 | Item | Amount |
 |---|---|
-| Raw archives | 96 GiB (public Binance data, 2020-01 to 2026-11) |
-| Scratch space for the run | 170 GiB |
+| Raw archives | 95.4 GiB for 278 archives (public Binance data, 2020-01 to 2026-11) |
+| Scratch space for the run | About 170 GiB (measured) |
+| Free space to provide | About 270 GiB in total (raw archives plus run directory) |
 | Compute | 39 stages, 276 Slurm jobs or arrays, and 3,532 tasks in the default plan |
-| Task limits | Up to 64 GiB, 8 CPUs and 12 hours per task |
+| Task limits | Largest request per task: 64 GiB of memory (stage DS), 8 CPUs (H18) and 12 hours (O and T). Stages F, GM and H18 request 32 GiB; C, H13, H16, H4, H8, H9, O and replacement request 24 GiB. |
 | Array limits | Up to 32 elements and 8 simultaneous tasks per array |
 | Concurrency targets | 32 tasks and 80 CPUs across arrays, subject to scheduler limits |
-| Reference allocation | About 1,100 allocated CPU hours. Allow 20 to 30 hours of computation in the reference configuration, plus queue and transfer time. |
+| Reference allocation | 1,063 allocated CPU hours over 3,192 tasks. Allow 20 to 30 hours of computation in the reference configuration, plus queue and transfer time. |
 
-The [resource guide](replication/README.md#5-resources) lists the Slurm features and settings for sites with smaller limits.
+The [full-run report](docs/FULL_RUN_REPORT.md) records the measured run. The [resource guide](replication/README.md#5-resources) lists the Slurm features and settings for sites with smaller limits.
 
 The [claim map](replication/CLAIMS.md) and [manifest](replication/MANIFEST.csv) identify the supporting tables, figures, ledger entries and scripts.

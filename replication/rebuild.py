@@ -67,6 +67,11 @@ assert d['boundary_pages'][0] == d['boundary_pages'][1], d['boundary_pages']
 assert not d['text_different_pages'] and not d['table_differences']
 assert d['ledger_identical'] and d['tex_source_identical']
 assert all(v['same_shape'] and v['changed_pixels'] == 0 for v in [*d['page_pixels'].values(), *d['figures'].values()])
+# The two hashes above belong to fresh compilations (PDF metadata differs between builds).
+# The delivered PDF is recorded separately so that every document names one shipped hash.
+import hashlib
+d['shipped_pdf_sha256'] = hashlib.sha256((PACKAGE.parent / 'paper/build/main.pdf').read_bytes()).hexdigest()
+(output / 'comparison/comparison.json').write_text(json.dumps(d, indent=2) + '\n')
 manifest = dict(seconds=round(time.monotonic()-started, 2), results_dir=str(config.RESULTS_DIR),
                 paper_pdf=str(output / 'paper/build/main.pdf'), pages=d['pages'][1], main_end_page=int(d['boundary_pages'][1]),
                 tables_identical=True, ledger_identical=True, regenerated_macros=macro_count, text_pixel_differences=0)
