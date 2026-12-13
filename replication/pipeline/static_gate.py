@@ -2,6 +2,7 @@
 """Static portability, DAG, template, and import-closure checks."""
 from __future__ import annotations
 import argparse
+import os
 import ast
 import json
 import re
@@ -136,15 +137,16 @@ def main():
         if re.search(r"^#SBATCH --(partition|qos|account)=\$\{", text, re.M):
             errors.append(f"Unrendered scheduler setting in {path.relative_to(ROOT)}")
         if not args.skip_sbatch:
-            rendered = (text.replace("@PARTITION@", "all").replace("@QOS@", "test")
+            rendered = (text.replace("@PARTITION@", os.environ.get("FIN516_PARTITION", "")).replace("@QOS@", os.environ.get("FIN516_QOS", ""))
                         .replace("@ACCOUNT_DIRECTIVE@", "").replace("@LOG_DIR@", "/tmp")
                         .replace("@PACKAGE_DIR@", str(P)).replace("@COMMAND@", "true")
                         .replace("@CPUS@", "1").replace("@MEM@", "2G")
                         .replace("@TIME@", "00:05:00"))
+            rendered = rendered.replace("#SBATCH --partition=\n", "").replace("#SBATCH --qos=\n", "")
             with tempfile.NamedTemporaryFile(mode="w", suffix=".sbatch") as tmp:
                 tmp.write(rendered)
                 tmp.flush()
-                result = subprocess.run(["sbatch", "--test-only", "--qos=test", tmp.name], text=True,
+                result = subprocess.run(["sbatch", "--test-only", tmp.name], text=True,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if result.returncode:
                 errors.append(f"sbatch --test-only {path.name}: {result.stdout.strip()}")

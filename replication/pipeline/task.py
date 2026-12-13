@@ -9,6 +9,7 @@ import time
 import traceback
 import fcntl
 import shutil
+import tempfile
 
 P = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(P))
@@ -17,6 +18,7 @@ from pipeline.receipt_outputs import before_outputs, collect_outputs, verify_pre
 from pipeline.aside import Leftovers, earlier_attempt, summary as aside_summary
 from pipeline.source_scope import numerical_source, infrastructure_source
 from pipeline.writable_copy import copytree_writable
+from pipeline.offline import LOCK, requirements, verify, wheels
 
 
 def digest(path):
@@ -60,10 +62,17 @@ def environment():
     wheelhouse = os.environ.get('FIN516_WHEELHOUSE')
     if not wheelhouse:
         raise RuntimeError('Set FIN516_WHEELHOUSE to the externally downloaded and verified wheel directory')
-    subprocess.run(['python', str(P/'pipeline/verify_wheelhouse.py')], check=True)
-    subprocess.run(['python', '-m', 'venv', '--system-site-packages', str(root)], check=True)
-    subprocess.run([str(root/'bin/python'), '-m', 'pip', 'install', '--no-index', '--find-links', wheelhouse, '--require-hashes', '-r', str(P/'torch.lock')], check=True)
-    subprocess.run([str(root/'bin/python'), str(P/'pipeline/environment_smoke.py')], check=True)
+    profile = wheels()
+    verify(Path(wheelhouse), profile)
+    subprocess.run([sys.executable, '-m', 'venv', '--clear', str(root)], check=True)
+    python = str(root/'bin/python')
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.lock') as lock:
+        lock.write(requirements(profile))
+        lock.flush()
+        subprocess.run([python, '-m', 'pip', '--isolated', 'install', '--no-index',
+                        '--find-links', wheelhouse, '--require-hashes', '-r', lock.name], check=True)
+    subprocess.run([python, '-m', 'pip', '--isolated', 'check'], check=True)
+    subprocess.run([python, str(P/'pipeline/environment_smoke.py')], check=True)
 
 
 def rooted(value):
@@ -189,7 +198,9 @@ def main():
             raise RuntimeError('Numerical source changed during production task; use an immutable release checkout')
         if stage not in ['init','environment']:
             record['environment_sha256'] = digest(work/'environment.json')
+        record['offline_lock_sha256'] = digest(LOCK)
         atomic(work/'receipts'/(label+'.json'), record)
+        (work/'failures'/(label+'.json')).unlink(missing_ok=True)
     except Exception as exc:
         record.update(status='failed', elapsed_s=time.monotonic()-start, reason=str(exc), traceback=traceback.format_exc())
         atomic(work/'failures'/(label+'.json'), record)

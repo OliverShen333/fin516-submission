@@ -179,9 +179,9 @@ def locked(file):
 
 
 def tick(args, selected=None):
-    # Serialize queue read through update among cooperating rebalancers.
+    # Run-scoped monitors already hold an exclusive lock in the run root.
     # Dry runs only query the scheduler and never need the update lock.
-    if args.dry_run:
+    if args.dry_run or args.run_root is not None:
         return sample(args, selected)
     with (Path.home() / ".fin516-rebalance.lock").open("a") as file:
         if locked(file):

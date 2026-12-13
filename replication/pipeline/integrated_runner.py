@@ -12,6 +12,7 @@ import fcntl
 import re
 from adapters import records, levels
 from receipt_outputs import is_staging, recorded_versions
+from offline import LOCK as OFFLINE_LOCK, digest
 import aside
 import source_binding
 import source_scope
@@ -341,7 +342,7 @@ def configure_rebalancer(root, args, has_arrays):
         return
     write_json(config, dict(enabled=args.rebalance, max_jobs=args.max_concurrent_jobs,
                             max_cpus=args.max_concurrent_cpus, max_per_array=args.max_running,
-                            reserve_jobs=2))
+                            reserve_jobs=min(2, args.max_concurrent_jobs - 1)))
     if args.rebalance and has_arrays:
         try:
             log = work / 'rebalance.log'
@@ -355,7 +356,7 @@ def configure_rebalancer(root, args, has_arrays):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--smoke', action='store_true')
     ap.add_argument('--rebalance', action=argparse.BooleanOptionalAction, default=True,
@@ -368,7 +369,7 @@ def main():
     ap.add_argument('--resume', action='store_true')
     ap.add_argument('--prune', action='store_true',
                     help='After successful final comparison, delete receipt-verified generated data; retains results and evidence')
-    ap.add_argument('--partition', default=os.environ.get('FIN516_PARTITION', 'all'))
+    ap.add_argument('--partition', default=os.environ.get('FIN516_PARTITION', ''))
     ap.add_argument('--qos', default=os.environ.get('FIN516_QOS', ''))
     ap.add_argument('--account', default=os.environ.get('FIN516_ACCOUNT', ''))
     ap.add_argument('--max-running', type=int, default=None,
@@ -383,6 +384,11 @@ def main():
                     help='Launcher-side cap on CPUs running at once across all arrays (short QOS: 80)')
     ap.add_argument('--max-concurrent-jobs', type=int, default=32,
                     help='Launcher-side cap on tasks running at once across all arrays (short QOS: 32)')
+    ap.add_argument('--submit-limit-wait-seconds', type=int, default=600,
+                    help='Maximum wait per node when a recognized submit limit blocks sbatch')
+    ap.add_argument('--max-task-cpus', type=int, help='Cap CPUs requested by an individual task')
+    ap.add_argument('--max-task-memory-gib', type=int, help='Cap memory requested by an individual task')
+    ap.add_argument('--max-task-minutes', type=int, help='Cap wall time requested by an individual task')
     ap.add_argument('--legacy-chunk-size', type=int, default=8,
                     help='Group size of started stages whose job_index entries predate recorded chunking')
     ap.add_argument('--rerun-stages', default='',
@@ -453,6 +459,7 @@ def main():
                FIN516_WORK_DIR=str(root/'work'), FIN516_RESULTS_DIR=str(root/'results'),
                FIN516_PAPER_DIR=str(root/'paper'), FIN516_RAW_DIR=str(raw or ''),
                FIN516_PACKAGE_DIR=str(P), FIN516_PYTHON=str(root/'work/venv/bin/python'),
+               FIN516_BOOTSTRAP_PYTHON=sys.executable,
                FIN516_PROTOCOL=str(P/'pipeline/protocol.json'), FIN516_SMOKE=str(int(args.smoke)),
                PYTHONNOUSERSITE='1', PYTHONDONTWRITEBYTECODE='1')
     if args.smoke:
@@ -461,8 +468,11 @@ def main():
         env['FIN516_INPUT_DATA'] = str(args.input_data.resolve())
     if min(args.max_array_tasks, args.max_concurrent_cpus, args.max_concurrent_jobs, args.legacy_chunk_size) < 1:
         ap.error('--max-array-tasks, --legacy-chunk-size and the concurrency caps must be positive')
-    if args.max_array_tasks > 100 or args.legacy_chunk_size > 100:
-        ap.error('A group larger than the per-user submit limit (100) could never be accepted')
+    if args.submit_limit_wait_seconds < 0:
+        ap.error('--submit-limit-wait-seconds must be nonnegative')
+    if any(cap is not None and cap < 1 for cap in
+           (args.max_task_cpus, args.max_task_memory_gib, args.max_task_minutes)):
+        ap.error('Individual resource caps must be positive')
     if args.max_running is not None and args.max_running < 1:
         ap.error('--max-running must be positive')
     chained_stages = {x for x in args.chain_stages.split(',') if x}
@@ -487,6 +497,19 @@ def main():
         if queued.returncode and not args.dry_run:
             raise RuntimeError('squeue failed: '+queued.stderr.strip())
         active=set(queued.stdout.split()) if not queued.returncode else set()
+
+    if args.resume and active and not args.dry_run:
+        pending_queue = subprocess.run(['squeue', '-h', '-u', os.environ.get('USER', ''),
+                                        '-t', 'PENDING', '-o', '%A|%r'], text=True, capture_output=True)
+        if pending_queue.returncode:
+            raise RuntimeError('squeue failed: '+pending_queue.stderr.strip())
+        impossible = {line.split('|', 1)[0] for line in pending_queue.stdout.splitlines()
+                      if line.endswith('|DependencyNeverSatisfied')}
+        blocked = [(node, entry['job_id']) for node, entry in jobindex.items()
+                   if str(entry['job_id']) in impossible]
+        if blocked:
+            raise RuntimeError('Cancel these jobs before resuming: '+', '.join(
+                f'{node} job {job} (DependencyNeverSatisfied)' for node, job in blocked))
 
     # Source binding: numerical drift per completed stage, stale stages, infrastructure log.
     if args.smoke:
@@ -549,12 +572,19 @@ def main():
             stage_hash_cache[stage] = source_scope.numerical_source(stage, P, numerical_cache)['sha256']
         return stage_hash_cache[stage]
 
-    def check_receipt_content(node, task, receipt):
+    verified_outputs = {}
+    offline_sha256 = digest(OFFLINE_LOCK)
+
+    def check_receipt_content(node, task, receipt, verify_hashes=False):
         previous = json.loads(receipt.read_text())
         if task is not None and (previous['task']['commands'] != task['commands'] or previous['task'].get('payload') != task.get('payload')):
             raise RuntimeError('Receipt command changed; use a fresh run root: '+node)
         if previous['protocol_sha256'] != hashlib.sha256((P/'pipeline/protocol.json').read_bytes()).hexdigest() or previous['lock_sha256'] != hashlib.sha256((P/'requirements.lock').read_bytes()).hexdigest():
             raise RuntimeError('Receipt protocol or environment lock changed: '+node)
+        if previous.get('offline_lock_sha256', offline_sha256) != offline_sha256:
+            raise RuntimeError('Receipt offline environment lock changed: '+node)
+        if verify_hashes and node.startswith('environment.') and not os.access(root/'work/venv/bin/python', os.X_OK):
+            raise RuntimeError('The recorded environment interpreter is missing or is no longer executable')
         for rel, output in previous['outputs'].items():
             if staging_file(rel):
                 continue
@@ -563,6 +593,14 @@ def main():
                 raise RuntimeError('Receipt output changed; use a fresh run root: '+rel)
             if task is not None and path.stat().st_size != output['bytes'] and path.stat().st_size not in {e['bytes'] for e in stage_versions(node.split('.')[0]).get(rel, [])}:
                 raise RuntimeError('Receipt output changed; use a fresh run root: '+rel)
+            if verify_hashes:
+                stat = path.stat()
+                key = (path, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+                if key not in verified_outputs:
+                    verified_outputs[key] = digest(path)
+                versions = stage_versions(node.split('.')[0]).get(rel, [])
+                if verified_outputs[key] not in {entry['sha256'] for entry in [output, *versions]}:
+                    raise RuntimeError('Receipt output SHA256 changed; use a fresh run root: '+rel)
         return previous
 
     def receipts_complete(node, group):
@@ -584,7 +622,7 @@ def main():
             if not receipt.is_file():
                 pending.append(index)
                 continue
-            previous = check_receipt_content(node, task, receipt)
+            previous = check_receipt_content(node, task, receipt, verify_hashes=True)
             if previous.get('status', 'succeeded') != 'succeeded':
                 raise RuntimeError('Unsuccessful receipt: '+receipt.name)
             retained[receipt] = hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).digest()
@@ -702,6 +740,14 @@ def main():
                     resources['mem'] = r['mem']
                 task.update(stage=name, node=node, smoke=args.smoke, months=months,
                             prerequisites=spec['depends'], parents=spec.get('parents', []))
+            if args.max_task_cpus:
+                resources['cpus'] = min(resources['cpus'], args.max_task_cpus)
+            if args.max_task_memory_gib:
+                resources['mem'] = f"{min(int(resources['mem'].rstrip('G')), args.max_task_memory_gib)}G"
+            if args.max_task_minutes:
+                h, m, sec = map(int, resources['time'].split(':'))
+                seconds = min(h * 3600 + m * 60 + sec, args.max_task_minutes * 60)
+                resources['time'] = f'{seconds//3600:02d}:{seconds%3600//60:02d}:{seconds%60:02d}'
             reuse = jobindex[node]['job_id'] if args.resume and node in jobindex and jobindex[node]['job_id'] in active else None
             pending = list(range(len(group)))
             if not reuse and args.resume and not (binding and name in binding['stale']):
@@ -801,6 +847,9 @@ def main():
     satisfied = set()
     closure = DependencyClosure()
     join_jobs = {}
+    submission_in_progress = root/'work/submission_pending.json'
+    if not args.dry_run:
+        write_json(submission_in_progress, [info['node'] for info in nodes])
     for position, info in enumerate(nodes):
         name, node, index, group, resources = info['stage'], info['node'], info['index'], info['group'], info['resources']
         # Every dependency is one (stage, node, job) triple: the nodes of this stage it must wait for, and every
@@ -818,11 +867,12 @@ def main():
             # Nothing is asked of the scheduler about planned nodes; every planned dependency is treated as live.
             dependencies = reduce_dependencies(dependencies, closure)
         item = dict(node=node, tasks=len(group), dependencies=dependencies, unreduced_dependencies=unreduced, resources=resources,
-                    chunk_size=info['chunk'], chunk_source=info['source'], group_mode='parallel' if info['parallel'] else 'chain')
+                    task_ids=[t['id'] for t in group], chunk_size=info['chunk'], chunk_source=info['source'], group_mode='parallel' if info['parallel'] else 'chain')
         plan.append(item)
         if info['reuse']:
             node_jobs[node] = info['reuse']
-            item.update(job_id=info['reuse'],reused_active_job=True)
+            item.update(job_id=info['reuse'], reused_active_job=True,
+                        array_indices=jobindex[node].get('indices', list(range(len(group)))))
             print(json.dumps(item,sort_keys=True),flush=True)
             continue
         if info['complete']:
@@ -832,7 +882,7 @@ def main():
         limit = throttle[position]
         pending = info['pending']
         if len(pending) < len(group):
-            item.update(tasks=len(pending), array_indices=pending,
+            item.update(array_indices=pending,
                         retained_tasks=[t['id'] for i, t in enumerate(group) if i not in pending])
         item['throttle'] = limit
         # Leftovers of earlier failed attempts (files no valid receipt lists) are moved aside before the retry is
@@ -850,10 +900,10 @@ def main():
         (root/'work/logs').mkdir(exist_ok=True)
         taskfile = taskdir/(node+'.json')
         taskfile.write_text(json.dumps(group, indent=2)+'\n')
-        command = [str(root/'work/venv/bin/python') if name not in ['init', 'environment'] else 'python', str(P/'pipeline/task.py'), str(taskfile)]
+        command = [str(root/'work/venv/bin/python') if name not in ['init', 'environment'] else sys.executable, str(P/'pipeline/task.py'), str(taskfile)]
         rendered = (P/'slurm/runner.sbatch').read_text()
         substitutions = dict(PARTITION=args.partition, QOS=args.qos, ACCOUNT_DIRECTIVE=f'#SBATCH --account={args.account}' if args.account else '',
-                             LOG_DIR=str(root/'work/logs'), PACKAGE_DIR=str(P), CPUS=str(resources['cpus']), MEM=resources['mem'], TIME=resources['time'], COMMAND=shlex.quote(shlex.join(command)))
+                             PACKAGE_DIR=shlex.quote(str(P)), CPUS=str(resources['cpus']), MEM=resources['mem'], TIME=resources['time'], COMMAND=shlex.quote(shlex.join(command)))
         for key, value in substitutions.items():
             rendered = rendered.replace('@'+key+'@', value)
         if not args.qos:
@@ -862,12 +912,27 @@ def main():
             rendered = rendered.replace('#SBATCH --partition=\n', '')
         script = taskdir/(node+'.sbatch')
         script.write_text(rendered)
-        exported = {k:v for k,v in env.items() if k.startswith('FIN516_') or k in ['PYTHONNOUSERSITE', 'PYTHONDONTWRITEBYTECODE']}
-        cmd = ['sbatch', '--parsable', '--job-name=fin516-'+node, '--export=ALL,'+','.join(k+'='+v for k,v in exported.items())]
+        logs = root/'work/logs'
+        cmd = ['sbatch', '--parsable', '--job-name=fin516-'+node, '--export=ALL',
+               '--output='+str(logs/'%x-%j.out'), '--error='+str(logs/'%x-%j.err')]
         if len(group) > 1:
             indices = f'0-{len(group)-1}' if len(pending) == len(group) else ','.join(map(str, pending))
             cmd += [f'--array={indices}%{limit}']
         dependency_rejections = 0
+        deadline = time.monotonic() + args.submit_limit_wait_seconds
+
+        def wait_for_budget(result, label):
+            codes = ('QOSMaxSubmitJob', 'QOSGrpSubmitJob', 'AssocMaxSubmitJob', 'AssocGrpSubmitJob')
+            diagnostic = result.stderr.strip()
+            if not any(code in diagnostic for code in codes):
+                return False
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError(f'Slurm submit limit for {label}. Check site limits or reduce --max-array-tasks: {diagnostic}')
+            print(f'Waiting for the Slurm submit budget for {label}: {diagnostic}', file=sys.stderr, flush=True)
+            time.sleep(min(30, remaining))
+            return True
+
         while True:
             # Re-ask the scheduler before every attempt: a dependency that finished
             # during a long throttle may have been purged (MinJobAge) and would be rejected.
@@ -880,28 +945,23 @@ def main():
                     joined = subprocess.run(['sbatch', '--parsable', '--job-name=fin516-join-'+node, '--time=00:05:00', '--cpus-per-task=1', '--mem=100M',
                                              *(['--partition='+args.partition] if args.partition else []), '--output='+str(root/'work/logs'/('join-'+node+'-%j.out')),
                                              *(['--qos='+args.qos] if args.qos else []), *(['--account='+args.account] if args.account else []),
-                                             '--dependency=afterok:'+':'.join(chunk), '--wrap=true'], text=True, capture_output=True)
+                                             '--kill-on-invalid-dep=yes', '--dependency=afterok:'+':'.join(chunk), '--wrap=true'], text=True, capture_output=True)
                     if joined.returncode == 0:
                         join_jobs[key] = joined.stdout.strip().split(';')[0]
                         closure.record(join_jobs[key], chunk)
-                    elif 'QOSMaxSubmitJobPerUserLimit' in joined.stderr:
-                        print('Waiting for the live QOS submit budget before a join job of '+node, file=sys.stderr, flush=True)
-                        time.sleep(30)
-                    else:
-                        raise RuntimeError(joined.stderr)
+                    elif not wait_for_budget(joined, 'join for '+node):
+                        raise RuntimeError(f'Slurm rejected join for {node}: {joined.stderr.strip()}')
                 return join_jobs[key]
             dependencies = join_dependencies(dependencies, args.max_dependencies, submit_join)
-            attempt = cmd + (['--dependency=afterok:'+':'.join(dependencies)] if dependencies else [])
-            submitted=subprocess.run(attempt+[str(script)],text=True,capture_output=True)
+            attempt = cmd + (['--kill-on-invalid-dep=yes', '--dependency=afterok:'+':'.join(dependencies)] if dependencies else [])
+            submitted=subprocess.run(attempt+[str(script)],text=True,capture_output=True,env=env)
             if submitted.returncode==0:
                 job=submitted.stdout.strip().split(';')[0]
                 item['dependencies']=dependencies
                 item['live_dependencies']=len(live)
                 closure.record(job, live)
                 break
-            if 'QOSMaxSubmitJobPerUserLimit' in submitted.stderr:
-                print('Waiting for the live QOS submit budget before '+node, file=sys.stderr,flush=True)
-                time.sleep(30)
+            if wait_for_budget(submitted, node):
                 continue
             if 'Job dependency problem' in submitted.stderr and dependency_rejections < 3:
                 # The job may have been purged between the check and sbatch; the next
@@ -910,13 +970,14 @@ def main():
                 dependency_rejections += 1
                 time.sleep(2)
                 continue
-            raise RuntimeError(submitted.stderr)
+            raise RuntimeError(f'Slurm rejected {node}: {submitted.stderr.strip()}')
         node_jobs[node] = submitted_here[node] = job
-        jobindex[node]=dict(job_id=job,tasks=len(group),chunk=info['chunk'],throttle=limit,chained=not info['parallel'])
+        jobindex[node]=dict(job_id=job,tasks=len(group),chunk=info['chunk'],throttle=limit,chained=not info['parallel'],indices=pending)
         write_json(indexfile, jobindex)
         item['job_id'] = job
         print(json.dumps(item, sort_keys=True), flush=True)
         write_json(root/'work/submission.json', plan)
-    if not args.dry_run and plan:
+    if not args.dry_run:
         write_json(root/'work/submission.json', plan)
+        submission_in_progress.unlink()
     return 0
