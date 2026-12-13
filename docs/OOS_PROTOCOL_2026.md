@@ -1,14 +1,35 @@
 # Held-out 2026 evaluation
 
-The paper evaluates January-November 2026 under the rules described below.
+The paper calls January to November 2026 the *held-out* months. It states: "The held-out test is January to November 2026" and "Each 2026 month is forecast in the same way, earlier 2026 months entering its training window" (`replication/paper/sections/03_methodology.tex`, Section 3). The abstract says that "January to November 2026 is held out". This page lists what the shipped code guarantees about that sample, what is evaluated, and how to check it. The paper also describes when the specification was written and the data first read. No file in this repository records that order, and this page does not restate it.
 
-Protocol A retrains each month using the preceding 12 months, with a 3,600-second purge at the training boundary. Protocol B uses a model trained on the full 2025 year. The rules cover eligibility, within-training model selection, one- and five-second horizons, linear/tree/neural models and delayed trading diagnostics. All trading thresholds are reported; samples below 1,000 events are disclosed as small samples.
+## What the code guarantees
 
-## What can be verified from this repository
+**Months used for training, selection and thresholds.** In both protocols a model is fitted only on months that precede the months it forecasts.
 
-The original research was done in a separate repository whose history is not part of this one. The protocol commit `dbb40b511d7b6e2f20d45a2e90a2fe0320791a4a` (supplement `502eed8`) and the code commit `32cad10128f8d965f6a4cd2ce4f81ddf2fe52e09` are identifiers from that original history; the protocol commit is also named in `frozen_spec.json` and `safety.py`, and the frozen code commit in `reconcile.py`. They do not exist in this repository, and this repository contains no record of the original access order or of when each rule was fixed.
+- Protocol A fits one model per 2026 month. Its training window is the 12 calendar months before the forecast month. For January 2026 this is 2025; for later months it includes the earlier 2026 months, as the paper states. Events within 3,600 seconds before the end of the training window (and of its inner part) are removed, and `fit.py` asserts that the last training event ends at least 3,600 seconds before the first forecast event.
+- Protocol B fits one model on the 12 months of 2025 and forecasts all 11 months of 2026 with it. No 2026 observation enters its training.
+- Hyperparameters and training epochs are chosen inside the training window only: the first 10 months fit the candidates and the last 2 months score them (`fit.py`, `train`). The forecast months are not used for any choice.
+- Preprocessing is estimated on the training months. The thresholds, delays, horizons, fee levels and bootstrap draws are fixed values in `frozen_spec.json`, not estimated from 2026.
 
-What this repository does contain is the frozen specification and the files it pins. `replication/code/03_features_models/oos2026/frozen_spec.json` lists the evaluation rules (training window, inner split, purge, horizons, delays, thresholds, bootstrap draws, entry and exit rules, fee window and round-trip fee levels) and the SHA256 of each source file that implements them. The launcher refuses to run the 2026 stages if a pinned file does not match its recorded hash. Anyone can recompute the digests below with `sha256sum`.
+**Refusals.** `safety.py` checks before any data are read, and `fit.py` checks again before each read:
+
+- The sample must be `pseudo2025` (months 2020-01 to 2025-12) or `oos2026` (months 2025-01 to 2026-11). A month outside the range of the sample, or an empty list, raises `DENIED: input month outside <sample> whitelist`. The forecast months must be unique and increasing, and their training months are checked too.
+- A `pseudo2025` run also refuses any input path that belongs to 2026 (`audit`).
+- In rerun mode, the one used here, `frozen_spec()` checks that the training window (12 months) and purge (3,600 seconds) of the shared protocol equal the specification, and that each of the 14 files pinned in `frozen_spec.json` has its recorded SHA256. A mismatch raises `DENIED: frozen specification hash mismatch: <file>`, and nothing is read or fitted. The historical mode additionally requires an unseal token and a protocol commit that are not part of this repository.
+- Forecast files are written with `atomic_parquet`, which raises `FileExistsError` instead of replacing an existing file. Each read records its sample, months and paths in `inputs/*.json`, and `evaluation_provenance.json` records the mode, sample, months and the SHA256 of `frozen_spec.json`.
+- Events whose five-second target ends after 2026-11-30 23:59:59 are dropped.
+
+In the pipeline, stage `O` runs 14 tasks: `prepare`, `A-<month>` for each of the 11 months, `B` and `tables`. All of them go through `authorize()`.
+
+## What is evaluated
+
+- Horizons of 1 and 5 seconds, for the spot and the perpetual leg, in basis points and in normalized units.
+- Linear (OLS), boosted-tree and neural-network models. The neural network is the mean of the seeds of the shared model kernel.
+- Trading diagnostics with entry delays of 0, 1 and 2 seconds (entry at the exact second, exit at the last observed price at or before the endpoint), thresholds `all`, 0, 0.25, 0.5, 1, 2, 3 and 5, and round-trip fee levels of 28, 8, 11.4 and 3.4 bp. Intervals use 9,999 bootstrap draws. All thresholds are reported, and samples below 1,000 events are disclosed as small samples.
+
+## Pinned files
+
+`frozen_spec.json` pins the files below (the first two rows, the specification itself and the research protocol text, are not listed inside `frozen_spec.json`). The digests were recomputed with `sha256sum` and match.
 
 | File | SHA256 |
 |---|---|
@@ -31,6 +52,22 @@ What this repository does contain is the frozen specification and the files it p
 
 The frozen specification records one amendment, dated 2026-12-13, to `descriptive.py`: the within-run descriptive comparison uses a mixed absolute and relative tolerance instead of an absolute-only tolerance. The amendment states that no estimator, fit, split, selection rule, sample, seed or analytical output changed.
 
-The hash of this summary file is not listed, because a file cannot contain its own hash.
+## How to verify
 
-The [pipeline guide](../replication/PIPELINE.md) documents the stage interfaces, preserved authorization checks and prerequisites. This summary describes the completed evaluation and the files that fix its rules; it is not a new preregistration.
+Run these in a Slurm allocation (the package check calls the first one):
+
+```bash
+python replication/tests/frozen_sources_and_resume/test_frozen_sources.py -v
+python replication/tests/trading_stage_checks/test_contract.py -v
+sha256sum replication/code/03_features_models/oos2026/safety.py replication/code/03_features_models/oos2026/fit.py
+```
+
+- `FrozenSources.test_rerun` copies the pinned files, accepts both samples, and then appends one byte to each of the 14 pinned files in turn and checks that validation refuses with a message naming that file.
+- `Authorization.test_whitelist` checks that a 2026 month is refused for `pseudo2025`, and 2024-12, 2026-12 and the empty list for `oos2026`.
+- `Authorization.test_rule_tampering_fails` checks the hash mismatch error.
+- `Authorization.test_rerun_has_no_git_or_token_dependency` and `Authorization.test_historical_still_requires_token` check the two modes.
+- `Numerics.test_prediction_output_is_not_overwritten` checks that `atomic_parquet` refuses to replace a file.
+
+`Numerics.test_fee_boundaries_and_identity` and `Numerics.test_metrics_and_weighted_medians` of the same file currently stop with an import error from `metrics.py` and `evaluate.py`; they test arithmetic and do not exercise these guards.
+
+The hash of this summary file is not listed, because a file cannot contain its own hash. The [pipeline guide](../replication/PIPELINE.md) documents the stage interfaces and prerequisites.
