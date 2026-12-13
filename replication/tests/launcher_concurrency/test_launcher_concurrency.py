@@ -223,7 +223,7 @@ class LaunchTests(Base):
     def test_cpu_cap_shapes_the_array(self):
         self.launch({'D': independent(40, resources=dict(cpus=4, mem='4G', time_seconds=3600))}, ['--max-array-tasks', '40'], only='D')
         self.assertEqual(self.submitted()[0]['array'], '0-39%20')
-        self.root = Path(self.tmp) / 'run'
+        self.root = Path(self.tmp) / 'second_run'
         self.launch({'D': independent(40)}, ['--max-array-tasks', '40', '--max-concurrent-jobs', '10'], only='D')
         self.assertEqual(self.submitted()[1]['array'], '0-39%10')
 
