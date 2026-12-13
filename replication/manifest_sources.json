@@ -1,13 +1,13 @@
 {
-  "aux_sha256": "259a3014b13e1ca5cf34421c307efa82170df866e58000980eea1cdd139c7d88",
+  "aux_sha256": "343f1cb9ac46762612ae6ab3326198853c35ca0e1ab87aef65c8ed4bceba05c1",
   "appendix_sha256": "5f4c514f99ed657bc841fa393276aeed06b24a679d4f58d89f1d7de6d8b3ba94",
   "make_all_sha256": "f8609491bb2544811a01a22366a6765c3dc4977343825d9d27d0263e4b1bc598",
   "source_sha256": {
-    "main.tex": "7686f3ff2c2b8f4066e0ab33457ddd65a10714e5bed662262425b9d5755a6c33",
+    "main.tex": "dde3accc7788160039143ff561315b509cb5368ed68d9302e2fbee2fa7d8f56f",
     "sections/01_introduction.tex": "1ba3a4e5aebdafbf1b5c4c180d0f3c95d8b834219dc1b3c7509d233e87661bc0",
-    "sections/02_data.tex": "a58501473e2bdf3f0efc461c0d8be620905e109fceecfa5ec10b1b833933b4df",
+    "sections/02_data.tex": "5aec096218dd1858bfbebfba9863cbaaa4c246e90f55ca6d395bdb3b84b0ed64",
     "sections/03_methodology.tex": "45361c469c0a5aef57f23583be797597ce97baf5e58781ac2931916a4cf4e89d",
-    "sections/04_results.tex": "9815ae56a98478863667ec3911a2dabd51778a53050b7efe8a2e0aa68d696084",
+    "sections/04_results.tex": "a75d0eb7af9d24e167dafbdc81f783329b31b0a1f32207a3ffaeb7d2f7653e09",
     "tables/tab_models_legs.tex": "6f82c021ade9f59e32662ee65e0d28f07088f5f1ce6b6e651fe57955facd158f",
     "tables/tab_legs_period.tex": "dd025a2aaaab15a819010f4ccc47c12d3addf781422f9b78a5149e2f914e54a2",
     "tables/tab_legs_events.tex": "87abc1a18b7d5b26d4614b0616d3b83ec60080b18fa3fb0ff5ce3ab4aa7e624c",
@@ -37,9 +37,8 @@
     "tables/tab_capacity.tex": "ab7dd8dc2ab7fd2227b0208682914597022423fb7737ab552647ac393cd02792",
     "sections/appendix_sensitivity.tex": "cfb958c7f73f89e06a6c4054cce2b889e23f6ab5a38e7ca3b698ccf370c89555",
     "tables/tab_ratio.tex": "307c03deffb8fe612d2476367a28dace78f3e29d68335d286b54bb1dbd7ca0cf",
-    "tables/tab_quartile.tex": "d7a59bd371d473f660ad1c563bfaa931a3d251606829fc55c7d695b444f93f6d",
-    "sections/appendix_sources.tex": "5f4c514f99ed657bc841fa393276aeed06b24a679d4f58d89f1d7de6d8b3ba94"
+    "tables/tab_quartile.tex": "d7a59bd371d473f660ad1c563bfaa931a3d251606829fc55c7d695b444f93f6d"
   },
-  "paper_objects": 53,
+  "paper_objects": 52,
   "ledger_families": 103
 }

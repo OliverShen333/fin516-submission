@@ -1,6 +1,6 @@
 # Leadership and Predictable Repair in Bitcoin Spot-Perpetual Basis Deviations
 
-This project studies one-second Binance BTCUSDT spot and perpetual prices. The paper asks which market opens large local basis gaps, how the two legs repair them, and whether prediction covers trading costs. The paper (40 pages; main text and references end on page 14) is in `paper/build/main.pdf`.
+This project studies one-second Binance BTCUSDT spot and perpetual prices. The paper asks which market opens large local basis gaps, how the two legs repair them, and whether prediction covers trading costs. The paper (36 pages; main text and references end on page 14) is in `paper/build/main.pdf`.
 
 ## Run everything
 

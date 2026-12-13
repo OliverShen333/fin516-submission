@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "inventory_lines": 289,
+  "inventory_lines": 290,
   "source_sha256": {
-    "main.tex": "7686f3ff2c2b8f4066e0ab33457ddd65a10714e5bed662262425b9d5755a6c33",
+    "main.tex": "dde3accc7788160039143ff561315b509cb5368ed68d9302e2fbee2fa7d8f56f",
     "sections/01_introduction.tex": "1ba3a4e5aebdafbf1b5c4c180d0f3c95d8b834219dc1b3c7509d233e87661bc0",
-    "sections/02_data.tex": "a58501473e2bdf3f0efc461c0d8be620905e109fceecfa5ec10b1b833933b4df",
+    "sections/02_data.tex": "5aec096218dd1858bfbebfba9863cbaaa4c246e90f55ca6d395bdb3b84b0ed64",
     "sections/03_methodology.tex": "45361c469c0a5aef57f23583be797597ce97baf5e58781ac2931916a4cf4e89d",
-    "sections/04_results.tex": "9815ae56a98478863667ec3911a2dabd51778a53050b7efe8a2e0aa68d696084",
+    "sections/04_results.tex": "a75d0eb7af9d24e167dafbdc81f783329b31b0a1f32207a3ffaeb7d2f7653e09",
     "sections/05_conclusion.tex": "4afacfd936ada88cd5aaedf595b08dfa02baf11e3e16cd42553f6e28a7491a1c",
     "sections/appendix_collinearity.tex": "a663eb1e2ce2b17ea4faa3f89b02cf0f191b3514c21d0c53c92ccf65afdc7511",
     "sections/appendix_data.tex": "334e82578ea56017bb1e3186dc9dbc881580cf2fa6ddfaaa178407527d70d9ef",
@@ -261,6 +261,22 @@
     },
     {
       "source": "main.tex",
+      "line": 36,
+      "numerals": [
+        "33",
+        "16"
+      ],
+      "text": "\\title{Leadership and Predictable Repair in\\\\Bitcoin Spot--Perpetual Basis Deviations\\thanks{The code that rebuilds every figure, table and number from Binance's public archive, the stored results and a guide that maps each item to the script and result file behind it are at \\url{https://github.com/OliverShen333/fin516-submission}.}}",
+      "literal_categories": [
+        "format"
+      ],
+      "classification": "format",
+      "ledger_keys": [],
+      "checks": [],
+      "review_note": "Literal is a date, protocol/method definition, fee input, label, ordinal or typesetting setting."
+    },
+    {
+      "source": "main.tex",
       "line": 42,
       "numerals": [
         "2020",
@@ -432,7 +448,7 @@
         "2020",
         "2026"
       ],
-      "text": "We obtain aggregate-trade records for the BTCUSDT spot market and the USDT-margined BTCUSDT perpetual contract from Binance's public archive ; the local sample covers January 2020 to November 2026 (completeness: Appendix~), together with the eight-hourly settled funding rates of the perpetual (Table~, Appendix~).\\footnote{The script, ledger entries and result files behind every figure, table and number are listed in Appendix~.} Both prices are quoted in USDT (a dollar-pegged stablecoin) per BTC. The archive contains executed trades only. It has no quotes and no order-book depth, so bid--ask spreads and slippage cannot be measured and are omitted from the cost comparison in Section~.",
+      "text": "We obtain aggregate-trade records for the BTCUSDT spot market and the USDT-margined BTCUSDT perpetual contract from Binance's public archive ; the local sample covers January 2020 to November 2026 (completeness: Appendix~), together with the eight-hourly settled funding rates of the perpetual (Table~, Appendix~). Both prices are quoted in USDT (a dollar-pegged stablecoin) per BTC. The archive contains executed trades only. It has no quotes and no order-book depth, so bid--ask spreads and slippage cannot be measured and are omitted from the cost comparison in Section~.",
       "literal_categories": [
         "date"
       ],
@@ -1592,7 +1608,7 @@
         "5",
         "1,000"
       ],
-      "text": "None of the tested selections with an entry delay of one or two seconds and at least 1,000 events has a positive net mean under the tested taker costs (Table~), also when events without an entry price are kept (at $h=5$, Appendix~). Higher thresholds raise the gross mean but shrink the sample, and in the tested grid positive net means occur only with zero delay, which cannot be traded, or in samples of at most  events. The held-out months give the same answer: none of the tested combinations with an entry delay of one or two seconds and at least 1,000 events has a net-mean interval that reaches zero at either tested cost level; Table~ shows the grid of the main model, Appendix~ the delay and fee-segment results, and the replication files the full grid.",
+      "text": "None of the tested selections with an entry delay of one or two seconds and at least 1,000 events has a positive net mean under the tested taker costs (Table~), also when events without an entry price are kept (at $h=5$, Appendix~). Higher thresholds raise the gross mean but shrink the sample, and in the tested grid positive net means occur only with zero delay, which cannot be traded, or in samples of at most  events. The held-out months give the same answer: none of the tested combinations with an entry delay of one or two seconds and at least 1,000 events has a net-mean interval that reaches zero at either tested cost level.",
       "literal_categories": [
         "definition"
       ],

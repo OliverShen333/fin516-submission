@@ -46,7 +46,7 @@ instead of executing extracted source strings.
 
 The shared [protocol](pipeline/protocol.json) supplies method settings to stages
 and ledger recomputation. [Literal classifications](pipeline/numeric_literal_classification.json)
-cover all 289 inventoried manuscript lines; [claim checks](pipeline/claim_checks.py)
+cover all 290 inventoried manuscript lines; [claim checks](pipeline/claim_checks.py)
 recompute assertions such as monthly positivity, funding-removal bounds and
 rounded cutpoints. Definitions, dates, fee inputs and typography remain literal.
 Manuscript source and displayed text are unchanged.

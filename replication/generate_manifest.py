@@ -1,4 +1,4 @@
-"""Regenerate the object manifest from current TeX, Appendix H and the ledger.
+"""Regenerate the object manifest from current TeX, the source-map table (sections/appendix_sources.tex) and the ledger.
 
 Run after compiling the selected paper so build/main.aux supplies page numbers.
 No manuscript or result is modified. Missing provenance is marked UNVERIFIED.

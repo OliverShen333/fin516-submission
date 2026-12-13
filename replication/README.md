@@ -37,7 +37,7 @@ The [claim map](CLAIMS.md) supplies the ledger ids, paper locations and computat
 
 | Location | Purpose |
 |---|---|
-| [MANIFEST.csv](MANIFEST.csv) | 42 table objects, 11 figures and 103 active in-text number families |
+| [MANIFEST.csv](MANIFEST.csv) | 41 table objects, 11 figures and 103 active in-text number families |
 | [CLAIMS.md](CLAIMS.md) | Fifteen abstract/conclusion claims and supporting evidence |
 | `paper/` | Manuscript source, frozen artifacts and ledger rows |
 | `stored_results/` | Numerical inputs and text metadata |
@@ -162,6 +162,6 @@ About 1,100 CPU hours (1,063 allocated CPU hours measured over 3,192 tasks), 170
 
 ## Updating the source inventory
 
-After an authorized manuscript revision, compile `paper/` and run `python replication/generate_manifest.py`. It discovers objects through the current `main.tex` include graph, reads labels and pages from `paper/build/main.aux`, uses Appendix H for generator/input mappings, and groups only currently cited ledger ids. It does not assume a fixed number of appendix tables. `python replication/check_package.py --paper-dir paper` checks that live manuscript against the regenerated inventory. Missing mappings are explicitly marked `UNVERIFIED` for review.
+After an authorized manuscript revision, compile `paper/` and run `python replication/generate_manifest.py`. It discovers objects through the current `main.tex` include graph, reads labels and pages from `paper/build/main.aux`, uses the source-map table in `paper/sections/appendix_sources.tex` (not included in the compiled paper) for generator/input mappings, and groups only currently cited ledger ids. It does not assume a fixed number of appendix tables. `python replication/check_package.py --paper-dir paper` checks that live manuscript against the regenerated inventory. Missing mappings are explicitly marked `UNVERIFIED` for review.
 
 Before distributing an updated package, update the manuscript/artifacts in `replication/paper/`, refresh the paper-source reference hashes and any newly required inputs, and rerun the checks. The default self-check validates the packaged snapshot. A later manuscript edit does not silently replace the snapshot.

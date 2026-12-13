@@ -25,7 +25,7 @@ class Bindings(unittest.TestCase):
     def test_all_inventory_lines_are_classified_and_bound(self):
         d=json.loads((P/'pipeline/numeric_literal_classification.json').read_text())
         ids={r['id'] for r in json.loads((P/'ledger_specs.json').read_text())['entries']}
-        self.assertEqual(len(d['entries']),289)
+        self.assertEqual(len(d['entries']),d['inventory_lines'])
         for entry in d['entries']:
             self.assertNotEqual(entry['classification'],'review_required')
             self.assertLessEqual(set(entry['ledger_keys']),ids)

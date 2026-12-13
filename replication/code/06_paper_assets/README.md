@@ -2,7 +2,7 @@
 
 Inputs: stored_results, frozen ledger values and manuscript source.
 
-Outputs: Eleven figures, all generated table fragments and the 40-page PDF.
+Outputs: Eleven figures, all generated table fragments and the 36-page PDF.
 
 Runtime: Approximately 66 seconds in the initial local rebuild, including rendered comparison.
 

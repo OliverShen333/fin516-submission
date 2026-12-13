@@ -1,6 +1,6 @@
 # Scope and exclusions
 
-The package is built by copying. Original files, results and data remain in their original locations. source_map.json lists every copied computation source. The executable source map is the current computation inventory; the table below reflects the integrated source ports. The source map, ledger and Appendix H take precedence over historical directory names.
+The package is built by copying. Original files, results and data remain in their original locations. source_map.json lists every copied computation source. The executable source map is the current computation inventory; the table below reflects the integrated source ports. The source map, ledger and the source-map table `paper/sections/appendix_sources.tex` take precedence over historical directory names.
 
 | Original directory | Treatment and reason |
 |---|---|
