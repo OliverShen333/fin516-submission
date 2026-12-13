@@ -1,4 +1,4 @@
-"""Prediction policy approved before full comparison; analytic rules unchanged.
+"""Float32 prediction rule of comparison_tolerances.json; analytic rules unchanged.
 
 The one-ULP allowance or 1e-9 absolute floor applies only to float32 predictions from matched fits.
 IDs, actual outcomes, coefficients, float64 analytics, and printed metrics keep

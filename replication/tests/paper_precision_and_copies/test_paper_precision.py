@@ -1,4 +1,4 @@
-"""The informational paper-precision layer: four conditions, documented classes, no effect on v3 or v4."""
+"""The informational paper-precision layer: four conditions, documented classes, no effect on the comparison verdict."""
 import csv
 import gzip
 import json
@@ -13,7 +13,7 @@ sys.path.insert(0, str(PACKAGE / 'code/06_paper_assets'))
 import paper_precision
 
 FIGURE = b'%PDF-1.4\n/CreationDate (D:2026) /ID [<aa> <bb>]\nbody\n'
-CELL_FIELDS = ['status', 'source', 'key', 'column', 'reference', 'new', 'v3_status']
+CELL_FIELDS = ['status', 'source', 'key', 'column', 'reference', 'new']
 
 
 def make_pair(root, rebuilt_macro='1.5', table='x', figure=FIGURE):
@@ -39,7 +39,7 @@ def write_cells(directory, rows):
         writer = csv.DictWriter(stream, CELL_FIELDS)
         writer.writeheader()
         writer.writerows(rows)
-    (directory / 'comparison.json').write_text(json.dumps(dict(summary=dict(policies=dict(v3=dict(status='FAIL', failed=3), v4=dict(status='FAIL', failed=3))))))
+    (directory / 'comparison.json').write_text(json.dumps(dict(summary=dict(status='FAIL', failed=3))))
 
 
 class PaperPrecisionTests(unittest.TestCase):
@@ -80,10 +80,10 @@ class PaperPrecisionTests(unittest.TestCase):
         self.assertEqual({item['item'] for item in result['conditions'][3]['failures']}, {'page count', 'text', 'pixels'})
 
     def test_known_classes_are_counted_and_unclassified_is_reported(self):
-        rows = [dict(status='FAIL', source='2026-12-06_data_summary/coverage_source_rows.csv', key='k', column='month', reference='1', new='', v3_status='FAIL'),
-                dict(status='FAIL', source='2026-12-05_final23_diag/tables/funding_ols_h5.csv', key='k', column='valid_r2_draws', reference='', new='9999', v3_status='FAIL'),
-                dict(status='FAIL', source='2026-12-05_final23_diag/tables/funding_ols_h5.csv', key='k', column='valid_r2_draws', reference='5', new='9999', v3_status='FAIL'),
-                dict(status='PASS', source='other.csv', key='k', column='c', reference='1', new='1', v3_status='PASS')]
+        rows = [dict(status='FAIL', source='2026-12-06_data_summary/coverage_source_rows.csv', key='k', column='month', reference='1', new=''),
+                dict(status='FAIL', source='2026-12-05_final23_diag/tables/funding_ols_h5.csv', key='k', column='valid_r2_draws', reference='', new='9999'),
+                dict(status='FAIL', source='2026-12-05_final23_diag/tables/funding_ols_h5.csv', key='k', column='valid_r2_draws', reference='5', new='9999'),
+                dict(status='PASS', source='other.csv', key='k', column='c', reference='1', new='1')]
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             old, new, pdf = make_pair(root)
@@ -92,8 +92,8 @@ class PaperPrecisionTests(unittest.TestCase):
             result = paper_precision.build(old, new, pdf, comparison, PACKAGE / 'code/06_paper_assets/comparison_known_classes.json')
         known = result['known_failure_classes']
         self.assertEqual({c['id']: c['cells'] for c in known['classes']}, {'A_run_path_in_row_key': 1, 'B_blank_versus_9999_draw_counter': 1, 'C_html_versus_txt_registry': 0})
-        self.assertEqual((known['v3_failures'], known['unclassified_v3_failures']), (3, 1))
-        self.assertEqual(result['policy_verdicts_unchanged_for_reference']['v3']['status'], 'FAIL')
+        self.assertEqual((known['failures'], known['unclassified_failures']), (3, 1))
+        self.assertEqual(result['comparison_verdict']['status'], 'FAIL')
 
     def test_script_writes_both_files_next_to_comparison_and_exits_zero_on_fail(self):
         with tempfile.TemporaryDirectory() as temp:

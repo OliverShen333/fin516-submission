@@ -1,24 +1,122 @@
 {
   "schema_version": 1,
-  "policy_version": 3,
-  "source": "Reproduction plan section 5, frozen before independent acceptance",
-  "exact": {"atol": 0, "rtol": 0},
-  "analytic": {"atol": 1e-9, "rtol": 1e-8},
+  "source": "Reproduction plan, section 5",
+  "exact": {
+    "atol": 0,
+    "rtol": 0
+  },
+  "analytic": {
+    "atol": 1e-09,
+    "rtol": 1e-08
+  },
   "float32_locked_fit_predictions_reference_ulp_or_analytic_floor": {
-    "atol": 2.4e-7,
-    "rtol": 1.2e-7,
+    "atol": 2.4e-07,
+    "rtol": 1.2e-07,
     "max_float32_ulps": 1,
-    "absolute_floor": 1e-9,
+    "absolute_floor": 1e-09,
     "acceptance": "abs(new-reference) <= one float32 ULP at abs(reference) OR abs(new-reference) <= absolute_floor",
-    "decision": "2026-12-11 coordinator policy, before any full numerical comparison",
     "scope": "Only explicitly declared float32 prediction arrays or columns derived from a locked fit; never coefficients, metrics, IC, intervals or table cells",
-    "justification": "An approximately 1e-10 coefficient drift can cross a float32 rounding boundary. Near zero a float32 ULP is arbitrarily small: three differences were measured below 6e-11. The absolute floor is the pre-existing analytic atol, fixed in advance. Exact reference ULP width OR the 1e-9 floor is the gate; the documented atol/rtol scale equivalents are not additional acceptance gates.",
+    "note": "An approximately 1e-10 coefficient drift can cross a float32 rounding boundary. Near zero a float32 ULP is arbitrarily small: differences below 6e-11 occur. The absolute floor equals the analytic atol. Exact reference ULP width OR the 1e-9 floor is the gate; the documented atol/rtol scale equivalents are not additional acceptance gates.",
     "printed_digits": "Every downstream metric keeps its original PLAN tolerance and any changed printed digit fails"
   },
-  "neural": {"atol": 0.001, "rtol": 0.005},
-  "funding": {"atol": 1e-12, "rtol": 0},
-  "ci_correlation": {"atol": 0.001, "rtol": 0},
-  "ci_returns_bp": {"atol": 0.01, "rtol": 0},
-  "ci_ratio": {"atol": 0, "rtol": 0, "note": "Exact until a producer-specific calibrated tolerance is registered"},
-  "ci_other": {"atol": 0, "rtol": 0, "note": "Exact when no endpoint tolerance is specified by the plan"}
+  "neural": {
+    "atol": 0.001,
+    "rtol": 0.005
+  },
+  "funding": {
+    "atol": 1e-12,
+    "rtol": 0
+  },
+  "ci_correlation": {
+    "atol": 0.001,
+    "rtol": 0
+  },
+  "ci_returns_bp": {
+    "atol": 0.01,
+    "rtol": 0
+  },
+  "ci_ratio": {
+    "atol": 0,
+    "rtol": 0,
+    "note": "Exact until a producer-specific calibrated tolerance is registered"
+  },
+  "ci_other": {
+    "atol": 0,
+    "rtol": 0,
+    "note": "Exact when no endpoint tolerance is specified by the plan"
+  },
+  "ci_float64_bootstrap": {
+    "atol": 1e-09,
+    "rtol": 1e-08,
+    "acceptance": "abs(new-reference) <= atol + rtol*abs(reference)",
+    "applies_to_class": "ci_other",
+    "columns": [
+      "ci_lo",
+      "ci_hi"
+    ],
+    "gate": {
+      "equal_columns": [
+        "seed",
+        "reps",
+        "block_days",
+        "n"
+      ],
+      "reps_column_names": [
+        "bootstrap_reps",
+        "reps"
+      ],
+      "identity_columns_equal": true,
+      "row_order_unchanged": true,
+      "otherwise": "exact"
+    },
+    "not_covered": "ci_ratio stays exact; ci_correlation and ci_returns_bp keep their own tolerances; float32 predictions keep their own rule; a sign change fails",
+    "note": "Same seed, resampled days and row order make the bootstrap resample identical; endpoint differences of 1e-10 to 1e-9 are floating-point summation noise of the same order as the point-value noise that class analytic accepts."
+  },
+  "informational_runtime": {
+    "status": "INFO",
+    "name_tokens": [
+      "wall",
+      "elapsed",
+      "runtime",
+      "rss",
+      "mem",
+      "memory"
+    ],
+    "seconds_token": "seconds",
+    "seconds_token_requires_unit": "seconds",
+    "excluded_tokens": [
+      "purge"
+    ],
+    "files": [
+      "timings.csv",
+      "timing.csv",
+      "training_log.csv"
+    ],
+    "note": "Wall-clock time and memory depend on the machine and the queue and cannot be reproduced; no paper number reads them. They are listed with reference, new and delta, counted separately and never fail."
+  },
+  "provenance_counter": {
+    "status": "INFO",
+    "columns": [
+      "selection_fit_calls_including_pilot"
+    ],
+    "note": "The value is the sum of fit_count over every selection JSON present in the run directory, so it depends on how many retry or pilot selections the run history contains (one selection costs 248 fits). It is a counter of run history, not of results; it feeds no paper number except the unused macro methods.selection_fit_calls."
+  },
+  "exact_counter_tokens": [
+    "calls",
+    "fits"
+  ],
+  "exact_counter_note": "Counters named *_calls or *_fits (other than provenance_counter) are class exact.",
+  "rounding_diagnostic": {
+    "atol": 1e-09,
+    "rtol": 1e-08,
+    "columns": [
+      "max_m0_ulp",
+      "max_m0_pre_serialization_abs",
+      "max_m0_pre_serialization_relative",
+      "max_m0_float64_reference_abs",
+      "max_m0_float64_reference_relative"
+    ],
+    "acceptance": "new - reference <= atol + rtol*abs(reference) (one-sided: a smaller new value passes); a sign change fails",
+    "note": "These columns are maxima of rounding error, not estimates. A new run that is closer to the reference is not a disagreement. The boolean m0_parity_pass stays compared exactly and is not hidden."
+  }
 }

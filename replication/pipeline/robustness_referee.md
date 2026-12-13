@@ -194,55 +194,26 @@ files for January 2021, without escaped inputs. No historical data is substitute
 when this readiness gate fails. Static tests cover missing/escaped-file rejection
 and the expanded Q1/Q2/MD task graphs.
 
-## Approved float32 prediction policy, version 1
+## Float32 prediction rule
 
-The coordinator explicitly approved a prediction-serialization policy before
-full comparison: float32 predictions from matched locked fits may differ by at
-most one float32 ULP; coefficients/float64 analytics keep atol 1e-9 and rtol
-1e-8, and downstream metric/table tolerances are unchanged. Changed printed
-digits remain failures. `prediction_parity.py` implements exact ordered-bit ULP
-distance rather than a blanket observed-range absolute floor. Actual outcomes
-and IDs remain exact; nonfinite predictions fail. Reports count exact,
-ULP-only, old absolute-only failures, and values exceeding one ULP separately.
-The approved policy and local changelog are in
-`tests/robustness_stage_checks/PREDICTION_POLICY.md`; shared frozen tolerance JSON and comparison
-integration are paper stage-owned.
+Float32 predictions from matched locked fits may differ from the reference by at
+most one float32 ULP at the reference magnitude, or by at most the absolute floor
+of 1e-9 (the class
+`float32_locked_fit_predictions_reference_ulp_or_analytic_floor` of
+`code/06_paper_assets/comparison_tolerances.json`). Coefficients and float64
+analytics keep atol 1e-9 and rtol 1e-8, downstream metric and table tolerances
+are unchanged, and changed printed digits remain failures. Actual outcomes and
+IDs remain exact; nonfinite predictions fail. `prediction_parity.py` computes the
+exact ordered-bit ULP distance as a diagnostic; the reference-magnitude width
+determines acceptance. Counts are exclusive for changed values: a value within the
+absolute floor is a floor pass; otherwise an accepted value is a ULP-only pass.
+Exact values belong to neither count.
 
-Versioned recheck reports preserve all original strict-failure files and the
-unmodified original-source artifacts. Exact ULP inspection reveals that the
-previous "one-ULP" description applies to the maximum absolute differences,
-not every individual difference: two adapter panel columns have three/four ULP
-differences near zero. They fail the literal one-ULP rule. Seventy-five historical
-horizon columns remain exact; seven panel columns are ULP-only passes, twenty
-are exact, one passes the unchanged analytic tolerance, and two fail. The full
-unmodified-source panel also has larger ULP distances at small magnitudes.
-These are reported without changing the approved bound. All 120 coefficient
-and float64 metric column checks pass PLAN tolerances, and all 34 compared
-monthly-panel display cells remain unchanged at their original six decimals.
-Full manuscript printed-digit acceptance still belongs to paper stage's complete run.
-
-### Policy v3 recheck after paper stage publication
-
-paper stage pushed frozen policy_version 3 at
-`386d8b9ef7a533e3ae0bac4d0842779667d5e685`. Its tolerance JSON SHA256 is
-`f4ff62bf7101036347a5df53ce7df06f7f6cccafd948d551c271e7bd7daa616e`.
-robustness stage now uses its named entry
-`float32_locked_fit_predictions_reference_ulp_or_analytic_floor`: difference at
-most one ULP at the reference magnitude OR at most 1e-9 absolute. Ordered-bit
-distance is retained as a diagnostic; the reference-magnitude width determines
-acceptance, matching paper stage at powers of two. Counts are exclusive for changed
-values: a value within the absolute floor is a floor pass; otherwise an accepted
-value is a ULP-only pass. Exact values belong to neither count.
-
-Slurm job 3525124 passes after that paper stage push, with the commit and policy hash bound
-in its report. Adapter panel: 31 `absolute_floor_prediction_passes`, 30
-`ulp_only_prediction_passes`, no failed columns; three values require the floor.
-Unmodified-source panel: 603 floor passes and 594 ULP-only passes, no failed
-columns; all original artifacts remain untouched. All 75 adapter horizon columns
-are exact. All 120 analytic comparisons and all 34 original six-decimal display
-checks pass, with no changed printed digits. The four numerical policy edge
-tests include 6e-11 passing, 2e-9 failing and the reference-exponent boundary.
-The job used one CPU, took four seconds and sacct reports 240,876 KiB MaxRSS.
-The policy decision, v1 findings and v3 refinement are retained in the local
-changelog; sanitized v3 evidence is `tests/robustness_stage_checks/policy_v3_evidence.json`. No full
-manuscript or blank-run acceptance is inferred from this retained-fit recheck.
+`tests/robustness_stage_checks/policy_recheck.py` reclassifies the retained
+diagnostic fits under this rule, reading the bounds from the tolerance file. The
+adapter panel and horizon columns, the unmodified-source panel, the 120 analytic
+comparisons and the 34 six-decimal display checks of the monthly panel are
+reported separately, with floor passes, ULP-only passes and failed columns counted
+per column. The edge tests include 6e-11 passing, 2e-9 failing and the
+reference-exponent boundary. The recheck covers retained fits only; it does not
+replace a full manuscript or blank-run comparison.

@@ -5,7 +5,7 @@ Counts the numeric cells (reference and new value both parse as finite or non-fi
 floats), the numeric cells outside an absolute-plus-relative band
 |new - reference| <= atol + rtol * |reference|, the largest absolute and relative
 differences, and the non-numeric cells by source file. The band is a parameter; the
-script does not apply the tolerance policies of comparison_tolerances*.json.
+script does not apply the class tolerances of comparison_tolerances.json.
 
 Usage: python summarize_comparison.py CELLS_CSV_GZ [--atol 1e-9] [--rtol 1e-8] [--list-outside N]
 """

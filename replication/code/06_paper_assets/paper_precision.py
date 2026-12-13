@@ -1,8 +1,8 @@
 """Paper-precision verdict: an INFORMATIONAL third reporting layer of the comparison stage.
 
 Read-only. Writes paper_precision.json and paper_precision.txt next to comparison.json.
-It never imports or edits compare_results.py, never changes policy v3 or policy v4, and
-its PASS or FAIL is never merged with theirs.
+It never imports or edits compare_results.py, never changes its verdict, and
+its PASS or FAIL is never merged with that verdict.
 
 It is a reporting device, not a tolerance. It checks four
 textual conditions on the finished run:
@@ -33,7 +33,7 @@ MACRO_FILES = ['ledger/ledger_macros.tex', 'ledger/p47_macros.tex', 'ledger/p48_
 MACRO = re.compile(r'\\gdef\\csname (.+?)\\endcsname\{(.*)\}\s*$')
 INPUT = re.compile(r'\\input\{(tables/[^}]+)\}')
 GRAPHIC = re.compile(r'\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}')
-LABEL = 'INFORMATIONAL. Not a tolerance policy. Never merged with policy v3 or policy v4.'
+LABEL = 'INFORMATIONAL. Not a tolerance. Never merged with the cell comparison verdict.'
 LIMITS = [
     'It does not show bit-for-bit reproduction: result files can differ in their last digits (see comparison.json).',
     'It tests textual identity of the printed strings, which is stronger than agreement within rounding, but only for the values the paper prints.',
@@ -131,9 +131,9 @@ def pdf_condition(pdf):
 
 
 def classify(comparison_dir, classes):
-    """Count the v3 failures of cells.csv.gz by documented class, for reporting only."""
+    """Count the cells of cells.csv.gz that differ outside their class tolerance by documented class, for reporting only."""
     path = Path(comparison_dir) / 'cells.csv.gz'
-    result = dict(available=path.is_file(), classes=[], unclassified_v3_failures=None, v3_failures=None)
+    result = dict(available=path.is_file(), classes=[], unclassified_failures=None, failures=None)
     if not path.is_file():
         return result
     csv.field_size_limit(10**9)
@@ -150,7 +150,7 @@ def classify(comparison_dir, classes):
     counts, total, left, examples = Counter(), 0, 0, []
     with gzip.open(path, 'rt', newline='') as stream:
         for row in csv.DictReader(stream):
-            if row['v3_status'] != 'FAIL':
+            if row['status'] != 'FAIL':
                 continue
             total += 1
             for entry in classes['classes']:
@@ -161,7 +161,7 @@ def classify(comparison_dir, classes):
                 left += 1
                 if len(examples) < 20:
                     examples.append(dict(source=row['source'], key=row['key'][:120], column=row['column'], reference=row['reference'][:60], new=row['new'][:60]))
-    result.update(v3_failures=total, unclassified_v3_failures=left, unclassified_examples=examples,
+    result.update(failures=total, unclassified_failures=left, unclassified_examples=examples,
                   classes=[dict(id=e['id'], title=e['title'], cells=counts[e['id']]) for e in classes['classes']])
     return result
 
@@ -177,11 +177,11 @@ def build(reference, new, pdf_json, comparison_dir, classes_path):
     conditions = [macro_condition(reference, new), table_condition(reference, new, text),
                   figure_condition(reference, new, text, pdf), pdf_condition(pdf)]
     comparison = read_json(Path(comparison_dir) / 'comparison.json') or {}
-    policies = (comparison.get('summary') or {}).get('policies') or {}
-    others = {name: dict(status=value.get('status'), failed=value.get('failed')) for name, value in policies.items()}
+    summary = comparison.get('summary') or {}
+    verdict = dict(status=summary.get('status'), failed=summary.get('failed'))
     classes = read_json(classes_path)
     return dict(label=LABEL, verdict='PASS' if all(c['passed'] for c in conditions) else 'FAIL',
-                conditions=conditions, policy_verdicts_unchanged_for_reference=others,
+                conditions=conditions, comparison_verdict=verdict,
                 known_failure_classes=classify(comparison_dir, classes), classification_file=str(classes_path),
                 what_it_does_not_show=LIMITS)
 
@@ -193,11 +193,11 @@ def text_report(result):
                                                         condition['identical'], condition['checked']))
         for item in condition['failures'][:200]:
             lines.append('  - ' + json.dumps(item))
-    lines += ['', 'Policy verdicts as recorded by compare_results.py (not altered here): ' + json.dumps(result['policy_verdicts_unchanged_for_reference'])]
+    lines += ['', 'Cell comparison verdict as recorded by compare_results.py (not altered here): ' + json.dumps(result['comparison_verdict'])]
     known = result['known_failure_classes']
     if known['available']:
-        lines.append('Policy v3 failures covered by the three documented non-numerical classes (reporting only, no verdict is changed): %d of %d; the other %d are not in these classes (see comparison.json).' % (
-            known['v3_failures'] - known['unclassified_v3_failures'], known['v3_failures'], known['unclassified_v3_failures']))
+        lines.append('Cells outside their class tolerance covered by the three documented non-numerical classes (reporting only, no verdict is changed): %d of %d; the other %d are not in these classes (see comparison.json).' % (
+            known['failures'] - known['unclassified_failures'], known['failures'], known['unclassified_failures']))
         for entry in known['classes']:
             lines.append('  %s: %d cells - %s' % (entry['id'], entry['cells'], entry['title']))
     lines += ['', 'What this verdict does not show:'] + ['  - ' + limit for limit in result['what_it_does_not_show']]

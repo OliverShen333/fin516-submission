@@ -6,11 +6,11 @@ usage: compare_runs.py RUN_A RUN_B OUT.json
 Compares, for every file below RUN/results (generated results, ledger, macros):
   * identical bytes (sha256);
   * otherwise a cell-wise comparison for csv, gz-csv and json files: cells that are identical text,
-    equal numbers with different text, numbers within 1e-12 (absolute or relative), within the frozen
-    v3 analytic band (1e-9 + 1e-8*|a|), or outside it; non-numeric differences; shape differences.
+    equal numbers with different text, numbers within 1e-12 (absolute or relative), within the
+    analytic band (1e-9 + 1e-8*|a|), or outside it; non-numeric differences; shape differences.
 Also compares: ledger rows by id (value, ci_lo, ci_hi), the number macros of the rebuilt paper
 (RUN/render/paper/ledger/*.tex if present), and the comparison cells of work/comparison/cells.csv.gz
-(status per source/key/column and the v3 and v4 status counts).
+(status per source/key/column and the counts of cells outside their class tolerance).
 Run-specific files (logs, receipts, locks) are not compared.
 """
 import csv
@@ -57,9 +57,9 @@ def cmp_cell(a, b, tally):
     elif d <= 1e-12 or d <= 1e-12 * abs(x):
         tally['numeric_within_1e-12'] += 1
     elif d <= 1e-9 + 1e-8 * abs(x):
-        tally['numeric_within_v3_band'] += 1
+        tally['numeric_within_analytic_band'] += 1
     else:
-        tally['numeric_outside_v3_band'] += 1
+        tally['numeric_outside_analytic_band'] += 1
 
 
 def rows_of(path):
@@ -129,8 +129,8 @@ for rel in sorted(set(fa) & set(fb)):
         cell_tally[k] += v
 summary.update(files_in_both=len(set(fa) & set(fb)), files_byte_identical=len(byte_same),
                files_differing=len(differing), cell_tally_in_differing_files=dict(cell_tally),
-               differing_files_outside_v3_band=sorted(r for r, t in per_file.items()
-                                                      if t.get('numeric_outside_v3_band') or any(k.startswith('shape') or k.startswith('unreadable') for k in t)),
+               differing_files_outside_analytic_band=sorted(r for r, t in per_file.items()
+                                                      if t.get('numeric_outside_analytic_band') or any(k.startswith('shape') or k.startswith('unreadable') for k in t)),
                differing_files_text_only=sorted(r for r, t in per_file.items()
                                                 if set(t) <= {'identical_text', 'non_numeric_difference', 'equal_number_different_text', 'non_tabular_bytes_differ'}))
 
@@ -176,7 +176,7 @@ def comp(root):
     d = {}
     with gzip.open(p, 'rt', newline='') as f:
         for r in csv.DictReader(f):
-            d[(r['source'], r['key'], r['column'])] = (r['v3_status'], r['v4_status'], r['new'])
+            d[(r['source'], r['key'], r['column'])] = (r['status'], r['new'])
     return d
 
 
@@ -186,16 +186,14 @@ if ca is not None and cb is not None:
     for k in ca:
         if k not in cb:
             st['cell_only_in_a'] += 1
-        elif ca[k][:2] == cb[k][:2]:
-            st['same_v3_v4_status'] += 1
+        elif ca[k][0] == cb[k][0]:
+            st['same_status'] += 1
         else:
             st['status_changed'] += 1
         if k in cb:
-            st['new_value_identical_text' if ca[k][2] == cb[k][2] else 'new_value_differs'] += 1
+            st['new_value_identical_text' if ca[k][1] == cb[k][1] else 'new_value_differs'] += 1
     st['cell_only_in_b'] = sum(1 for k in cb if k not in ca)
-    summary['comparison_cells'] = dict(st, a_v3_fail=sum(1 for v in ca.values() if v[0] != 'PASS'),
-                                       b_v3_fail=sum(1 for v in cb.values() if v[0] != 'PASS'),
-                                       a_v4_fail=sum(1 for v in ca.values() if v[1] == 'FAIL'),
-                                       b_v4_fail=sum(1 for v in cb.values() if v[1] == 'FAIL'))
+    summary['comparison_cells'] = dict(st, a_outside_tolerance=sum(1 for v in ca.values() if v[0] == 'FAIL'),
+                                       b_outside_tolerance=sum(1 for v in cb.values() if v[0] == 'FAIL'))
 json.dump(summary, open(OUT, 'w'), indent=1, default=str)
 print(json.dumps({k: summary[k] for k in summary if k not in ('files_only_in_a', 'files_only_in_b')}, indent=1, default=str)[:6000])
