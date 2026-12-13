@@ -64,11 +64,11 @@ Outputs are written below `$NEW_RUN`: result tables in `results/`, the rebuilt p
 | Raw archives | 95.4 GiB for 278 archives (public Binance data, 2020-01 to 2026-11) |
 | Scratch space for the run | About 170 GiB (measured) |
 | Free space to provide | About 270 GiB in total (raw archives plus run directory) |
-| Compute | 39 stages, 276 Slurm jobs or arrays, and 3,532 tasks in the default plan |
+| Compute | 39 stages, 276 Slurm jobs or arrays, and 3,532 tasks in the default plan (the reference run executed 3,193 tasks, because it ran stages F, H8 and H9 as one task each; the plan splits them into 219, 60 and 63 tasks) |
 | Task limits | Largest request per task: 64 GiB of memory (stage DS), 8 CPUs (H18) and 12 hours (O and T). Stages F, GM and H18 request 32 GiB; C, H13, H16, H4, H8, H9, O and replacement request 24 GiB. |
 | Array limits | Up to 32 elements and 8 simultaneous tasks per array (default, adjustable) |
 | Concurrency targets | 32 tasks and 80 CPUs across arrays (default, adjustable), subject to scheduler limits |
-| Reference allocation | 1,063 allocated CPU hours over 3,192 tasks. Allow 20 to 30 hours of computation in the reference configuration, plus queue and transfer time. |
+| Reference allocation | 1,063 allocated CPU hours over the 3,192 tasks that have a receipt (the 3,193rd executed task, the comparison, has none). Allow 20 to 30 hours of computation in the reference configuration, plus queue and transfer time. |
 
 The array widths, per-array throttle, concurrency targets and per-task ceilings above are the settings of our reference run; they are defaults, not requirements. Set them to fit your site in the configuration file (`FIN516_MAX_ARRAY_TASKS`, `FIN516_MAX_RUNNING`, `FIN516_MAX_CONCURRENT_JOBS`, `FIN516_MAX_CONCURRENT_CPUS`, `FIN516_SITE_SUBMIT_LIMIT`) and cap individual requests with `--max-task-cpus`, `--max-task-memory-gib` and `--max-task-minutes`; see the [run guide](replication/README.md#5-resources). Lower limits only make the run slower.
 

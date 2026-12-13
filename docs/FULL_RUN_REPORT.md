@@ -6,13 +6,66 @@ This report records one complete execution of the pipeline from the raw Binance 
 
 | Item | Value |
 |---|---|
-| Final release commit of the run | `d011f100379552f77be374c74de07f57703cf874` |
 | Execution | Slurm cluster, 8 simultaneous tasks per array, arrays of up to 32 tasks |
 | Isolation | Production jobs ran in a sandbox that hides the delivered results (section 5) |
 
-The run was resumed across successive release commits of the same source tree, and the launcher recorded each source change in `work/source_change_log.json`.
+Every task receipt of the run records the SHA256 digest of the numerical source of its stage and the hash of each file in that scope (`numerical_source` in `work/receipts/*.json`). The scope of a stage is the list of files in `replication/pipeline/numerical_scopes.json`, and `replication/pipeline/source_scope.py` computes the digest. The table below compares, for each of the 39 stages, the digest recorded by the run with the digest of the same stage computed on the published tree.
 
-The repository tree differs from the executed release in documentation, launcher and environment handling, the paper and ledger files, and 25 files under `replication/code`. Those 25 files differ in message and comment wording, the raw-input registration check, and the comparison classification and tolerance explanation files. The numeric thresholds of the comparison tolerances are identical in both trees. The repository tree itself was checked with the stored-results rebuild (section 7), not with a second raw-data run.
+The published tree and the run have an identical numerical source digest in 4 of the 39 stages: `init`, `environment`, `claims` and `PDF`. The digest differs in the other 35 stages. The differences fall in these kinds of change:
+
+- **W, message and comment wording.** Work-package labels in docstrings, error messages and log directory names are replaced by descriptive names (11 files).
+- **T, check tolerances.** In-run consistency checks that compared two computed arrays for exact equality, or at an absolute 1e-9, use the shared band of `replication/analytic.py` (an absolute 1e-9 plus a relative 1e-8 per cell, with counts, identifiers and integers compared exactly). The comparison stage differs in its tolerance and classification files. These changes decide whether a check passes. They do not change a value that a stage computes.
+- **M, module names and scope.** The entry modules `event_def_sens/pipeline.py` and `ffill_entry/pipeline.py` are renamed `event_def_pipeline.py` and `ffill_pipeline.py`, and their importers are updated. Four files below `code/05_sensitivity/sensitivity/` are declared in the scope of `S2` in the published tree and are absent from the file lists recorded by the run.
+- **R, raw-input registration.** `raw_inputs.py` verifies every archive of `raw_data_manifest.json` by size and SHA256, and `raw_receipts_2026.json` labels the 2026 files `verified` instead of `local_sha256_only`.
+- **F, task layout.** `pipeline/formation.py` is part of the scope of `F` in the published tree and is absent from the file list recorded by the run (section 3).
+- **X, individual changes.** `catalogue_summary.py` (`DS`) writes the funnel check to its own file `catalogue_funnel_check.json` and asserts equality with the published `catalogue_summary.json`. `rerun23_lead/aggregate.py` renames the event-group labels of one exported table. `supp23/aggregate.py` reads the legacy pooled R-squared table from the signal data directory. `supp23/composition_kernels.py` changes the wording of the composition label and the verdict string it tests. `pred_fall/recover_E.py` accumulates the squared residuals per day in double precision. `rebuild.py` adds `shipped_pdf_sha256` to `comparison.json`. `oos2026/frozen_spec.json` words its amendment note differently.
+- **D, paper text.** The title footnote, one appendix input and two result paragraphs of the paper sources differ (`L`, `A`).
+
+In none of these files does an estimator, split, selection rule, seed or output value of a stage change. Some recorded digests differ in files that the tasks with that digest did not run: the 27 `S1` receipts with the older digest include five `supp23/aggregate.py part` tasks, which do not call the changed `finish` function, and the `S1` task that runs `finish` records the published file; the 40 `S2` receipts with an older `recover_E.py` belong to other tasks, and the receipt of the one task that runs `recover_E.py` records the published file. The paths are relative to `replication/`.
+
+| Stage | Receipts | Source digest | Files that differ (kind) |
+|---|---:|---|---|
+| `init` | 1 | identical | none |
+| `environment` | 1 | identical | none |
+| `R` | 1 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `D` | 83 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `DA` | 166 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `funding` | 1 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `E_features` | 83 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `E_catalogue` | 1 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `E_outcomes` | 83 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `F` | 1 | differs | `analytic.py` (T); `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W); `code/02_events/missing_v4/check_parity.py` (T); `code/02_events/missing_v4/signal_wf_v4.py` (T); `pipeline/formation.py` (F) |
+| `H4` | 61 | differs | `analytic.py` (T); `code/02_events/missing_v4/check_parity.py` (T); `code/02_events/missing_v4/signal_wf_v4.py` (T); `code/driver_v8/pipeline.py` (W); `pipeline/historical.py` (W) |
+| `H8` | 1 | differs | `analytic.py` (T); `code/02_events/missing_v4/check_parity.py` (T); `code/02_events/missing_v4/signal_wf_v4.py` (T); `code/driver_v8/pipeline.py` (W); `code/driver_v8/refit.py` (T); `pipeline/historical.py` (W) |
+| `H9` | 1 | differs | `analytic.py` (T); `code/driver_v8/pipeline.py` (W); `code/driver_v8/refit.py` (T); `code/regime_v9/analyze_metrics.py` (T); `code/regime_v9/signal_wf_v9.py` (T); `pipeline/historical.py` (W) |
+| `C` | 172 | differs | `analytic.py` (T); `code/03_features_models/collinearity_v6/aggregate_v6.py` (T); `code/03_features_models/collinearity_v6/signal_wf_v4_original.py` (T); `code/03_features_models/collinearity_v6/signal_wf_v6.py` (T); `code/driver_v8/pipeline.py` (W); `code/driver_v8/refit.py` (T); `code/regime_v9/analyze_metrics.py` (T); `code/regime_v9/signal_wf_v9.py` (T); `pipeline/historical.py` (W) |
+| `H13` | 98 | differs | `analytic.py` (T); `code/03_features_models/final23_models/pipeline.py` (W); `code/03_features_models/models_v13/signal_wf_v9_original.py` (T) |
+| `H16` | 135 | differs | `analytic.py` (T); `code/03_features_models/final23_models/pipeline.py` (W); `code/03_features_models/lasso_v16/signal_wf_v9_original.py` (T) |
+| `H17` | 124 | differs | `analytic.py` (T); `code/03_features_models/final23_models/pipeline.py` (W); `code/03_features_models/mlp_v17/signal_wf_v9_original.py` (T) |
+| `G` | 72 | differs | `analytic.py` (T); `code/03_features_models/general_v18/adapter.py` (W); `code/03_features_models/general_v18/event_template.py` (T) |
+| `H18` | 60 | differs | `analytic.py` (T); `code/03_features_models/general_v18/adapter.py` (W); `code/03_features_models/general_v18/event_template.py` (T) |
+| `M` | 125 | differs | `analytic.py` (T); `code/03_features_models/final23_models/pipeline.py` (W); `code/03_features_models/final23_models/signal_wf_v9_original.py` (T); `code/03_features_models/final23_models/stage_h13.py` (W); `code/03_features_models/final23_models/stage_h16.py` (W); `code/03_features_models/final23_models/stage_h17.py` (W); `code/03_features_models/final23_models/stage_m.py` (W); `code/03_features_models/final23_models/stage_replacement.py` (W) |
+| `GM` | 196 | differs | `analytic.py` (T); `code/03_features_models/general23/compare23.py` (T); `code/03_features_models/general23/event_template.py` (T); `code/03_features_models/general_v18/adapter.py` (W); `code/03_features_models/general_v18/event_template.py` (T); `code/03_features_models/gmlp23/accept.py` (T); `code/03_features_models/gmlp23/event_template.py` (T); `code/03_features_models/gmlp23/post.py` (T) |
+| `FE` | 1 | differs | `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `T` | 225 | differs | `analytic.py` (T); `code/04_trading/delay23/causal.py` (T); `code/04_trading/delay23/signal_wf_v9_original.py` (T); `code/04_trading/run_stage.py` (W) |
+| `O` | 14 | differs (2 recorded digests) | `analytic.py` (T); `code/03_features_models/oos2026/acceptance.py` (T); `code/03_features_models/oos2026/descriptive.py` (T); `code/03_features_models/oos2026/descriptive_acceptance.py` (T); `code/03_features_models/oos2026/frozen_spec.json` (X); `code/04_trading/run_stage.py` (W); `code/05_sensitivity/oos_adapted/lag_validate.py` (T) |
+| `Q1` | 22 | differs | `analytic.py` (T); `code/05_sensitivity/referee_pkg1/economics_c.py` (T); `code/05_sensitivity/referee_pkg1/fit.py` (T) |
+| `replacement` | 208 | differs (2 recorded digests) | `analytic.py` (T); `code/03_features_models/final23_models/pipeline.py` (W); `code/03_features_models/rerun23_models/causal_pilot.py` (T); `code/03_features_models/rerun23_models/common.py` (T); `code/03_features_models/rerun23_models/d_tolerance.py` (T) |
+| `S1` | 145 | differs (2 recorded digests) | `code/05_sensitivity/rerun23_lead/aggregate.py` (X); `code/05_sensitivity/rerun23_lead/driver_tables.py` (T); `code/05_sensitivity/rerun23_lead/legacy_gate.py` (T); `code/05_sensitivity/supp23/aggregate.py` (X); `code/05_sensitivity/supp23/composition_kernels.py` (X); `code/driver_v8/pipeline.py` (W); `code/regime_v9/analyze_metrics.py` (T) |
+| `MD` | 287 | differs | `code/03_features_models/final23_diag/predict.py` (T) |
+| `O_post` | 1 | differs | `code/03_features_models/oos2026/frozen_spec.json` (X); `code/04_trading/run_stage.py` (W) |
+| `O_descriptive` | 1 | differs | `code/03_features_models/oos2026/frozen_spec.json` (X); `code/04_trading/run_stage.py` (W) |
+| `Q2` | 166 | differs | `code/01_data/run_stage.py` (W); `code/03_features_models/final23_diag/predict.py` (T); `code/03_features_models/final23_models/pipeline.py` (W); `code/03_features_models/general_v18/adapter.py` (W); `code/04_trading/run_stage.py` (W); `code/05_sensitivity/ols_groups/run.py` (T); `code/05_sensitivity/referee_pkg1/economics_c.py` (T); `code/05_sensitivity/referee_pkg1/fit.py` (T); `code/05_sensitivity/referee_pkg2/e_finish.py` (T); `code/05_sensitivity/referee_pkg2/legacy.py` (T); `code/05_sensitivity/referee_pkg2/repair_e_cache.py` (T) |
+| `DS` | 1 | differs | `code/01_data/catalogue_summary.py` (X); `code/01_data/inputs/raw_receipts_2026.json` (R); `code/01_data/raw_inputs.py` (R); `code/01_data/run_stage.py` (W) |
+| `S2` | 650 | differs (6 recorded digests) | `code/05_sensitivity/event_def_sens/boundary.py` (M); `code/05_sensitivity/event_def_sens/cost.py` (M); `code/05_sensitivity/event_def_sens/event_def_pipeline.py` (M); `code/05_sensitivity/event_def_sens/finish.py` (M); `code/05_sensitivity/event_def_sens/models.py` (M); `code/05_sensitivity/event_def_sens/pipeline.py` (M); `code/05_sensitivity/event_def_sens/summarize.py` (M); `code/05_sensitivity/ffill_entry/evaluate.py` (M); `code/05_sensitivity/ffill_entry/ffill_pipeline.py` (M); `code/05_sensitivity/ffill_entry/finish.py` (M); `code/05_sensitivity/ffill_entry/pipeline.py` (M); `code/05_sensitivity/od_interact/run.py` (T); `code/05_sensitivity/pred_fall/diagnose_E.py` (T); `code/05_sensitivity/pred_fall/finalize.py` (T); `code/05_sensitivity/pred_fall/recover_E.py` (X); `code/05_sensitivity/role_lags/finalize.py` (T); `code/05_sensitivity/role_lags/run.py` (T); `code/05_sensitivity/scale_diag/table.py` (T); `code/05_sensitivity/sensitivity/closeout.py` (M); `code/05_sensitivity/sensitivity/finish.py` (M); `code/05_sensitivity/sensitivity/finish_chain.py` (M); `code/05_sensitivity/sensitivity/p1_window.py` (M); `code/05_sensitivity/slopes_direct/finalize.py` (T); `code/05_sensitivity/slopes_direct/run.py` (T); `code/05_sensitivity/zero_share/count.py` (T); `code/driver_v8/pipeline.py` (W); `code/regime_v9/analyze_metrics.py` (T) |
+| `cumret` | 1 | differs | `code/04_trading/run_stage.py` (W) |
+| `claims` | 1 | identical | none |
+| `L` | 1 | differs | `paper/main.tex` (D); `paper/sections/02_data.tex` (D); `paper/sections/04_results.tex` (D) |
+| `A` | 1 | differs | `paper/main.tex` (D); `paper/sections/02_data.tex` (D); `paper/sections/04_results.tex` (D); `rebuild.py` (X) |
+| `PDF` | 1 | identical | none |
+| `comparison` | 0 (1 failure record) | differs | `code/06_paper_assets/comparison_known_classes.json` (T); `code/06_paper_assets/comparison_tolerances.json` (T); `code/06_paper_assets/comparison_tolerances_v4.json` (T); `code/06_paper_assets/paper_precision.py` (T) |
+
+Stages with more than one recorded digest: `S2` has six (265, 104, 9, 232, 37 and 3 receipts), `S1` two (27 and 118), `replacement` two (97 and 111) and `O` two (3 and 11). The table lists the union of the differing files. The tree itself was checked with the stored-results rebuild (section 7), not with a second raw-data run.
 
 ## 2. Raw archives
 
@@ -23,12 +76,24 @@ All 278 archives of `raw_data_manifest.csv` were verified by size and SHA256 aga
 | Item | Count |
 |---|---:|
 | Stages | 39 |
-| Planned tasks | 3,193 |
+| Tasks in the default plan of the published tree | 3,532 |
+| Tasks executed in the run | 3,193 |
 | Tasks with a receipt (38 stages) | 3,192 |
 | Receipts with status `succeeded` | 3,192 |
 | Failed receipts in the final state | 0 |
 
-The 3,193rd task is the `comparison` stage. It ran once to completion in 242 seconds and wrote its outputs. Its exit status is 1, because the comparison command exits with 1 whenever a compared cell differs from its delivered value by more than the tolerance of its class (section 6 lists every differing cell). The stage therefore has a failure record and no receipt.
+The default plan (`bash replication/run_all.sh --dry-run`) has 3,532 tasks in 276 Slurm submissions. The run executed 3,193 tasks, 339 fewer. The two plans have the same task count in 36 of the 39 stages. They differ in three stages, which the run executed as one task each and which the published tree splits into per-month, per-window or per-fold tasks:
+
+| Stage | Tasks in the run | Tasks in the published plan | Difference |
+|---|---:|---:|---:|
+| `F` | 1 | 219 | 218 |
+| `H8` | 1 | 60 | 59 |
+| `H9` | 1 | 63 | 62 |
+| Total | 3 | 342 | 339 |
+
+The counts of the run are those of `work/job_index.json`; the counts of the plan are the sum of the `tasks` fields of the launcher's dry-run output. The reference figures below (3,192 receipts, 1,063 allocated CPU hours) therefore describe the executed layout, not the 3,532 tasks of the published plan.
+
+The 3,193rd executed task is the `comparison` stage. It ran once to completion in 242 seconds and wrote its outputs. Its exit status is 1, because the comparison command exits with 1 whenever a compared cell differs from its delivered value by more than the tolerance of its class (section 6 lists every differing cell). The stage therefore has a failure record and no receipt.
 
 ## 4. Resources
 
@@ -142,7 +207,7 @@ The figures of this report come from these files below `<workdir>/run`:
 
 | Figure | File |
 |---|---|
-| Receipts, tasks, elapsed times and requested CPUs | `work/receipts/*.json`, `work/submission.json` |
+| Receipts, tasks, elapsed times and requested CPUs | `work/receipts/*.json`, `work/submission.json`, `work/job_index.json` |
 | Raw archive verification | `work/logs/R.0.0.0.log` |
 | Cell comparison | `work/comparison/report.txt`, `comparison.json`, `cells.csv.gz` |
 | Paper comparison | `work/comparison/paper_precision.txt`, `work/pdf_comparison/comparison.json` |
