@@ -128,6 +128,10 @@ def main():
     import import_resolution
     errors.extend(import_resolution.static_errors(P))
     templates = sorted((P / "slurm").glob("*.sbatch"))
+    for name in ('sbatch', 'squeue', 'sacct', 'scancel', 'scontrol', 'sinfo'):
+        path = P / 'local_scheduler/bin' / name
+        if not os.access(path, os.X_OK) or subprocess.run(['bash', '-n', str(path)]).returncode:
+            errors.append(f'Missing or invalid local scheduler command: {name}')
     for path in templates:
         text = path.read_text()
         if not text.startswith("#!/"):

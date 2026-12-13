@@ -7,7 +7,7 @@ for ((i = 0; i < ${#args[@]}; i++)); do
     case "${args[i]}" in
         --) keep+=("${args[@]:i}"); break ;;
         -h|--help) exec "${FIN516_PYTHON:-python3}" "$HERE/run_all.py" --help ;;
-        --status) read_only=1; keep+=("${args[i]}") ;;
+        --status|--stop) read_only=1; keep+=("${args[i]}") ;;
         --workdir) workdir="${args[i+1]:-}"; keep+=("${args[i]}") ;;
         --workdir=*) workdir="${args[i]#--workdir=}"; keep+=("${args[i]}") ;;
         --config)

@@ -404,9 +404,12 @@ def main():
     ap.add_argument('--end-month', default='2026-11')
     args = ap.parse_args()
     root = args.run_root.expanduser().resolve()
+    local_state = root / '.local-scheduler'
+    if os.environ.get('FIN516_LOCAL_STATE') != str(local_state):
+        local_state = None
     if args.resume and (root/'work/prune.json').exists():
         ap.error('This run has a pruning manifest; use a fresh run root')
-    if not args.dry_run and root.exists() and any(root.iterdir()) and not args.resume:
+    if not args.dry_run and root.exists() and not args.resume and any(path != local_state for path in root.iterdir()):
         ap.error('Run root must be empty unless --resume is specified')
     if not args.dry_run:
         (root/'work').mkdir(parents=True,exist_ok=True)

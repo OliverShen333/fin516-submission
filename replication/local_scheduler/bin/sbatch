@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec "${FIN516_LOCAL_PYTHON:-python3}" -B "$(dirname "$0")/../cli.py" "${0##*/}" "$@"

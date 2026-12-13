@@ -26,6 +26,16 @@ Resume and status: run the same command again. Finished files and stages are ver
 
 Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](replication/config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
 
+### Run without Slurm
+
+```bash
+bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --local
+```
+
+The local scheduler runs the same pipeline with the same package pins on one Linux machine. Allow about 270 GiB of free disk, Python 3.13, and the TeX tools listed above. The workload takes roughly 1,063 CPU hours and the largest task requests 64 GiB of RAM. Provide at least 64 GiB of RAM and leave room for the operating system. On 32 cores, 1,063 CPU hours is about 35 hours if the stage graph keeps the cores busy. Serial stages increase wall time. Different CPU counts or BLAS libraries can change floating-point roundoff.
+
+Use `--local --detach` for a background run, `--local --status` to view tasks, and `--local --stop` to stop the scheduler. Run the same command again to resume. Local execution uses fixed array throttles. See the [local scheduler settings](replication/README.md#run-without-slurm).
+
 The [documentation index](docs/INDEX.md) lists the reader guides. The [full-run report](docs/FULL_RUN_REPORT.md) records one complete execution from the raw archives and its comparison with the delivered results.
 
 ## Contents

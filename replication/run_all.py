@@ -33,6 +33,10 @@ import sys
 import time
 import urllib.request
 from download_raw import read_manifest as load_manifest, sha256_of as file_digest
+from local_scheduler.common import (DIRECTORY as LOCAL_SCHEDULER_DIR, capacity, daemon_active,
+                                    ensure_daemon, machine_capacity, memory_budget, positive_int,
+                                    stop_daemon)
+from pipeline.environment_smoke import paper_toolchain
 from pipeline.storage_preflight import budgets, missing_raw_bytes
 from pipeline.writable_copy import copytree_writable, make_writable
 from pathlib import Path
@@ -76,6 +80,10 @@ def parse(argv):
     p.add_argument('--skip-download', action='store_true', help='Do not download; the files must already verify')
     p.add_argument('--detach', action='store_true', help='Run in the background with a log file; you may log out')
     p.add_argument('--status', action='store_true', help='Show progress and exit')
+    p.add_argument('--local', action='store_true', help='Run the pipeline on this machine without Slurm')
+    p.add_argument('--local-cpus', type=positive_int, metavar='N', help='CPU budget for the local scheduler')
+    p.add_argument('--local-mem-gib', type=memory_budget, metavar='N', help='Memory budget in GiB for the local scheduler')
+    p.add_argument('--stop', action='store_true', help='Stop the scheduler for a local run')
     p.add_argument('--from-stage', choices=STEPS, default='preflight',
                    help='Skip preparation steps before this one after preflight: ' + ', '.join(STEPS))
     p.add_argument('--to-stage', choices=STEPS, default='finish',
@@ -105,7 +113,11 @@ def parse(argv):
         p.error('give --workdir DIR or set FIN516_WORKDIR')
     args.workdir = args.workdir.expanduser().resolve()
     w = args.workdir
-    state = load_state(args) if args.status else {}
+    state = load_state(args) if args.status or args.stop else {}
+    if args.status and state.get('local'):
+        args.local = True
+    if not args.local and (args.stop or args.local_cpus is not None or args.local_mem_gib is not None):
+        p.error('--stop, --local-cpus and --local-mem-gib require --local')
     for attr, variable, default in (('raw_root', 'FIN516_RAW_DIR', 'raw'),
                                     ('run_root', 'FIN516_RUN_ROOT', 'run')):
         value = getattr(args, attr) or state.get(attr) or env(variable) or w / default
@@ -253,13 +265,29 @@ def preflight(args, cfg, todo, nodes):
     needs_pipeline = 'pipeline' in todo or checks_only
     needs_environment = 'environment' in todo or bool(stages - {'init'}) or checks_only
     needs_data = 'data' in todo or 'R' in stages or checks_only
-    tools = ('sbatch', 'squeue', 'sacct') if needs_pipeline or 'finish' in todo else ()
+    tools = ('sbatch', 'squeue', 'sacct') if not args.local and (needs_pipeline or 'finish' in todo) else ()
     for tool in tools:
         path = shutil.which(tool)
         say(f'  slurm {tool}: {path or "MISSING"}')
         if not path:
             problems.append(f'Slurm command "{tool}" is required.')
-    if needs_pipeline or needs_environment:
+    if args.local:
+        detected_cpus, detected_mem = machine_capacity()
+        cpus, mem = args.local_capacity
+        say(f'  machine: {detected_cpus} CPUs, {detected_mem / 1024:.2f} GiB RAM')
+        say(f'  local scheduler budget: {cpus} CPUs, {mem / 1024:.2f} GiB RAM')
+        if mem < 64 * 1024:
+            say('  WARNING: the largest pipeline task requests 64 GiB. '
+                'That task will fail unless the local scheduler has a budget of at least 64 GiB.')
+        if cpus > detected_cpus or mem > detected_mem:
+            problems.append('Local scheduler budget exceeds the detected CPUs or physical RAM.')
+        if checks_only or stages & {'environment', 'PDF'}:
+            try:
+                for program, version in paper_toolchain().items():
+                    say(f'  {program}: {version}')
+            except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+                problems.append(str(exc))
+    if needs_pipeline or needs_environment or args.local:
         say(f'  Python: {sys.executable} {sys.version.split()[0]}; module: {cfg["module"] or "none"}')
         if sys.version_info[:2] < (3, 13):
             problems.append('Use Python 3.13 or newer. The pinned package builds were tested on Python 3.13.')
@@ -275,9 +303,10 @@ def preflight(args, cfg, todo, nodes):
     say(f'  raw files present: {have}/{total}; still to download: {missing_raw:.2f} GiB')
     urls = {}
     if not args.skip_download:
-        if 'data' in todo and missing_raw:
-            urls['data.binance.vision'] = rows[0]['url']
-        if 'environment' in todo and not environment_ready(args):
+        if ('data' in todo or (args.local and checks_only)) and missing_raw:
+            urls['data.binance.vision'] = next(row['url'] for row in rows
+                                               if missing_raw_bytes(args.raw_root, row))
+        if ('environment' in todo or (args.local and checks_only)) and not environment_ready(args):
             urls['pypi.org'] = 'https://pypi.org/simple/numpy/'
             urls['download.pytorch.org'] = 'https://download.pytorch.org/whl/cpu/torch/'
     if not (args.dry_run or args.skip_network_check):
@@ -321,7 +350,8 @@ def environment_step(args, install):
     root = args.workdir/'venv'
     python = str(venv_python(args))
     if args.dry_run:
-        plan(args, f'prepare or verify {root} from requirements.txt on the login node')
+        host = 'this machine' if args.local else 'the login node'
+        plan(args, f'prepare or verify {root} from requirements.txt on {host}')
         return
     if environment_ready(args):
         smoke = HERE/'pipeline/environment_smoke.py'
@@ -416,7 +446,7 @@ def launcher_command(args, cfg, release, resume):
         cmd += ['--qos', cfg['qos']]
     if cfg['account']:
         cmd += ['--account', cfg['account']]
-    return cmd + args.launcher_args
+    return cmd + args.launcher_args + (['--no-rebalance'] if args.local else [])
 
 
 def launcher_env(args, cfg):
@@ -431,7 +461,7 @@ def launcher_env(args, cfg):
 
 
 def pipeline_step(args, cfg):
-    say('== Step 3: pipeline on Slurm')
+    say('== Step 3: pipeline on this machine' if args.local else '== Step 3: pipeline on Slurm')
     digest = tree_digest(REPO)[:16]
     release = args.workdir / 'release' / digest
     state = load_state(args)
@@ -444,6 +474,8 @@ def pipeline_step(args, cfg):
                 'Refusing to touch it. Use a different --workdir/--run-root, or check out the release that started it.')
         if state.get('raw_root') != str(args.raw_root):
             raise SystemExit('The raw archive root changed. Resume with the original root.')
+        if bool(state.get('local')) != args.local:
+            raise SystemExit('Resume with the scheduler used when this run started.')
         if (args.run_root / 'work/prune.json').exists():
             raise SystemExit('This run was pruned and cannot be resumed; use a new --run-root.')
     release, digest = release_step(args)
@@ -453,10 +485,12 @@ def pipeline_step(args, cfg):
     if args.dry_run:
         return
     save_state(args, dict(state, release_id=digest, release=str(release), run_root=str(args.run_root),
-                          raw_root=str(args.raw_root),
+                          raw_root=str(args.raw_root), local=args.local,
                           started=state.get('started') or time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                           prune=bool(args.prune)))
     args.run_root.parent.mkdir(parents=True, exist_ok=True)
+    if args.local:
+        ensure_daemon(args.run_root / LOCAL_SCHEDULER_DIR, *args.local_capacity)
     code = run(cmd, env=launcher_env(args, cfg)).returncode
     if code:
         raise SystemExit(f'The launcher stopped with exit status {code}. Fix the cause named above and rerun the same command; it resumes.')
@@ -469,7 +503,8 @@ def launcher_plan(args, cfg):
         raise SystemExit(f'Launcher plan failed:\n{result.stderr.strip()}')
     nodes = [json.loads(line) for line in result.stdout.splitlines() if line.startswith('{"')]
     stages = {node['node'].split('.')[0] for node in nodes}
-    say(f'Plan: {len(stages)} stages, {len(nodes)} Slurm jobs/arrays, {sum(n["tasks"] for n in nodes)} tasks')
+    scheduler = 'local' if args.local else 'Slurm'
+    say(f'Plan: {len(stages)} stages, {len(nodes)} {scheduler} jobs/arrays, {sum(n["tasks"] for n in nodes)} tasks')
     if args.dry_run:
         for node in nodes:
             say(f'  {node["node"]}: {node["tasks"]} tasks, {node["resources"]}, '
@@ -591,6 +626,13 @@ def status(args):
     say(f'Python venv    : {runtime}')
     ok, total = present_counts(args.raw_root, read_manifest())
     say(f'Raw data       : {ok}/{total} files present with the right size (hash check: run with --download-only)')
+    if args.local:
+        active = daemon_active(args.run_root / LOCAL_SCHEDULER_DIR)
+        result = run(['sacct', '-X', '-n', '-P', '-o', 'State'], capture_output=True, check=True)
+        states = result.stdout.splitlines()
+        say(f'Local scheduler: {"running" if active else "stopped"}')
+        say(f'Local tasks    : {states.count("PENDING")} queued, {states.count("RUNNING")} running, '
+            f'{states.count("COMPLETED")} done, {sum(s in FAILED_STATES for s in states)} failed or cancelled')
     if (args.run_root/'work/submission_pending.json').exists():
         say('Submission    : in progress or interrupted; resume to finish submitting')
     progress = pipeline_progress(args.run_root)
@@ -632,6 +674,7 @@ def wait_and_report(args):
     absent_since = {}
     # Allow time for Slurm accounting and shared directory caches to catch up.
     receipt_grace_seconds = 60
+    scheduler = 'the local queue' if args.local else 'Slurm'
     while True:
         if (args.run_root/'work/submission_pending.json').exists():
             raise SystemExit('Launcher submission was interrupted. Rerun it before waiting for completion.')
@@ -648,7 +691,7 @@ def wait_and_report(args):
         absent_since = {job: absent_since.get(job, now) for job in absent}
         for job, since in sorted(absent_since.items()):
             if now - since >= receipt_grace_seconds:
-                errors.append(f'{job_nodes[job]}, job {job}: left Slurm without receipts for {", ".join(missing[job][:4])}')
+                errors.append(f'{job_nodes[job]}, job {job}: left {scheduler} without receipts for {", ".join(missing[job][:4])}')
         if '' in missing:
             errors.append('Missing receipts with no submitted job: ' + ', '.join(missing['']))
         say(f'[{time.strftime("%H:%M:%S")}] receipts {done}/{total}, queue entries {len(queued)}, failures {len(errors)}')
@@ -656,6 +699,8 @@ def wait_and_report(args):
             raise SystemExit('\n'.join(errors) + '\nSee work/logs under the run root. Fix the cause and rerun.')
         if not missing and not queued:
             break
+        if args.local and not daemon_active(args.run_root / LOCAL_SCHEDULER_DIR):
+            raise SystemExit('Local scheduler stopped. Rerun the same command to resume.')
         time.sleep(min(args.poll_seconds, 30) if absent else args.poll_seconds)
     if 'comparison' not in by_stage:
         if 'PDF' in by_stage:
@@ -746,8 +791,18 @@ def detach(args):
 def main(argv=None):
     args = parse(sys.argv[1:] if argv is None else argv)
     cfg = settings()
+    if args.local:
+        state = args.run_root / LOCAL_SCHEDULER_DIR
+        if args.stop:
+            say('Local scheduler stopped.' if stop_daemon(state) else 'Local scheduler is already stopped.')
+            return 0
+        os.environ.update(FIN516_LOCAL_STATE=str(state), FIN516_LOCAL_PYTHON=sys.executable,
+                          PATH=str(HERE / 'local_scheduler/bin') + os.pathsep + env('PATH'))
     if args.status:
         return status(args)
+    if args.local:
+        args.local_capacity = capacity(args.local_cpus, args.local_mem_gib)
+        cfg['concurrent_cpus'] = str(min(int(cfg['concurrent_cpus']), args.local_capacity[0]))
     start = STEPS.index(args.from_stage)
     stop = STEPS.index(args.to_stage)
     if args.download_only:
@@ -804,4 +859,7 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, ConnectionError) as error:
+        sys.exit(str(error))

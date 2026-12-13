@@ -22,6 +22,18 @@ Resume and status: run the same command again. Finished files and stages are ver
 
 Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
 
+## Run without Slurm
+
+```bash
+bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --local
+```
+
+The local scheduler runs jobs and arrays from the same launcher on one Linux machine, with the same dependency graph, package pins and task receipts. It schedules processes within the CPU and memory requests and keeps its queue and accounting under the run root. It uses fixed array throttles and skips the optional Slurm rebalancer.
+
+Allow about 270 GiB of free disk and install Python 3.13 and the [paper tools](ENVIRONMENT.md). The run requires roughly 1,063 CPU hours and up to 64 GiB of RAM for one task. Provide at least 64 GiB of RAM and allow for the operating system. Ideally the scheduler has at least 64 GiB available after that allowance. Wall time is approximately CPU hours divided by cores when the graph can keep them busy. For example, allow about 35 hours on 32 cores plus time for serial stages and downloads. A different CPU count or BLAS library can change floating-point roundoff.
+
+The default scheduler budget is all available CPUs and 90% of physical RAM. Use `--local-cpus N --local-mem-gib N` or set `FIN516_LOCAL_CPUS` and `FIN516_LOCAL_MEM_GIB` to choose budgets. Use `--local --detach` to leave the run in the background, `--local --status` to see queued, running and completed tasks, and `--local --stop` to stop the scheduler and its running jobs. Repeat the original run command to continue with the completed receipts.
+
 ## What the project asks and finds
 
 The paper asks who opens large Bitcoin spot-perpetual basis gaps and whether their repair can be forecast profitably.
