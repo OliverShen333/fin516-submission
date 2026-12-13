@@ -382,17 +382,17 @@ def release_step(args):
     if args.dry_run:
         return release, digest
     release.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='release-', dir=release.parent) as temp:
-        staging = Path(temp) / digest
-        shutil.copytree(REPO, staging, ignore=ignore_copy, symlinks=True)
+    staging = Path(tempfile.mkdtemp(prefix='.release-', dir=release.parent))
+    try:
+        shutil.copytree(REPO, staging, ignore=ignore_copy, symlinks=True, dirs_exist_ok=True)
         if tree_digest(staging)[:16] != digest:
             raise SystemExit('Source changed during the release copy. Retry from a stable checkout.')
         make_read_only(staging)
-        try:
-            staging.rename(release)
-        except OSError:
+        staging.rename(release)
+    finally:
+        if staging.exists():
             make_writable(staging)
-            raise
+            shutil.rmtree(staging)
     return release, digest
 
 
