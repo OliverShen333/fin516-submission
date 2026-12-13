@@ -10,28 +10,30 @@ One command takes a fresh clone on a Slurm cluster to the finished paper PDF:
 bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --detach
 ```
 
-It needs a Slurm cluster whose login node has outbound network access (compute nodes need none), the module `anaconda3/2025.12` (Python 3.13; change it with `FIN516_PYTHON_MODULE`), pdfLaTeX and BibTeX on the compute nodes, about 270 GiB free in the work directory, about 1,100 CPU hours and 20 to 30 hours of wall time with 8-wide job arrays.
+### Requirements
+
+The login node needs outbound internet access and Python 3.13. The compute nodes need Slurm, shared storage and TeX Live with pdfLaTeX, BibTeX, Latin Modern fonts and Ghostscript. The launcher uses `python3` or the interpreter set in `FIN516_PYTHON`, creates a shared venv and runs `pip install -r replication/requirements.txt`. See [the runtime requirements](replication/ENVIRONMENT.md).
 
 The command runs these steps in order and writes everything below the work directory (put it on a large disk, for example your scratch space):
 
-1. Preflight: Slurm commands, module, Python version, network, free space and quota.
-2. Wheelhouse: the hash-locked offline wheels (`wheelhouse/`).
+1. Preflight: Slurm commands, Python version, network, free space and quota.
+2. Environment: the pinned Python dependencies in a shared virtual environment (`venv/`).
 3. Data: the 278 archives of `raw_data_manifest.csv`, about 95 GiB, downloaded with 8 connections and checked for size and SHA256 (`raw/`).
 4. Pipeline: a read-only copy of this checkout (`release/`), then the launcher submits every stage to Slurm (`run/`).
 5. Paper: the last stages build the PDF. The command prints its location together with the ledger, the result tables and the comparison summary, and copies the PDF to `output/main.pdf`.
 
-Resume and status: run the same command again. Finished files and stages are verified and skipped. `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --status` prints the finished stages, the running jobs and any failed tasks. With `--detach` the run continues after you log out; its log is `logs/run_all.log` in the work directory.
+Resume and status: run the same command again. Finished files and stages are verified and skipped. `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --status` prints the finished stages, the running jobs and any failed tasks. With `--detach` the monitor runs in the background under the login node’s process policy and writes `logs/run_all.log`. Published PDFs are verified and copied atomically after comparison. Keep the run directory and its logs when investigating a failed retry.
 
-Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to print every step without running it. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](replication/config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
+Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](replication/config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
 
-Deliver `replication/`, this `README.md`, the public `docs/` directory and `paper/build/main.pdf`. The [documentation index](docs/INDEX.md) lists the reader guides. Internal working files are not part of the delivery.
+The [documentation index](docs/INDEX.md) lists the reader guides.
 
 ## Contents
 
 | Path | Content |
 |---|---|
 | `paper/build/main.pdf` | the paper |
-| `replication/` | code, stored results, configuration, Slurm templates, claim map and the two reproduction paths |
+| `replication/` | code, stored results, configuration, Slurm templates, claim map and run guide |
 | `docs/` | reader guides; start with [docs/INDEX.md](docs/INDEX.md) |
 
 ## Quick start
@@ -41,15 +43,15 @@ Everything is run from the repository root. Details and expected output are in t
 **Run the stages manually** (Slurm cluster; `replication/run_all.sh` above does these steps for you).
 
 ```bash
-# one-time: build the offline wheelhouse on a host with network access
-python replication/pipeline/download_wheelhouse.py --wheelhouse /path/to/wheelhouse
-export FIN516_WHEELHOUSE=/path/to/wheelhouse
+# Prepare Python on the login node.
+python3 -m venv /path/to/shared/venv
+/path/to/shared/venv/bin/python -m pip install -r replication/requirements.txt
 
 # raw archives laid out as in replication/raw_data_manifest.csv (download URLs and SHA256 listed there)
 export RAW_ARCHIVES=/path/to/raw        # contains binance/spot/..., binance/futures/...
 export NEW_RUN=/scratch/<user>/fin516-run   # new or empty directory
 
-python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" \
+/path/to/shared/venv/bin/python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" \
     --max-running 8 --max-array-tasks 8 --dry-run      # print the plan; remove --dry-run to submit
 ```
 
@@ -61,9 +63,12 @@ Outputs are written below `$NEW_RUN`: result tables in `results/`, the rebuilt p
 |---|---|
 | Raw archives | 96 GiB (public Binance data, 2020-01 to 2026-11) |
 | Scratch space for the run | 170 GiB |
-| Compute | about 1,100 CPU hours in 3,192 Slurm tasks |
-| Wall time | 20 to 30 hours with arrays of width 8 |
-| Memory | up to 24 GiB per task |
-| Software | Slurm, Python 3.13.9 (`anaconda3/2025.12` module), TeX Live 2020, Ghostscript 9.54, CPU-only PyTorch 2.15.0 from a hash-pinned wheelhouse |
+| Compute | 39 stages, 276 Slurm jobs or arrays, and 3,532 tasks in the default plan |
+| Task limits | Up to 64 GiB, 8 CPUs and 12 hours per task |
+| Array limits | Up to 32 elements and 8 simultaneous tasks per array |
+| Concurrency targets | 32 tasks and 80 CPUs across arrays, subject to scheduler limits |
+| Reference allocation | About 1,100 allocated CPU hours. Allow 20 to 30 hours of computation in the reference configuration, plus queue and transfer time. |
+
+The [resource guide](replication/README.md#5-resources) lists the Slurm features and settings for sites with smaller limits.
 
 The [claim map](replication/CLAIMS.md) and [manifest](replication/MANIFEST.csv) identify the supporting tables, figures, ledger entries and scripts.

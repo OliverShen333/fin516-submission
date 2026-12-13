@@ -2,7 +2,6 @@
 from stage_io import frame as _atomic_frame, text as _atomic_text
 from pathlib import Path
 import argparse
-import calendar
 import hashlib
 import json
 import os
@@ -44,51 +43,18 @@ def checksum(path):
 
 
 def make_manifest(through, verify=True):
+    registered = json.loads((PACKAGE/'raw_data_manifest.json').read_text())
+    order = ['binance_spot_aggTrades', 'binance_perp_aggTrades', 'binance_funding']
     rows = []
-    expected = {}
-    for receipt_file in [PACKAGE/'raw_data_manifest.json', Path(__file__).parent/'inputs/raw_receipts_2026.json']:
-        if receipt_file.is_file():
-            for receipt in json.loads(receipt_file.read_text()):
-                if receipt.get('sha256'):
-                    expected[receipt['path']] = receipt['sha256']
-    # The URL layout is also the local layout. No old manifests are read.
-    for year in range(2020, int(through[:4]) + 1):
-        for month in range(1, 13):
-            date = f'{year}-{month:02}'
-            if date > through:
-                continue
-            for dataset, subdir, kind in [('binance_spot_aggTrades', 'spot/monthly', 'aggTrades'),
-                                           ('binance_perp_aggTrades', 'futures/um/monthly', 'aggTrades'),
-                                           ('binance_funding', 'futures/um/monthly', 'fundingRate')]:
-                rel = f'binance/{subdir}/{kind}/BTCUSDT/BTCUSDT-{kind}-{date}.zip'
-                row = dict(dataset=dataset, date=date, path=rel,
-                           url='https://data.binance.vision/data/' + rel.removeprefix('binance/'))
-                candidates = [row]
-                if not (raw_root() / rel).is_file() and kind == 'aggTrades':
-                    candidates = []
-                    for day in range(1, calendar.monthrange(year, month)[1]+1):
-                        date_day = f'{date}-{day:02}'
-                        daily_rel = rel.replace('/monthly/', '/daily/').replace(f'-{date}.zip', f'-{date_day}.zip')
-                        candidates.append(dict(dataset=dataset, date=date_day, path=daily_rel,
-                                               url='https://data.binance.vision/data/' + daily_rel.removeprefix('binance/'),
-                                               granularity='daily', logical_month=date))
-                for candidate in candidates:
-                    path = raw_path(candidate)
-                    candidate['size'] = path.stat().st_size
-                    if verify:
-                        candidate['sha256'] = checksum(path)
-                        recorded = expected.get(candidate['path'])
-                        if recorded is not None and recorded != candidate['sha256']:
-                            raise ValueError('Recorded archive checksum mismatch: ' + str(path))
-                        sidecar = path.with_suffix(path.suffix + '.CHECKSUM')
-                        if sidecar.exists():
-                            exchange = sidecar.read_text().split()[0]
-                            if exchange != candidate['sha256']:
-                                raise ValueError('Exchange checksum mismatch: ' + str(path))
-                            candidate['receipt_status'] = 'exchange_checksum_verified'
-                        else:
-                            candidate['receipt_status'] = 'recorded_sha256_verified' if recorded else 'local_sha256_only'
-                    rows.append(candidate)
+    for row in sorted(registered, key=lambda r: (r['date'][:7], order.index(r['dataset']), r['date'])):
+        if row['date'][:7] > through:
+            continue
+        path = raw_path(row)
+        if path.stat().st_size != row['size']:
+            raise ValueError(f'Wrong registered byte count for {path}: expected {row["size"]}')
+        if verify and checksum(path) != row['sha256']:
+            raise ValueError(f'Recorded archive checksum mismatch: {path} (expected {row["sha256"]})')
+        rows.append(dict(row, receipt_status='recorded_sha256_verified' if verify else 'unchecked'))
     out = config.DATA_DIR / 'manifests'
     out.mkdir(parents=True, exist_ok=True)
     for name, subset in [('all.json', [r for r in rows if r['date'] < '2026']), ('through_2026-11.json', rows)]:

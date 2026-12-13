@@ -1,41 +1,46 @@
 #!/usr/bin/env python3
 """One command from a blank environment to the whole paper.
 
-Use through run_all.sh, which loads the Python module first:
+Run through run_all.sh:
 
     bash replication/run_all.sh --workdir /path/to/large/disk/fin516
 
 Steps, in order:
   preflight   Slurm, modules, Python, network, free space
-  wheelhouse  hash-locked offline wheels (login node, needs network)
+  environment pinned Python dependencies in a shared venv (login node)
   data        every file of raw_data_manifest.csv, resumable and hash-verified
   pipeline    read-only release copy, then the Slurm launcher (all stages through the paper PDF)
   finish      wait for the jobs, print where the PDF, ledger, tables and comparison are
 
 Everything lives under one work directory:
-  raw/  wheelhouse/  release/<id>/  run/  logs/  output/  run_all_state.json
+  raw/  venv/  release/<id>/  run/  logs/  output/  run_all_state.json
 
-The command is idempotent. Running it again continues; nothing is deleted.
+The same command resumes a run and reuses verified inputs and completed work.
 """
 import argparse
-import csv
 import fcntl
 import hashlib
 import json
 import os
+import pwd
 import re
 import shutil
+import tempfile
 import socket
 import stat
 import subprocess
 import sys
 import time
 import urllib.request
+from download_raw import read_manifest as load_manifest, sha256_of as file_digest
+from pipeline.storage_preflight import budgets, missing_raw_bytes
+from pipeline.writable_copy import copytree_writable, make_writable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent          # replication/
 REPO = HERE.parent                              # repository root
-STEPS = ['preflight', 'wheelhouse', 'data', 'pipeline', 'finish']
+STEPS = ['preflight', 'environment', 'data', 'pipeline', 'finish']
+REQUIREMENTS = HERE / 'requirements.txt'
 GIB = 2 ** 30
 PIPELINE_ENTRY = Path('replication/pipeline/run.py')
 
@@ -56,23 +61,23 @@ def plan(args, text):
 
 def parse(argv):
     p = argparse.ArgumentParser(
+        allow_abbrev=False,
         description='Blank environment to the whole paper: wheels, raw data, Slurm pipeline, PDF.',
         epilog='Arguments after "--" go to replication/pipeline/run.py unchanged.')
     p.add_argument('--workdir', type=Path, default=env('FIN516_WORKDIR') or None,
                    help='Single directory for everything (or set FIN516_WORKDIR)')
-    p.add_argument('--raw-root', type=Path, default=None,
+    p.add_argument('--config', help='Read settings from this shell file (run_all.sh)')
+    p.add_argument('--raw-root', type=Path,
                    help='Raw archive root, default <workdir>/raw (holds binance/...)')
-    p.add_argument('--run-root', type=Path, default=None,
+    p.add_argument('--run-root', type=Path,
                    help='Pipeline run root, default <workdir>/run')
-    p.add_argument('--wheelhouse', type=Path, default=None,
-                   help='Wheel directory, default <workdir>/wheelhouse')
     p.add_argument('--dry-run', action='store_true', help='Print every step and change nothing')
-    p.add_argument('--download-only', action='store_true', help='Stop after the wheelhouse and data steps')
+    p.add_argument('--download-only', action='store_true', help='Download and verify raw data only')
     p.add_argument('--skip-download', action='store_true', help='Do not download; the files must already verify')
     p.add_argument('--detach', action='store_true', help='Run in the background with a log file; you may log out')
     p.add_argument('--status', action='store_true', help='Show progress and exit')
     p.add_argument('--from-stage', choices=STEPS, default='preflight',
-                   help='Skip the steps before this one: ' + ', '.join(STEPS))
+                   help='Skip preparation steps before this one after preflight: ' + ', '.join(STEPS))
     p.add_argument('--to-stage', choices=STEPS, default='finish',
                    help='Stop after this step (default: finish)')
     p.add_argument('--prune', action='store_true',
@@ -93,63 +98,91 @@ def parse(argv):
         i = argv.index('--')
         argv, extra = argv[:i], argv[i + 1:]
     args = p.parse_args(argv)
+    if any(option.split('=', 1)[0] in {'--run-root', '--raw-root', '--resume', '--dry-run'} for option in extra):
+        p.error('Set run and raw roots, resume and dry run through run_all.sh')
     args.launcher_args = extra
     if args.workdir is None:
         p.error('give --workdir DIR or set FIN516_WORKDIR')
     args.workdir = args.workdir.expanduser().resolve()
     w = args.workdir
-    args.raw_root = (args.raw_root.expanduser().resolve() if args.raw_root else w / 'raw')
-    args.run_root = (args.run_root.expanduser().resolve() if args.run_root else w / 'run')
-    args.wheelhouse = (args.wheelhouse.expanduser().resolve() if args.wheelhouse else w / 'wheelhouse')
-    args.subset = bool(args.limit_files or args.smallest or args.months or args.datasets)
+    state = load_state(args) if args.status else {}
+    for attr, variable, default in (('raw_root', 'FIN516_RAW_DIR', 'raw'),
+                                    ('run_root', 'FIN516_RUN_ROOT', 'run')):
+        value = getattr(args, attr) or state.get(attr) or env(variable) or w / default
+        setattr(args, attr, Path(value).expanduser().resolve())
+    roots = [args.raw_root, args.run_root]
+    protected = [w / name for name in ('release', 'logs', 'output', 'state', 'venv')]
+    overlaps = lambda a, b: a.is_relative_to(b) or b.is_relative_to(a)
+    if any(overlaps(path, REPO) for path in [w, *roots]):
+        p.error('Put all work directories outside the checkout and its parent roots')
+    if (any(w.is_relative_to(path) or any(overlaps(path, reserved.resolve()) for reserved in protected)
+            for path in roots) or any(overlaps(a, b) for i, a in enumerate(roots) for b in roots[i+1:])):
+        p.error('Raw and run directories must be distinct and separate from work and release files')
+    if args.poll_seconds < 1:
+        p.error('--poll-seconds must be positive')
+    if STEPS.index(args.from_stage) > STEPS.index(args.to_stage):
+        p.error('--from-stage must precede or equal --to-stage')
+    if any(value is not None and value < 1 for value in (args.limit_files, args.smallest)):
+        p.error('--limit-files and --smallest must be positive')
+    rows = read_manifest()
+    for value, key in ((args.datasets, 'dataset'), (args.months, 'date')):
+        if value is not None and set(value.split(',')) - {r[key][:7] if key == 'date' else r[key] for r in rows}:
+            p.error(f'Invalid {key} selection: {value!r}')
+    args.subset = any(value is not None for value in (args.limit_files, args.smallest, args.datasets, args.months))
     if args.subset:
         args.download_only = True
+        if STEPS.index(args.from_stage) > STEPS.index('data'):
+            p.error('Subset switches require the data step')
+    if args.subset and not selected_rows(args):
+        p.error('No archives match the selection')
     return args
 
 
 def settings():
     return dict(
-        module=env('FIN516_PYTHON_MODULE', 'anaconda3/2025.12'),
+        module=env('FIN516_PYTHON_MODULE'),
         partition=env('FIN516_PARTITION'), qos=env('FIN516_QOS'), account=env('FIN516_ACCOUNT'),
         max_array_tasks=env('FIN516_MAX_ARRAY_TASKS', '32'), max_running=env('FIN516_MAX_RUNNING', '8'),
         workers=env('FIN516_DOWNLOAD_WORKERS', '8'),
         need_raw=float(env('FIN516_NEED_RAW_GIB', '96')), need_run=float(env('FIN516_NEED_RUN_GIB', '170')),
-        python_required=env('FIN516_PYTHON_REQUIRED', '3.13'),
+        concurrent_jobs=env('FIN516_MAX_CONCURRENT_JOBS', '32'),
+        concurrent_cpus=env('FIN516_MAX_CONCURRENT_CPUS', '80'),
+        submit_wait=env('FIN516_SUBMIT_LIMIT_WAIT_SECONDS', '600'),
     )
 
 
 # ----------------------------------------------------------------------------- helpers
 
 def read_manifest():
-    with open(HERE / 'raw_data_manifest.csv', newline='') as handle:
-        return list(csv.DictReader(handle))
+    return load_manifest(HERE / 'raw_data_manifest.csv')
 
 
 def selected_rows(args):
     rows = read_manifest()
-    for r in rows:
-        r['size'] = int(r['size'])
-    if args.datasets:
-        rows = [r for r in rows if r['dataset'] in args.datasets.split(',')]
     if args.months:
-        rows = [r for r in rows if r['date'] in args.months.split(',')]
+        months = set(args.months.split(','))
+        rows = [row for row in rows if row['date'][:7] in months]
+    if args.datasets:
+        datasets = set(args.datasets.split(','))
+        rows = [row for row in rows if row['dataset'] in datasets]
     if args.smallest:
-        rows = sorted(rows, key=lambda r: r['size'])[:args.smallest]
-    if args.limit_files:
-        rows = rows[:args.limit_files]
-    return rows
+        rows = sorted(rows, key=lambda row: row['size'])[:args.smallest]
+    return rows[:args.limit_files]
 
 
 def run(cmd, **kw):
     return subprocess.run(cmd, text=True, **kw)
 
 
-def wheelhouse_ok(path):
-    if not path.is_dir():
-        return False
-    r = run([sys.executable, str(HERE / 'pipeline/verify_wheelhouse.py'), '--wheelhouse', str(path)],
-            capture_output=True)
-    return r.returncode == 0
+def venv_python(args):
+    return args.workdir/'venv/bin/python'
+
+
+def environment_ready(args):
+    stamp = args.workdir/'venv/.requirements-sha256'
+    return (not (args.workdir/'venv').is_symlink() and stamp.is_file()
+            and stamp.read_text().strip() == file_digest(REQUIREMENTS)
+            and os.access(venv_python(args), os.X_OK))
 
 
 def present_counts(raw, rows):
@@ -158,46 +191,18 @@ def present_counts(raw, rows):
     return ok, len(rows)
 
 
-def parse_size(text):
-    m = re.match(r'([\d.]+)\s*([KMGT]?)i?B', text)
-    if not m:
-        return None
-    return float(m.group(1)) * {'': 1, 'K': 2 ** 10, 'M': 2 ** 20, 'G': 2 ** 30, 'T': 2 ** 40}[m.group(2)]
-
-
-def free_gib(path):
-    """Free space in GiB below the soft quota (checkquota) and by the file system, whichever is smaller."""
-    probe = path
-    while not probe.exists():
-        probe = probe.parent
-    free = shutil.disk_usage(probe).free / GIB
-    source = 'file system'
-    if shutil.which('checkquota'):
-        out = run(['checkquota'], capture_output=True)
-        best = None
-        for line in out.stdout.splitlines():
-            m = re.search(r'(/\S+)\s+([\d.]+\s*[KMGT]?i?B)\s+([\d.]+\s*[KMGT]?i?B)', line)
-            if m and str(probe.resolve()).startswith(m.group(1)):
-                if best is None or len(m.group(1)) > len(best[0]):
-                    best = (m.group(1), parse_size(m.group(2)), parse_size(m.group(3)))
-        if best and best[1] is not None and best[2] is not None:
-            quota_free = (best[2] - best[1]) / GIB
-            if quota_free < free:
-                free, source = quota_free, f'quota on {best[0]} (checkquota)'
-    return free, source
-
-
 def tree_digest(root):
     """Digest of relative paths and contents of a source tree (git data and caches excluded)."""
     h = hashlib.sha256()
     for path in sorted(root.rglob('*')):
         rel = path.relative_to(root)
-        if '.git' in rel.parts or '__pycache__' in rel.parts or path.is_dir():
+        if '.git' in rel.parts or '__pycache__' in rel.parts or (path.is_dir() and not path.is_symlink()):
             continue
         h.update(str(rel).encode() + b'\0')
         if path.is_symlink():
             h.update(b'L' + os.readlink(path).encode())
         else:
+            h.update(b'X' if path.stat().st_mode & 0o111 else b'F')
             with open(path, 'rb') as handle:
                 for block in iter(lambda: handle.read(1 << 20), b''):
                     h.update(block)
@@ -214,15 +219,6 @@ def make_read_only(root):
     for current, dirs, files in os.walk(root, topdown=False):
         d = Path(current)
         d.chmod(d.stat().st_mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
-
-
-def make_writable(root):
-    for current, dirs, files in os.walk(root):
-        Path(current).chmod(Path(current).stat().st_mode | stat.S_IWUSR)
-        for name in files:
-            f = Path(current) / name
-            if not f.is_symlink():
-                f.chmod(f.stat().st_mode | stat.S_IWUSR)
 
 
 def ignore_copy(directory, names):
@@ -249,149 +245,128 @@ def save_state(args, state):
 
 # ----------------------------------------------------------------------------- step 0
 
-def preflight(args, cfg, todo):
+def preflight(args, cfg, todo, nodes):
     say('== Step 0: preflight')
-    problems, warnings = [], []
-    for tool in ('sbatch', 'squeue', 'sacct', 'scancel'):
+    problems = []
+    stages = {node['node'].split('.')[0] for node in nodes}
+    checks_only = todo == ['preflight']
+    needs_pipeline = 'pipeline' in todo or checks_only
+    needs_environment = 'environment' in todo or bool(stages - {'init'}) or checks_only
+    needs_data = 'data' in todo or 'R' in stages or checks_only
+    tools = ('sbatch', 'squeue', 'sacct') if needs_pipeline or 'finish' in todo else ()
+    for tool in tools:
         path = shutil.which(tool)
         say(f'  slurm {tool}: {path or "MISSING"}')
         if not path:
-            problems.append(f'Slurm command "{tool}" not found. Run this on the login node of a Slurm cluster.')
-    loaded = env('LOADEDMODULES')
-    say(f'  python module: {cfg["module"]} (loaded: {loaded or "none"})')
-    if cfg['module'] and cfg['module'] not in loaded.split(':'):
-        warnings.append(f'Module {cfg["module"]} is not loaded in this shell; start through run_all.sh '
-                        'or set FIN516_PYTHON_MODULE to a module that exists here.')
-    version = f'{sys.version_info[0]}.{sys.version_info[1]}'
-    say(f'  python: {sys.executable} {sys.version.split()[0]}')
-    if version != cfg['python_required']:
-        problems.append(f'Python {cfg["python_required"]} is required for the locked wheels, found {version}. '
-                        'Load the right module (FIN516_PYTHON_MODULE) or set FIN516_PYTHON to a matching interpreter.')
-    for tool in ('pdflatex', 'bibtex'):
-        if not shutil.which(tool):
-            warnings.append(f'{tool} is not on the login node PATH; the paper build needs it on the compute nodes.')
-    if shutil.which('checkquota'):
-        say('  quota tool: checkquota')
-    rows = selected_rows(args)
-    have = sum(1 for r in rows if (args.raw_root / r['path']).is_file()
-               and (args.raw_root / r['path']).stat().st_size == r['size'])
-    missing_raw = sum(r['size'] for r in rows if not ((args.raw_root / r['path']).is_file()
-                                                     and (args.raw_root / r['path']).stat().st_size == r['size'])) / GIB
-    need_net = (not args.skip_download) and (missing_raw > 0 or not args.wheelhouse.is_dir())
-    if need_net and not args.skip_network_check:
-        for url in ('https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2020-01.zip',
-                    'https://download.pytorch.org/whl/cpu/'):
+            problems.append(f'Slurm command "{tool}" is required.')
+    if needs_pipeline or needs_environment:
+        say(f'  Python: {sys.executable} {sys.version.split()[0]}; module: {cfg["module"] or "none"}')
+        if sys.version_info[:2] < (3, 13):
+            problems.append('Use Python 3.13 or newer. The pinned package builds were tested on Python 3.13.')
+        if needs_environment and not environment_ready(args):
             try:
-                req = urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'fin516-preflight/1'})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    say(f'  network {url.split("/")[2]}: HTTP {resp.status}')
-            except Exception as exc:  # noqa: BLE001 - any failure is reported the same way
-                problems.append(f'No outbound network to {url.split("/")[2]} from this node ({exc}). '
-                                'Downloads run on the login node; compute nodes have no network.')
-    else:
-        say('  network: not needed (files already present or --skip-download)' if not need_net else '  network: check skipped')
-    # space
-    run_present = args.run_root.exists() and any(args.run_root.iterdir())
-    need = 0.0
+                import ensurepip
+                say(f'  venv bootstrap: pip {ensurepip.version()}')
+            except ImportError as exc:
+                problems.append(f'Python must provide venv and ensurepip: {exc}')
+    rows = selected_rows(args)
+    have, total = present_counts(args.raw_root, rows)
+    missing_raw = sum(missing_raw_bytes(args.raw_root, row) for row in rows) / GIB
+    say(f'  raw files present: {have}/{total}; still to download: {missing_raw:.2f} GiB')
+    urls = {}
     if not args.skip_download:
-        if 'data' in todo:
-            need += missing_raw
-        if 'wheelhouse' in todo and not args.wheelhouse.is_dir():
-            need += 1
-    if 'pipeline' in todo and not args.download_only and not run_present:
-        need += cfg['need_run']
-    free, source = free_gib(args.workdir)
-    say(f'  raw files present: {have}/{len(rows)}; still to download: {missing_raw:.1f} GiB')
-    say(f'  free space: {free:.1f} GiB ({source}); needed now: {need:.1f} GiB '
-        f'(blank directory in total: raw {cfg["need_raw"]:.0f} + run {cfg["need_run"]:.0f} GiB)')
-    if need > free and not args.skip_space_check:
-        problems.append(f'Not enough free space: {need:.1f} GiB needed, {free:.1f} GiB available under {args.workdir}. '
-                        'Choose another --workdir, free space, or pass --skip-space-check at your own risk.')
-    for w in warnings:
-        say(f'  WARNING: {w}')
-    if problems:
-        for pr in problems:
-            say(f'  PROBLEM: {pr}')
-        if args.dry_run:
-            say('  (dry run: continuing although the preflight would stop a real run)')
-            return
-        raise SystemExit('Preflight failed; nothing was changed.')
-    say('  preflight ok')
+        if 'data' in todo and missing_raw:
+            urls['data.binance.vision'] = rows[0]['url']
+        if 'environment' in todo and not environment_ready(args):
+            urls['pypi.org'] = 'https://pypi.org/simple/numpy/'
+            urls['download.pytorch.org'] = 'https://download.pytorch.org/whl/cpu/torch/'
+    if not (args.dry_run or args.skip_network_check):
+        for host, url in urls.items():
+            try:
+                request = urllib.request.Request(url, method='HEAD')
+                with urllib.request.urlopen(request, timeout=20) as response:
+                    say(f'  network {host}: HTTP {response.status}')
+            except OSError as exc:
+                problems.append(f'Unable to reach {host} from the download host: {exc}')
+    elif urls:
+        say('  network: probes skipped')
+    requirements = [(args.workdir, 1.0 if needs_pipeline else 0.01)]
+    if needs_data:
+        requirements.append((args.raw_root, missing_raw if ('data' in todo or checks_only) and not args.skip_download else 0))
+    if needs_environment:
+        requirements.append((args.workdir/'venv', 0 if environment_ready(args) else 3))
+    if needs_pipeline:
+        # Keep the full peak budget on resume. Leftovers moved aside still use space.
+        requirements.append((args.run_root, min(cfg['need_run'], 3) if stages and stages <= {'init', 'environment'} else cfg['need_run']))
+        temporary = env('FIN516_TMP_DIR')
+        if temporary:
+            requirements.append((Path(temporary).expanduser().resolve(), 0))
+    for roots, needed, free, source in budgets(requirements):
+        locations = ', '.join(map(str, roots))
+        say(f'  free space: {free:.2f} GiB ({source}); needed: {needed:.2f} GiB for {locations}')
+        if needed > free and not args.skip_space_check:
+            problems.append(f'Insufficient space for {locations}: need {needed:.2f} GiB, available {free:.2f} GiB.')
+    for problem in problems:
+        say(f'  PROBLEM: {problem}')
+    if problems and not args.dry_run:
+        raise SystemExit('Preflight failed.')
+    if not problems:
+        say('  preflight ok')
 
 
 # ----------------------------------------------------------------------------- step 1
 
-def wheelhouse_step(args, cfg):
-    say('== Step 1: offline wheelhouse')
-    if wheelhouse_ok(args.wheelhouse):
-        say(f'  wheelhouse verified: {args.wheelhouse}')
-        return
-    if args.skip_download:
-        raise SystemExit(f'--skip-download but the wheelhouse {args.wheelhouse} does not verify')
-    cmd = [sys.executable, str(HERE / 'pipeline/download_wheelhouse.py'), '--wheelhouse', str(args.wheelhouse)]
-    plan(args, 'download hashed wheels: ' + ' '.join(cmd))
+def environment_step(args, install):
+    say('== Step 1: shared Python environment')
+    root = args.workdir/'venv'
+    python = str(venv_python(args))
     if args.dry_run:
+        plan(args, f'prepare or verify {root} from requirements.txt on the login node')
         return
-    args.wheelhouse.mkdir(parents=True, exist_ok=True)
-    if run(cmd).returncode:
-        raise SystemExit('Wheelhouse download failed; rerun the same command to retry.')
+    if environment_ready(args):
+        smoke = HERE/'pipeline/environment_smoke.py'
+        if run([python, str(smoke), '--versions-only']).returncode:
+            raise SystemExit('The shared environment changed. Use a new work directory.')
+        say(f'  pinned environment verified: {root}')
+        return
+    if root.is_symlink() or (args.run_root/'work/job_index.json').exists():
+        raise SystemExit(f'The shared environment {root} changed. Use a new work directory.')
+    if not install:
+        raise SystemExit('Create the environment first with --from-stage environment --to-stage environment.')
+    start = time.monotonic()
+    say(f'  install pinned requirements into {root}')
+    with tempfile.TemporaryDirectory(prefix='.pip-', dir=root.parent) as tmp:
+        install_env = dict(os.environ, TMPDIR=tmp, PYTHONNOUSERSITE='1')
+        commands = ([sys.executable, '-m', 'venv', '--clear', str(root)],
+                    [python, '-m', 'pip', '--isolated', 'install', '--no-cache-dir', '-r', str(REQUIREMENTS)],
+                    [python, '-m', 'pip', '--isolated', 'check'])
+        for command in commands:
+            if run(command, env=install_env).returncode:
+                raise SystemExit('Python environment setup failed. Use CPython 3.13 with the pinned builds and retry.')
+    marker = root/'.requirements-sha256'
+    staged = marker.with_suffix('.tmp')
+    staged.write_text(file_digest(REQUIREMENTS)+'\n')
+    staged.replace(marker)
+    say(f'  Python environment installed in {time.monotonic() - start:.1f} s')
 
 
 # ----------------------------------------------------------------------------- step 2
 
-def load_verifier():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('fin516_download_raw', HERE / 'download_raw.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def verify_rows(args, rows, cfg):
-    """Hash every selected file against the manifest. Returns the rows that do not verify."""
-    from concurrent.futures import ThreadPoolExecutor
-    module = load_verifier()
-    with ThreadPoolExecutor(max_workers=int(cfg['workers'])) as pool:
-        flags = list(pool.map(lambda r: module.is_verified(args.raw_root / r['path'], r), rows))
-    return [r for r, ok in zip(rows, flags) if not ok]
-
-
 def data_step(args, cfg):
-    """Download with the package's acquire.py, verify size and SHA256 of every file with download_raw.py."""
     say('== Step 2: raw data')
     rows = selected_rows(args)
     ok, total = present_counts(args.raw_root, rows)
-    pending_file = args.workdir / 'state' / 'pending_manifest.json'
-    acquire = [sys.executable, str(HERE / 'code/01_data/legacy/acquire.py'), '--manifest', str(pending_file),
+    command = [sys.executable, str(HERE/'download_raw.py'), '--raw-root', str(args.raw_root),
                '--workers', cfg['workers']]
-    plan(args, f'{ok}/{total} files present with the right size (all are hash-checked on a real run); '
-               f'missing ones are fetched with: FIN516_RAW_DIR={args.raw_root} '
-               f'FIN516_DATA_DIR={args.workdir / "receipts"} ' + ' '.join(acquire))
-    if args.dry_run:
-        return
-    args.raw_root.mkdir(parents=True, exist_ok=True)
-    say(f'  verifying {total} files (size and SHA256)')
-    pending = verify_rows(args, rows, cfg)
-    say(f'  verified: {total - len(pending)}; to fetch: {len(pending)}')
-    if pending and args.skip_download:
-        raise SystemExit(f'--skip-download but {len(pending)} files do not verify, first: {pending[0]["path"]}')
-    blocked = [r for r in pending if (args.raw_root / r['path']).exists()]
-    if blocked:
-        raise SystemExit(
-            f'{len(blocked)} existing file(s) do not match raw_data_manifest.csv (size or SHA256), for example\n  '
-            f'{args.raw_root / blocked[0]["path"]}\nNothing is overwritten or deleted. Move the file(s) away '
-            f'(into a folder outside {args.raw_root}) and rerun the same command to fetch them again.')
-    if pending:
-        pending_file.parent.mkdir(parents=True, exist_ok=True)
-        pending_file.write_text(json.dumps([{k: r[k] for k in ('dataset', 'date', 'url', 'size', 'path')} for r in pending], indent=1))
-        e = dict(os.environ, FIN516_RAW_DIR=str(args.raw_root), FIN516_DATA_DIR=str(args.workdir / 'receipts'))
-        for key in ('FIN516_MODE', 'FIN516_PACKAGE_DIR', 'FIN516_RUN_ROOT', 'FIN516_WORK_DIR'):
-            e.pop(key, None)
-        code = run(acquire, env=e).returncode
-        still = verify_rows(args, pending, cfg)
-        if code or still:
-            raise SystemExit(f'Raw data step incomplete ({len(still)} files do not verify). Rerun the same command to continue.')
-    say(f'  all {total} files verified against raw_data_manifest.csv')
+    for name in ('smallest', 'limit_files', 'months', 'datasets'):
+        value = getattr(args, name)
+        if value is not None:
+            command += ['--'+name.replace('_', '-'), str(value)]
+    if args.skip_download:
+        command.append('--verify-only')
+    plan(args, f'{ok}/{total} files present with the right size; check frozen hashes with: ' + ' '.join(command))
+    if not args.dry_run and run(command).returncode:
+        raise SystemExit('Raw data step incomplete. Inspect the archive messages and rerun.')
 
 
 # ----------------------------------------------------------------------------- step 3
@@ -410,23 +385,27 @@ def release_step(args):
     if args.dry_run:
         return release, digest
     release.parent.mkdir(parents=True, exist_ok=True)
-    staging = release.parent / (digest + '.tmp')
-    if staging.exists():
-        make_writable(staging)
-        shutil.rmtree(staging)
-    shutil.copytree(REPO, staging, ignore=ignore_copy, symlinks=True)
-    make_read_only(staging)
-    staging.chmod(staging.stat().st_mode)  # keep read-only
-    parent_mode = release.parent.stat().st_mode
-    staging.rename(release)
-    release.parent.chmod(parent_mode)
+    staging = Path(tempfile.mkdtemp(prefix='.release-', dir=release.parent))
+    try:
+        copytree_writable(REPO, staging, ignore=ignore_copy, symlinks=True,
+                          dirs_exist_ok=True, copy_function=shutil.copy2)
+        if tree_digest(staging)[:16] != digest:
+            raise SystemExit('Source changed during the release copy. Retry from a stable checkout.')
+        make_read_only(staging)
+        staging.rename(release)
+    finally:
+        if staging.exists():
+            make_writable(staging)
+            shutil.rmtree(staging)
     return release, digest
 
 
 def launcher_command(args, cfg, release, resume):
     cmd = [sys.executable, str(release / PIPELINE_ENTRY), '--raw-root', str(args.raw_root),
            '--run-root', str(args.run_root), '--max-array-tasks', cfg['max_array_tasks'],
-           '--max-running', cfg['max_running'], '--group-mode', 'parallel']
+           '--max-running', cfg['max_running'], '--group-mode', 'parallel',
+           '--max-concurrent-jobs', cfg['concurrent_jobs'], '--max-concurrent-cpus', cfg['concurrent_cpus'],
+           '--submit-limit-wait-seconds', cfg['submit_wait']]
     if resume:
         cmd.append('--resume')
     if args.prune:
@@ -442,11 +421,11 @@ def launcher_command(args, cfg, release, resume):
 
 def launcher_env(args, cfg):
     e = dict(os.environ)
-    e.update(FIN516_WHEELHOUSE=str(args.wheelhouse), FIN516_PYTHON_MODULE=cfg['module'],
+    e.update(FIN516_VENV_PYTHON=str(venv_python(args)) if os.access(venv_python(args), os.X_OK) else sys.executable,
              FIN516_PARTITION=cfg['partition'], FIN516_QOS=cfg['qos'], FIN516_ACCOUNT=cfg['account'],
              PYTHONDONTWRITEBYTECODE='1')
     for key in ('FIN516_RUN_ROOT', 'FIN516_PACKAGE_DIR', 'FIN516_DATA_DIR', 'FIN516_WORK_DIR',
-                'FIN516_RESULTS_DIR', 'FIN516_PAPER_DIR', 'FIN516_RAW_DIR', 'FIN516_MODE'):
+                'FIN516_RESULTS_DIR', 'FIN516_PAPER_DIR', 'FIN516_RAW_DIR', 'FIN516_RAW_ROOT', 'FIN516_MODE'):
         e.pop(key, None)  # the launcher sets these for the run
     return e
 
@@ -463,6 +442,8 @@ def pipeline_step(args, cfg):
                 f'Run root {args.run_root} is not empty and does not belong to this release '
                 f'(recorded release: {state.get("release_id", "none")}, this checkout: {digest}). '
                 'Refusing to touch it. Use a different --workdir/--run-root, or check out the release that started it.')
+        if state.get('raw_root') != str(args.raw_root):
+            raise SystemExit('The raw archive root changed. Resume with the original root.')
         if (args.run_root / 'work/prune.json').exists():
             raise SystemExit('This run was pruned and cannot be resumed; use a new --run-root.')
     release, digest = release_step(args)
@@ -470,30 +451,9 @@ def pipeline_step(args, cfg):
     cmd = launcher_command(args, cfg, release, resume)
     plan(args, ('resume ' if resume else 'start ') + 'the launcher: ' + ' '.join(cmd))
     if args.dry_run:
-        complete, total = present_counts(args.raw_root, read_manifest_int())
-        if complete == total:
-            say('  raw files present; showing the launcher plan (read-only):')
-            r = run(launcher_command(args, cfg, REPO, False) + ['--dry-run'], env=launcher_env(args, cfg),
-                    capture_output=True)
-            nodes = []
-            for line in r.stdout.splitlines():
-                if line.startswith('{') and '"node"' in line:
-                    try:
-                        nodes.append(json.loads(line))
-                    except ValueError:
-                        pass
-            stages = {n['node'].split('.')[0] for n in nodes}
-            say(f'  launcher dry run: exit {r.returncode}; {len(nodes)} Slurm jobs/arrays, '
-                f'{sum(n["tasks"] for n in nodes)} tasks, {len(stages)} stages')
-            for n in nodes[:2] + nodes[-2:]:
-                say(f'    {n["node"]:<18} tasks={n["tasks"]} after={n["dependencies"]} {n["resources"]}')
-            if r.returncode:
-                say(r.stderr[-1500:])
-        else:
-            say(f'  raw files complete: {complete}/{total}; launcher plan not shown (run --download-only first)')
         return
     save_state(args, dict(state, release_id=digest, release=str(release), run_root=str(args.run_root),
-                          raw_root=str(args.raw_root), wheelhouse=str(args.wheelhouse),
+                          raw_root=str(args.raw_root),
                           started=state.get('started') or time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                           prune=bool(args.prune)))
     args.run_root.parent.mkdir(parents=True, exist_ok=True)
@@ -502,44 +462,116 @@ def pipeline_step(args, cfg):
         raise SystemExit(f'The launcher stopped with exit status {code}. Fix the cause named above and rerun the same command; it resumes.')
 
 
-def read_manifest_int():
-    rows = read_manifest()
-    for r in rows:
-        r['size'] = int(r['size'])
-    return rows
+def launcher_plan(args, cfg):
+    result = run(launcher_command(args, cfg, REPO, False) + ['--dry-run'], env=launcher_env(args, cfg),
+                 capture_output=True)
+    if result.returncode:
+        raise SystemExit(f'Launcher plan failed:\n{result.stderr.strip()}')
+    nodes = [json.loads(line) for line in result.stdout.splitlines() if line.startswith('{"')]
+    stages = {node['node'].split('.')[0] for node in nodes}
+    say(f'Plan: {len(stages)} stages, {len(nodes)} Slurm jobs/arrays, {sum(n["tasks"] for n in nodes)} tasks')
+    if args.dry_run:
+        for node in nodes:
+            say(f'  {node["node"]}: {node["tasks"]} tasks, {node["resources"]}, '
+                f'throttle {node.get("throttle", 1)}, dependencies {node["dependencies"]}')
+        if result.stderr:
+            say(result.stderr.rstrip())
+    return nodes
 
 
 # ----------------------------------------------------------------------------- status
 
-def receipts_for(work, node):
-    return len(list((work / 'receipts').glob(node + '.*.json'))) + (1 if (work / 'receipts' / (node + '.json')).exists() else 0)
+FAILED_STATES = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'BOOT_FAIL',
+                 'DEADLINE', 'PREEMPTED', 'REVOKED', 'SPECIAL_EXIT'}
+
+
+def records(directory):
+    return {path.stem: json.loads(path.read_text()) for path in directory.glob('*.json')}
+
+
+def receipt_from_job(receipt, job):
+    return str(job) in {str(receipt.get('job_id')), str(receipt.get('array_job_id'))}
 
 
 def pipeline_progress(run_root):
     work = run_root / 'work'
-    try:
-        nodes = json.loads((work / 'submission.json').read_text())
-    except (OSError, ValueError):
+    submission = work / 'submission.json'
+    if not submission.is_file():
         return None
-    by_stage = {}
+    nodes = json.loads(submission.read_text())
+    index_file = work / 'job_index.json'
+    index = json.loads(index_file.read_text()) if index_file.is_file() else {}
+    receipts = records(work/'receipts')
+    failures = records(work/'failures')
+    by_stage, missing, errors, jobs = {}, {}, [], {}
     for item in nodes:
-        stage = item['node'].split('.')[0]
-        s = by_stage.setdefault(stage, dict(done=0, total=0, nodes=0))
-        s['total'] += item['tasks']
-        s['done'] += min(item['tasks'], receipts_for(work, item['node']))
-        s['nodes'] += 1
-    failures = sorted(p.stem for p in (work / 'failures').glob('*.json')) if (work / 'failures').is_dir() else []
-    return by_stage, failures
+        node = item['node']
+        stage = node.split('.')[0]
+        entry = index.get(node, {})
+        job = str(item.get('job_id') or entry.get('job_id') or '')
+        if 'task_ids' not in item:
+            # Older plans shortened tasks for a partial retry. The index kept
+            # the original task count and the submitted task file kept its indices.
+            taskfile = work/'tasks'/(node+'.json')
+            if not taskfile.is_file():
+                raise SystemExit(f'Resume this run to reconstruct the planned task IDs for {node}.')
+            ids = [task['id'] for task in json.loads(taskfile.read_text())]
+        else:
+            ids = item['task_ids']
+        pending = set(item.get('array_indices', range(len(ids)))) if not item.get('reused_receipts') else set()
+        summary = by_stage.setdefault(stage, dict(done=0, total=0))
+        summary['total'] += len(ids)
+        if job:
+            jobs[job] = node
+        for i, task in enumerate(ids):
+            label = f'{node}.{task.replace("/", "_")}'
+            receipt = receipts.get(label)
+            if (receipt and receipt.get('status', 'succeeded') == 'succeeded'
+                    and (i not in pending or receipt_from_job(receipt, job))):
+                summary['done'] += 1
+                continue
+            missing.setdefault(job, []).append(label)
+            failure = failures.get(label)
+            if failure and receipt_from_job(failure, job):
+                errors.append(f'{label}, job {job}: {failure.get("reason", "task failed")}')
+    return by_stage, errors, missing, jobs
 
 
-def live_jobs():
-    r = run(['squeue', '-h', '-u', env('USER'), '-o', '%i|%j|%T|%M'], capture_output=True)
-    out = []
-    for line in r.stdout.splitlines():
+def job_base(identifier):
+    return re.split(r'[_+.\[]', identifier, maxsplit=1)[0]
+
+
+def live_jobs(jobs):
+    if not jobs:
+        return []
+    result = run(['squeue', '-h', '-u', pwd.getpwuid(os.getuid()).pw_name, '-o', '%i|%j|%T|%R'],
+                 capture_output=True)
+    if result.returncode:
+        raise SystemExit(f'squeue failed while monitoring this run: {result.stderr.strip()}')
+    return [parts for parts in (line.split('|', 3) for line in result.stdout.splitlines())
+            if len(parts) == 4 and job_base(parts[0]) in jobs]
+
+
+def scheduler_problems(jobs, missing, queued):
+    active = {job_base(row[0]) for row in queued}
+    problems = [f'{jobs[job_base(job)]}, job {job}: {state} ({reason})'
+                for job, _, state, reason in queued
+                if reason == 'DependencyNeverSatisfied' or state in FAILED_STATES]
+    pending_ids = sorted(set(missing) & jobs.keys())
+    if not pending_ids:
+        return problems, set()
+    result = run(['sacct', '-X', '-n', '-P', '-j', ','.join(pending_ids), '-o', 'JobID%64,State%32,ExitCode'],
+                 capture_output=True)
+    if result.returncode:
+        raise SystemExit(f'sacct failed for run jobs {",".join(pending_ids)}: {result.stderr.strip()}')
+    for line in result.stdout.splitlines():
         parts = line.split('|')
-        if len(parts) == 4 and parts[1].startswith('fin516-'):
-            out.append(parts)
-    return out
+        if len(parts) < 3 or not parts[1].strip() or job_base(parts[0].strip()) not in jobs:
+            continue
+        job, state, code = (part.strip() for part in parts[:3])
+        if state.split()[0].rstrip('+') in FAILED_STATES:
+            problems.append(f'{jobs[job_base(job)]}, job {job}: {state} (exit {code})')
+    return problems, set(pending_ids) - active
 
 
 def final_outputs(run_root):
@@ -552,116 +584,159 @@ def status(args):
     state = load_state(args)
     say(f'Work directory : {args.workdir}')
     say(f'Release        : {state.get("release_id", "not created yet")}')
-    pid_file = args.workdir / 'run_all.pid'
-    if pid_file.exists():
-        try:
-            pid = int(pid_file.read_text())
-            os.kill(pid, 0)
-            say(f'Background run : running (pid {pid}); log {args.workdir}/logs/run_all.log')
-        except (OSError, ValueError):
-            say('Background run : not running')
-    wheel = 'verified' if wheelhouse_ok(args.wheelhouse) else 'not complete'
-    ok, total = present_counts(args.raw_root, read_manifest_int())
-    say(f'Wheelhouse     : {wheel}')
+    background = background_process(args)
+    if background:
+        say(f'Background run : {background["host"]} pid {background["pid"]}; log {args.workdir}/logs/run_all.log')
+    runtime = 'prepared' if environment_ready(args) else 'not prepared'
+    say(f'Python venv    : {runtime}')
+    ok, total = present_counts(args.raw_root, read_manifest())
     say(f'Raw data       : {ok}/{total} files present with the right size (hash check: run with --download-only)')
+    if (args.run_root/'work/submission_pending.json').exists():
+        say('Submission    : in progress or interrupted; resume to finish submitting')
     progress = pipeline_progress(args.run_root)
     if progress is None:
         say('Pipeline       : not submitted yet')
         return 0
-    by_stage, failures = progress
+    by_stage, failures, missing, job_nodes = progress
     order = json.loads((HERE / 'pipeline/stages.json').read_text())['stage_order'] + ['prune']
     say('Pipeline stages (receipts / tasks):')
     finished = 0
     for stage in order:
         if stage not in by_stage:
-            if stage != 'prune' or state.get('prune'):
-                say(f'  not yet submitted {stage}')
             continue
         s = by_stage[stage]
         mark = 'done   ' if s['done'] >= s['total'] else ('partial' if s['done'] else 'waiting')
         finished += s['done'] >= s['total']
         say(f'  {mark} {stage:<18} {s["done"]:>5}/{s["total"]}')
-    say(f'Stages finished: {finished}/{len(order) - (0 if state.get("prune") else 1)}')
-    jobs = live_jobs()
+    say(f'Planned stages finished: {finished}/{len(by_stage)}')
+    jobs = live_jobs(job_nodes)
+    problems, vanished = scheduler_problems(job_nodes, missing, jobs)
+    failures.extend(problems)
+    if vanished and not problems:
+        say('Jobs awaiting accounting or receipts: ' + ', '.join(f'{job_nodes[job]} ({job})' for job in sorted(vanished)))
     states = {}
     for _, _, st, _ in jobs:
         states[st] = states.get(st, 0) + 1
     say('Jobs in queue  : ' + (', '.join(f'{v} {k}' for k, v in sorted(states.items())) or 'none'))
     say(f'Failed tasks   : {len(failures)}' + (' -> ' + ', '.join(failures[:10]) if failures else ''))
     outputs = final_outputs(args.run_root)
-    if outputs['pdf'].exists():
+    if 'PDF' in by_stage and by_stage['PDF']['done'] == by_stage['PDF']['total'] and outputs['pdf'].exists():
         say(f'Paper PDF      : {outputs["pdf"]}')
     return 1 if failures else 0
 
 
 # ----------------------------------------------------------------------------- finish
 
-def wait_and_report(args, cfg):
+def wait_and_report(args):
     say('== Step 4: wait for the jobs and report')
+    absent_since = {}
+    # Allow time for Slurm accounting and shared directory caches to catch up.
+    receipt_grace_seconds = 60
     while True:
+        if (args.run_root/'work/submission_pending.json').exists():
+            raise SystemExit('Launcher submission was interrupted. Rerun it before waiting for completion.')
         progress = pipeline_progress(args.run_root)
         if progress is None:
-            raise SystemExit('No submission record found; the launcher did not submit anything.')
-        by_stage, failures = progress
-        total = sum(s['total'] for s in by_stage.values())
-        done = sum(s['done'] for s in by_stage.values())
-        jobs = live_jobs()
-        running = [j for j in jobs if j[2] in ('RUNNING', 'PENDING', 'COMPLETING', 'CONFIGURING')]
-        say(f'[{time.strftime("%H:%M:%S")}] receipts {done}/{total}, queued/running jobs {len(running)}, failed tasks {len(failures)}')
-        if done >= total:
+            raise SystemExit('No submission record found.')
+        by_stage, errors, missing, job_nodes = progress
+        total = sum(stage['total'] for stage in by_stage.values())
+        done = sum(stage['done'] for stage in by_stage.values())
+        queued = live_jobs(job_nodes)
+        problems, absent = scheduler_problems(job_nodes, missing, queued)
+        errors.extend(problems)
+        now = time.monotonic()
+        absent_since = {job: absent_since.get(job, now) for job in absent}
+        for job, since in sorted(absent_since.items()):
+            if now - since >= receipt_grace_seconds:
+                errors.append(f'{job_nodes[job]}, job {job}: left Slurm without receipts for {", ".join(missing[job][:4])}')
+        if '' in missing:
+            errors.append('Missing receipts with no submitted job: ' + ', '.join(missing['']))
+        say(f'[{time.strftime("%H:%M:%S")}] receipts {done}/{total}, queue entries {len(queued)}, failures {len(errors)}')
+        if errors:
+            raise SystemExit('\n'.join(errors) + '\nSee work/logs under the run root. Fix the cause and rerun.')
+        if not missing and not queued:
             break
-        if failures and not any(j[2] == 'RUNNING' for j in jobs):
-            say('Failed tasks (see work/failures and work/logs under the run root):')
-            for f in failures[:20]:
-                say('  ' + f)
-            say('Fix the cause and rerun the same command; completed work is kept.')
-            raise SystemExit(1)
-        if not jobs and done < total:
-            time.sleep(30)
-            if not live_jobs():
-                say('No jobs remain in the queue but receipts are incomplete. Run the same command again to resubmit what is missing.')
-                raise SystemExit(1)
-        time.sleep(args.poll_seconds)
+        time.sleep(min(args.poll_seconds, 30) if absent else args.poll_seconds)
+    if 'comparison' not in by_stage:
+        if 'PDF' in by_stage:
+            pdf = final_outputs(args.run_root)['pdf']
+            recorded_hash(args.run_root, 'PDF', pdf)
+            say(f'Paper PDF built at {pdf}.')
+        say('The submitted stages are complete. The comparison stage was outside this run.')
+        return
     report(args)
+
+
+def recorded_hash(root, stage, path):
+    relative = path.relative_to(root).as_posix()
+    hashes = {record['outputs'][relative]['sha256']
+              for label, record in records(root/'work/receipts').items()
+              if label.startswith(stage+'.') and relative in record.get('outputs', {})}
+    if len(hashes) != 1 or not path.is_file() or file_digest(path) not in hashes:
+        raise SystemExit(f'SHA256 does not match the {stage} receipt for {path}.')
+    return hashes.pop()
 
 
 def report(args):
     outputs = final_outputs(args.run_root)
+    precision = outputs['comparison'] / 'paper_precision.json'
+    recorded_hash(args.run_root, 'comparison', precision)
+    verdict = json.loads(precision.read_text())['verdict']
+    if verdict not in {'PASS', 'FAIL'}:
+        raise SystemExit(f'Unknown paper precision result: {precision}')
+    pdf_digest = recorded_hash(args.run_root, 'PDF', outputs['pdf'])
     out = args.workdir / 'output'
     out.mkdir(parents=True, exist_ok=True)
-    say('')
-    say('Finished.' if outputs['pdf'].exists() else 'The submitted stages are complete; this was a partial run, so there is no paper PDF.')
-    if outputs['pdf'].exists():
-        shutil.copyfile(outputs['pdf'], out / 'main.pdf')
-        say(f'  Paper PDF        : {outputs["pdf"]}  (copy: {out / "main.pdf"})')
-    else:
-        say(f'  Paper PDF        : not found at {outputs["pdf"]}')
+    with tempfile.TemporaryDirectory(prefix='.publish-', dir=out) as temporary:
+        staged = Path(temporary) / 'main.pdf'
+        shutil.copyfile(outputs['pdf'], staged)
+        if file_digest(staged) != pdf_digest:
+            raise SystemExit(f'SHA256 changed while copying {outputs["pdf"]}.')
+        staged.replace(out/'main.pdf')
+    say('Completed with paper differences.' if verdict == 'FAIL' else 'Completed with a matching paper.')
+    say(f'  Paper precision  : {verdict} ({precision})')
+    say(f'  Paper PDF        : {outputs["pdf"]}  (copy: {out / "main.pdf"})')
     for label, key in (('Ledger', 'ledger'), ('Result tables', 'tables'),
                        ('Comparison', 'comparison'), ('PDF comparison', 'pdf_comparison')):
         say(f'  {label:<17}: {outputs[key]}')
-    for path in sorted(outputs['comparison'].glob('*summary*'))[:5] if outputs['comparison'].is_dir() else []:
-        say(f'  comparison summary: {path}')
 
 
 # ----------------------------------------------------------------------------- main
 
+def process_identity(pid):
+    fields = Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()
+    if fields[0] == 'Z':
+        raise ValueError('Process exited')
+    return [Path('/proc/sys/kernel/random/boot_id').read_text().strip(), fields[19]]
+
+
+def background_process(args):
+    try:
+        record = json.loads((args.workdir/'run_all.pid').read_text())
+        if record['host'] != socket.gethostname():
+            return dict(record, host=record['host']+' (status unknown)')
+        return record if record['identity'] == process_identity(record['pid']) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def detach(args):
     args.workdir.mkdir(parents=True, exist_ok=True)
     pid_file = args.workdir / 'run_all.pid'
-    if pid_file.exists():
-        try:
-            os.kill(int(pid_file.read_text()), 0)
-            raise SystemExit(f'A background run is already active (pid {pid_file.read_text().strip()}). '
-                             f'Check it with: bash replication/run_all.sh --workdir {args.workdir} --status')
-        except (OSError, ValueError):
-            pass
+    background = background_process(args)
+    if background and background['host'] == socket.gethostname():
+        raise SystemExit(f'A background run is already active (pid {background["pid"]}).')
     (args.workdir / 'logs').mkdir(exist_ok=True)
     log = args.workdir / 'logs' / 'run_all.log'
     argv = [a for a in sys.argv[1:] if a != '--detach']
     with open(log, 'ab') as stream:
         child = subprocess.Popen([sys.executable, str(Path(__file__).resolve())] + argv, stdout=stream,
                                  stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
-    pid_file.write_text(str(child.pid))
+    try:
+        identity = process_identity(child.pid)
+    except (OSError, ValueError):
+        raise SystemExit(f'The background process exited during startup. See {log}.')
+    pid_file.write_text(json.dumps(dict(pid=child.pid, host=socket.gethostname(), identity=identity))+'\n')
     say(f'Started in the background (pid {child.pid}). You can log out.')
     say(f'  log   : {log}')
     say(f'  status: bash {HERE / "run_all.sh"} --workdir {args.workdir} --status')
@@ -673,23 +748,41 @@ def main(argv=None):
     cfg = settings()
     if args.status:
         return status(args)
-    if args.detach and not args.dry_run:
+    start = STEPS.index(args.from_stage)
+    stop = STEPS.index(args.to_stage)
+    if args.download_only:
+        stop = min(stop, STEPS.index('data'))
+    todo = STEPS[start:stop + 1]
+    if args.detach and not args.dry_run and todo != ['preflight']:
         return detach(args)
+    say(f'fin516 run on {socket.gethostname()}; work directory {args.workdir}')
+    if args.skip_download:
+        say('  (--skip-download: verify the required inputs without fetching)')
+    nodes = launcher_plan(args, cfg) if 'pipeline' in todo else []
+    stages = {node['node'].split('.')[0] for node in nodes}
+    if args.download_only:
+        todo = [step for step in todo if step != 'environment']
+    if nodes and 'R' not in stages:
+        todo = [step for step in todo if step != 'data']
+    if nodes and stages <= {'init'}:
+        todo = [step for step in todo if step != 'environment']
+    preflight(args, cfg, todo, nodes)
+    if todo == ['preflight']:
+        return 0
     if not args.dry_run:
         args.workdir.mkdir(parents=True, exist_ok=True)
-        lock = open(args.workdir / '.run_all.lock', 'w')
+        lock = open(args.workdir / '.run_all.lock', 'a')
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit('Another run_all process is using this work directory.')
-    say(f'fin516 one-command run on {socket.gethostname()}; work directory {args.workdir}')
-    start = STEPS.index(args.from_stage)
-    todo = STEPS[start:STEPS.index(args.to_stage) + 1]
-    if args.skip_download:
-        say('  (--skip-download: nothing is fetched; files must already verify)')
-    preflight(args, cfg, todo)
-    if 'wheelhouse' in todo:
-        wheelhouse_step(args, cfg)
+    if 'environment' in todo or stages - {'init'}:
+        environment_step(args, install='environment' in todo and not args.skip_download)
+    if 'R' in stages and 'data' not in todo:
+        from download_raw import main as download
+        plan(args, f'verify frozen raw archives under {args.raw_root}')
+        if not args.dry_run and download(['--raw-root', str(args.raw_root), '--workers', cfg['workers'], '--verify-only']):
+            raise SystemExit('Raw inputs do not match the frozen manifest.')
     if 'data' in todo:
         data_step(args, cfg)
     if args.download_only:
@@ -698,14 +791,15 @@ def main(argv=None):
     if 'pipeline' in todo:
         pipeline_step(args, cfg)
     if args.dry_run:
-        say('== Step 4 (plan): wait for the jobs, then print the PDF, ledger, tables and comparison locations')
+        if 'finish' in todo and not args.no_wait:
+            plan(args, 'monitor the submitted stages and publish the verified paper if comparison runs')
         return 0
     if 'finish' not in todo:
         return 0
     if args.no_wait:
         say(f'Submitted. Check progress with: bash {HERE / "run_all.sh"} --workdir {args.workdir} --status')
         return 0
-    wait_and_report(args, cfg)
+    wait_and_report(args)
     return 0
 
 

@@ -3,7 +3,7 @@
 # with strace and checked against the runtime path allowlist.
 #   job_wrapper.sh STAGE -- COMMAND...
 # Required environment (set by blank_run.sh and carried by sbatch --export=ALL):
-#   FIN516_RUN_ROOT FIN516_PACKAGE_DIR FIN516_RAW_DIR FIN516_WHEELHOUSE
+#   FIN516_RUN_ROOT FIN516_PACKAGE_DIR FIN516_RAW_DIR FIN516_RUNTIME_ROOT
 #   FIN516_ACCEPT_DENY_FILE  (an unreadable, empty file outside every bound path)
 # Optional: FIN516_ACCEPT_KEEP_TRACE=1 keeps the raw strace file.
 set -uo pipefail
@@ -14,7 +14,7 @@ ACC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN="$(readlink -f "$FIN516_RUN_ROOT")"
 REL="$(readlink -f "$FIN516_PACKAGE_DIR/..")"
 RAW="$(readlink -f "$FIN516_RAW_DIR")"
-WHEEL="$(readlink -f "${FIN516_WHEELHOUSE:-/nonexistent}")"
+WHEEL="$(readlink -f "${FIN516_RUNTIME_ROOT:-${FIN516_WHEELHOUSE:-/nonexistent}}")"
 TAG="${STAGE}.${SLURM_JOB_ID:-$(date +%s)}_${SLURM_ARRAY_TASK_ID:-0}"
 HARNESS="$(readlink -f "${FIN516_ACCEPT_HARNESS:-$RUN/..}")"
 EVID="$HARNESS/evidence/jobs"

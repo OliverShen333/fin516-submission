@@ -15,7 +15,7 @@ modify the release under test; it wraps how the release is executed.
 ## Sandbox contents
 
 Read-only: system `/usr` (and `/etc` entries needed for libraries, fonts, TeX), the release tree,
-the raw archive directory, the offline wheelhouse. Read-write: the run root, plus a fresh HOME
+the raw archive directory and the pinned virtual environment. Read-write: the run root, plus a fresh HOME
 and TMPDIR inside the run root. The network, IPC, PID and UTS namespaces are unshared and the
 root is remounted read-only. Absent: the home directory, all other scratch trees, the private
 repository, integration/work/run trees, and old derived data.
@@ -27,16 +27,18 @@ The launcher runs in the same sandbox (network kept for Slurm RPC, munge socket 
 ## Usage
 
 ```bash
-export ACCEPT_BASE=<scratch directory>/acceptance   # working directory; holds release<TAG>_commit.txt, release<TAG>_sha256.txt, the wheelhouse
+export ACCEPT_BASE=<scratch directory>/acceptance   # working directory; holds release<TAG>_commit.txt, release<TAG>_sha256.txt and venv
 export ACCEPT_RAW=/path/to/raw                  # raw archives
 export ACCEPT_RELEASE=$ACCEPT_BASE/release      # read-only checkout under test
 export ACCEPT_RUN=$ACCEPT_BASE/run              # new run root
+python3 -m venv "$ACCEPT_BASE/venv"
+"$ACCEPT_BASE/venv/bin/python" -m pip install -r replication/requirements.txt
 replication/acceptance/blank_run.sh preflight   # hashes, static grep, disk
 replication/acceptance/blank_run.sh dry-run     # sandboxed launcher dry run
 replication/acceptance/blank_run.sh launch      # add --resume to continue
 ```
 
-`ACCEPT_WHEELHOUSE`, `ACCEPT_HARNESS`, `ACCEPT_DENY` and `ACCEPT_TAG` are optional overrides. Before a launch, submit `sandbox_selftest.sh` (arguments are listed at its top) and check the result with `verify_selftest.py`. `watch_run.sh BASE` and `disk_watch.sh HARNESS RUN` monitor jobs and quota. The harness needs `bwrap` and `strace` on the compute nodes.
+`ACCEPT_VENV`, `ACCEPT_HARNESS`, `ACCEPT_DENY` and `ACCEPT_TAG` are optional overrides. Before a launch, submit `sandbox_selftest.sh` (arguments are listed at its top) and check the result with `verify_selftest.py`. `watch_run.sh BASE` and `disk_watch.sh HARNESS RUN` monitor jobs and quota. The harness needs `bwrap` and `strace` on the compute nodes.
 
 ## Allowlist semantics
 

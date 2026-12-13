@@ -228,7 +228,7 @@ class LaunchTests(Base):
         self.assertEqual(self.submitted()[1]['array'], '0-39%10')
 
     def test_group_larger_than_submit_limit_is_rejected(self):
-        error, _ = self.launch({'D': independent(3)}, ['--max-array-tasks', '101'], dry=True)
+        error, _ = self.launch({'D': independent(3)}, ['--max-array-tasks', '101', '--site-submit-limit', '100'], dry=True)
         self.assertIn('submit limit', error)
 
     def test_submit_budget_wait_is_kept(self):

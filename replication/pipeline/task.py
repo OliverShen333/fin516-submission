@@ -56,14 +56,7 @@ def initialize():
 
 
 def environment():
-    root = Path(os.environ['FIN516_WORK_DIR'])/'venv'
-    wheelhouse = os.environ.get('FIN516_WHEELHOUSE')
-    if not wheelhouse:
-        raise RuntimeError('Set FIN516_WHEELHOUSE to the externally downloaded and verified wheel directory')
-    subprocess.run(['python', str(P/'pipeline/verify_wheelhouse.py')], check=True)
-    subprocess.run(['python', '-m', 'venv', '--system-site-packages', str(root)], check=True)
-    subprocess.run([str(root/'bin/python'), '-m', 'pip', 'install', '--no-index', '--find-links', wheelhouse, '--require-hashes', '-r', str(P/'torch.lock')], check=True)
-    subprocess.run([str(root/'bin/python'), str(P/'pipeline/environment_smoke.py')], check=True)
+    subprocess.run([sys.executable, str(P/'pipeline/environment_smoke.py')], check=True)
 
 
 def rooted(value):
@@ -189,7 +182,9 @@ def main():
             raise RuntimeError('Numerical source changed during production task; use an immutable release checkout')
         if stage not in ['init','environment']:
             record['environment_sha256'] = digest(work/'environment.json')
+        record['requirements_sha256'] = digest(P/'requirements.txt')
         atomic(work/'receipts'/(label+'.json'), record)
+        (work/'failures'/(label+'.json')).unlink(missing_ok=True)
     except Exception as exc:
         record.update(status='failed', elapsed_s=time.monotonic()-start, reason=str(exc), traceback=traceback.format_exc())
         atomic(work/'failures'/(label+'.json'), record)

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Verify (and, standalone, download) the raw Binance archives listed in raw_data_manifest.csv.
 
-run_all.py uses this module to check size and SHA256 of every file; the download itself is
-code/01_data/legacy/acquire.py. The standalone download below is an independent fallback.
+The launcher and the standalone command use the same frozen archive inventory.
 
 Contract
   manifest rows : dataset,date,url,size,path,sha256 (extra columns are ignored)
@@ -22,6 +21,8 @@ Examples
 """
 import argparse
 import csv
+import fcntl
+import os
 import hashlib
 import sys
 import threading
@@ -100,9 +101,21 @@ class Progress:
 
 
 def fetch(row, destination, progress):
+    """Serialize downloads of this archive and preserve any existing final file."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.with_name(destination.name + '.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if destination.exists() or destination.is_symlink():
+            return None if is_verified(destination, row) else (
+                'Existing archive differs from the frozen manifest. Move it before retrying.')
+        return fetch_partial(row, destination, progress)
+
+
+def fetch_partial(row, destination, progress):
     """Download one file into place. Returns an error string or None."""
     partial = destination.with_name(destination.name + '.part')
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    if partial.is_symlink():
+        return 'Move the partial archive symlink before retrying.'
     last_error = 'unknown error'
     for attempt in range(1, ATTEMPTS + 1):
         try:
@@ -115,14 +128,22 @@ def fetch(row, destination, progress):
                 if have:
                     request.add_header('Range', f'bytes={have}-')
                 with urllib.request.urlopen(request, timeout=60) as response:
-                    if have and response.status != 206:
-                        have = 0  # server ignored the range: restart this file
+                    if response.status == 206:
+                        content_range = f'bytes {have}-{row["size"]-1}/{row["size"]}'
+                        if response.headers.get('Content-Range') != content_range:
+                            partial.unlink(missing_ok=True)
+                            raise OSError(f'Unexpected Content-Range, expected {content_range}')
+                    else:
+                        have = 0
                     mode = 'ab' if have else 'wb'
                     with open(partial, mode) as out:
                         while True:
                             block = response.read(CHUNK)
                             if not block:
                                 break
+                            if out.tell() + len(block) > row['size']:
+                                partial.unlink(missing_ok=True)
+                                return f'Download exceeds the frozen {row["size"]} byte count.'
                             out.write(block)
                             progress.add_bytes(len(block))
             if partial.stat().st_size != row['size']:
@@ -131,10 +152,15 @@ def fetch(row, destination, progress):
                 continue
             if sha256_of(partial) != row['sha256']:
                 partial.unlink()  # corrupt bytes are never kept
-                last_error = 'SHA256 mismatch'
+                last_error = f'SHA256 mismatch (expected {row["sha256"]})'
                 time.sleep(2 * attempt)
                 continue
-            partial.replace(destination)
+            try:
+                os.link(partial, destination)
+            except FileExistsError:
+                if not is_verified(destination, row):
+                    return 'Existing archive differs from the frozen manifest. Move it before retrying.'
+            partial.unlink(missing_ok=True)
             return None
         except (urllib.error.URLError, OSError, TimeoutError) as exc:
             last_error = f'{type(exc).__name__}: {exc}'
@@ -148,7 +174,7 @@ def select(rows, args):
         rows = [r for r in rows if r.get('dataset') in wanted]
     if args.months:
         wanted = set(args.months.split(','))
-        rows = [r for r in rows if r.get('date') in wanted]
+        rows = [r for r in rows if r.get('date', '')[:7] in wanted]
     if args.smallest:
         rows = sorted(rows, key=lambda r: r['size'])[:args.smallest]
     if args.limit_files:
@@ -169,9 +195,19 @@ def main(argv=None):
     parser.add_argument('--quiet', action='store_true')
     args = parser.parse_args(argv)
 
+    if any(count is not None and count < 1 for count in (args.workers, args.limit_files, args.smallest)):
+        parser.error('Worker and subset counts must be positive.')
+
     rows = select(read_manifest(args.manifest), args)
-    root = args.raw_root
-    root.mkdir(parents=True, exist_ok=True)
+    if not rows:
+        parser.error('No archives match the selection')
+    root = args.raw_root.resolve()
+    for row in rows:
+        target = root / row['path']
+        if not target.resolve().is_relative_to(root):
+            parser.error(f'Archive path escapes the raw root: {target}')
+    if not args.verify_only:
+        root.mkdir(parents=True, exist_ok=True)
     print(f'[download] {len(rows)} files, {sum(r["size"] for r in rows) / 2**30:.2f} GiB -> {root}', flush=True)
 
     pending, ready = [], 0
