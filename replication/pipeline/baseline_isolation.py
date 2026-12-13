@@ -21,7 +21,6 @@ DENY_FILES = {
     'replication/paper/ledger_ci_macros.tex',
     'replication/ledger_numeric_reference.json',
     'replication/numeric_reconciliation.json',
-    'docs/replication_comparison.json',
 }
 COMPARISON_SCOPE_BASELINE = 'replication/stored_results'
 COMPARISON_READS = (COMPARISON_SCOPE_BASELINE, 'paper/build/main.pdf',

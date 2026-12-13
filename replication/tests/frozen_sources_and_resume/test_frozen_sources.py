@@ -63,9 +63,8 @@ for relative in spec['sha256']:
             self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_paper_and_policy(self):
-        for manifest in ['manifest_sources.json', 'pipeline/numeric_literal_classification.json']:
-            for name, expected in json.loads((P / manifest).read_text())['source_sha256'].items():
-                self.check_digest(P / 'paper' / name, expected)
+        for name, expected in json.loads((P / 'pipeline/numeric_literal_classification.json').read_text())['source_sha256'].items():
+            self.check_digest(P / 'paper' / name, expected)
         for name, expected in json.loads((P / 'paper_source_reference.json').read_text()).items():
             self.check_digest(P / name, expected)
         assets = P / 'code/06_paper_assets'

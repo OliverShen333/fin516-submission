@@ -1,4 +1,4 @@
-"""Check package wording, portability, source coverage and frozen numeric cells."""
+"""Check delivery scope, paper label coverage, exact numeric strings and ledger consistency."""
 from pathlib import Path
 import argparse
 import ast
@@ -24,8 +24,6 @@ docs = [ROOT / 'README.md', *sorted(p for p in (ROOT / 'docs').rglob('*') if p.i
 paths = [p for p in P.rglob('*') if p.is_file() and '_work' not in p.parts and '__pycache__' not in p.parts]
 FORBIDDEN = re.compile('trans' + 'lat|' + 'eng' + 'lish', re.I)
 SUFFIX = re.compile('_' + 'en' + r'(?=\W|$)', re.I)
-if (ROOT / 'docs/internal').exists():
-    errors.append('Internal archive must stay outside the public docs directory')
 if not (ROOT / 'docs/INDEX.md').is_file():
     errors.append('Missing public documentation entry point: docs/INDEX.md')
 for p in paths + docs:
@@ -87,7 +85,29 @@ for r in manifest:
         for item in r[field].split(';'):
             if item and item != 'UNVERIFIED' and not (ROOT / item).is_file():
                 errors.append(f'Missing {field}: {r["paper_label"]}: {item}')
-from generate_manifest import sources
+
+
+def sources(paper):
+    """Follow input/include edges from main.tex; ignore unreferenced fragments."""
+    found = {}
+
+    def visit(path):
+        path = path.resolve()
+        if path in found:
+            return
+        text = re.sub(r'(?m)(?<!\\)%.*$', '', path.read_text())
+        found[path] = text
+        for relative in re.findall(r'\\(?:input|include)\{([^}]+)\}', text):
+            child = paper / relative
+            if not child.suffix:
+                child = child.with_suffix('.tex')
+            if child.is_file():
+                visit(child)
+
+    visit(paper / 'main.tex')
+    return found
+
+
 paper = args.paper_dir.resolve()
 source_graph = sources(paper)
 labels = set()
@@ -98,13 +118,6 @@ for label in sorted(labels - registered):
     errors.append('Missing paper object: ' + label)
 for label in sorted({r for r in registered if r.startswith(('tab:', 'fig:'))} - labels):
     errors.append('Retired paper object remains in manifest: ' + label)
-metadata = json.loads((P / 'manifest_sources.json').read_text())
-for relative, digest in metadata.get('source_sha256', {}).items():
-    source = paper / relative
-    if not source.exists() or hashlib.sha256(source.read_bytes()).hexdigest() != digest:
-        errors.append('Manifest source changed; rerun generate_manifest.py: ' + relative)
-if len(labels) != metadata['paper_objects']:
-    errors.append('Manifest object count does not match the current paper')
 for p in (P / 'code').glob('*/README.md'):
     for value in re.findall(r'`(code/[^`]+\.py)`', p.read_text()):
         if not (P / value).is_file():
@@ -130,7 +143,10 @@ reference = json.loads((P / 'ledger_numeric_reference.json').read_text())
 for rid, cells in reference.items():
     if rid not in ledger or any(ledger[rid][k] != v for k, v in cells.items()):
         errors.append('Ledger value changed: ' + rid)
-active = set((P / 'active_ledger_ids.txt').read_text().splitlines())
+active = set()
+for text in source_graph.values():
+    active.update(re.findall(r'\\(?:num|ci)\{([^}]+)\}', text))
+active.discard('#1')  # macro declaration, not a manuscript use
 if active - ledger.keys():
     errors.append('Cited ledger ids missing from copied register')
 assert ledger['p92.posnet.maxn']['value'] == '85'

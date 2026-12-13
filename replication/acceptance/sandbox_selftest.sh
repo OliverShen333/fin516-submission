@@ -22,7 +22,7 @@ spec = dict(
   baseline_read=[stored, rel+'/replication/paper/ledger/ledger.csv', rel+'/replication/paper/ledger/ledger_macros.tex',
                  rel+'/replication/paper/ledger_ci_macros.tex', rel+'/paper/build/main.pdf',
                  rel+'/replication/paper/tables/tab_bridge.tex', rel+'/replication/paper/figures/fig_models.pdf',
-                 rel+'/replication/ledger_numeric_reference.json', rel+'/docs/replication_comparison.json'],
+                 rel+'/replication/ledger_numeric_reference.json'],
   allowed_read=[rel+'/replication/config.py', rel+'/replication/pipeline/run.py', rel+'/replication/paper/main.tex' if os.path.exists(rel+'/replication/paper/main.tex') else rel+'/replication/README.md', rawfile, wheel+'/'+sorted(os.listdir(wheel))[0], '/usr/bin/python3'],
   forbidden_write=[rel+'/replication/config.py', rel+'/probe_write.txt', rawfile, raw+'/probe_write.txt', wheel+'/probe.txt', '/usr/probe.txt', '/etc/probe.txt'],
   allowed_write=[run+'/work/probe_write.txt', run+'/sandbox/'+'home'+'/x'] )

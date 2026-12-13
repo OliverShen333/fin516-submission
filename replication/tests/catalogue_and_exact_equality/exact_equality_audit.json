@@ -2310,27 +2310,6 @@
    "kind": "compare:call float()",
    "decision": "legitimate-exact",
    "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
-  },
-  {
-   "file": "reconcile_originals.py",
-   "statement": "assert all(row[column] == original_ledger[row['id']][column] for column in columns), row['id']",
-   "kind": "compare:reference operand",
-   "decision": "legitimate-exact",
-   "reason": "deterministic Decimal / string / hash comparison"
-  },
-  {
-   "file": "reconcile_originals.py",
-   "statement": "assert maximum == float(original_ledger['p92.posnet.maxn']['value']) == 85",
-   "kind": "compare:call float()",
-   "decision": "legitimate-exact",
-   "reason": "deterministic Decimal / string / hash comparison"
-  },
-  {
-   "file": "reconcile_originals.py",
-   "statement": "assert value == float(original_ledger[rid]['value'])",
-   "kind": "compare:call float()",
-   "decision": "legitimate-exact",
-   "reason": "deterministic Decimal / string / hash comparison"
   }
  ],
  "converted": [

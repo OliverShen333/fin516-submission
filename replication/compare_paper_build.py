@@ -1,5 +1,5 @@
 """Compare two paper trees without changing them (Ghostscript + numpy + Pillow).
-Usage: python docs/compare_paper_build.py REFERENCE_PAPER REBUILT_PAPER OUTPUT_DIR
+Usage: python replication/compare_paper_build.py REFERENCE_PAPER REBUILT_PAPER OUTPUT_DIR
 Rendered PNGs and per-page extracted text remain in OUTPUT_DIR.
 """
 from pathlib import Path

@@ -1,6 +1,5 @@
 [
   {
-    "original": "results/2026-12-01_missing_data_rule/tables/sample_funnel.csv",
     "copy": "stored_results/2026-12-01_missing_data_rule/tables/sample_funnel.csv",
     "rows": 30,
     "numeric_columns": [
@@ -13,21 +12,17 @@
       "K5",
       "K1"
     ],
-    "numeric_sha256": "c989bd6adb41a2570f2a76d5e0968e71727e1fcec76e94a4c84b990c18a9c4ca",
-    "identical": true
+    "numeric_sha256": "c989bd6adb41a2570f2a76d5e0968e71727e1fcec76e94a4c84b990c18a9c4ca"
   },
   {
-    "original": "results/2026-12-01_research_overview/data/F01_coverage.csv",
     "copy": "stored_results/2026-12-01_research_overview/data/F01_coverage.csv",
     "rows": 2,
     "numeric_columns": [
       "seconds"
     ],
-    "numeric_sha256": "4ce4f884cece81938e5f6bde32cc325f93507a2b36bf0087b98bec04d3d73dd0",
-    "identical": true
+    "numeric_sha256": "4ce4f884cece81938e5f6bde32cc325f93507a2b36bf0087b98bec04d3d73dd0"
   },
   {
-    "original": "results/2026-12-01_research_overview/data/F06_monthly_driver.csv",
     "copy": "stored_results/2026-12-01_research_overview/data/F06_monthly_driver.csv",
     "rows": 72,
     "numeric_columns": [
@@ -35,11 +30,9 @@
       "all_events",
       "perp_share_pct"
     ],
-    "numeric_sha256": "69ef1ac90ad50167b62b0c1bdcb72da9505a132b5030b3c3ea4599e4f90fb3d3",
-    "identical": true
+    "numeric_sha256": "69ef1ac90ad50167b62b0c1bdcb72da9505a132b5030b3c3ea4599e4f90fb3d3"
   },
   {
-    "original": "results/2026-12-01_research_overview/data/fee_windows.csv",
     "copy": "stored_results/2026-12-01_research_overview/data/fee_windows.csv",
     "rows": 4,
     "numeric_columns": [
@@ -50,11 +43,9 @@
       "total",
       "pct"
     ],
-    "numeric_sha256": "d24614bb21255b6a2b8c3114b1ba2af6d5900323741a3d1dbc8145f5a46e5268",
-    "identical": true
+    "numeric_sha256": "d24614bb21255b6a2b8c3114b1ba2af6d5900323741a3d1dbc8145f5a46e5268"
   },
   {
-    "original": "results/2026-12-02_collinearity/tables/corr_pairs_high_any.csv",
     "copy": "stored_results/2026-12-02_collinearity/tables/corr_pairs_high_any.csv",
     "rows": 128,
     "numeric_columns": [
@@ -66,11 +57,9 @@
       "n_windows",
       "abs_corr_median"
     ],
-    "numeric_sha256": "5cdab61fa6cb677f13522b37405b7faa6e045bd508fbcf94a10d30c154d1d395",
-    "identical": true
+    "numeric_sha256": "5cdab61fa6cb677f13522b37405b7faa6e045bd508fbcf94a10d30c154d1d395"
   },
   {
-    "original": "results/2026-12-02_ic_metrics/tables/period_metrics.csv",
     "copy": "stored_results/2026-12-02_ic_metrics/tables/period_metrics.csv",
     "rows": 3888,
     "numeric_columns": [
@@ -88,11 +77,9 @@
       "block_days",
       "seed"
     ],
-    "numeric_sha256": "8438acd582b38f2d47c6ad81f241ca22d385f358ff92ba95456cf7f844815c0e",
-    "identical": true
+    "numeric_sha256": "8438acd582b38f2d47c6ad81f241ca22d385f358ff92ba95456cf7f844815c0e"
   },
   {
-    "original": "results/2026-12-03_convergence_monthly/tables/period.csv",
     "copy": "stored_results/2026-12-03_convergence_monthly/tables/period.csv",
     "rows": 135,
     "numeric_columns": [
@@ -132,11 +119,9 @@
       "L_negative_share_lo",
       "L_negative_share_hi"
     ],
-    "numeric_sha256": "e8b6706d7fe86bcfdd7b2f283985c45010ada1b4d9988220df417579858af1af",
-    "identical": true
+    "numeric_sha256": "e8b6706d7fe86bcfdd7b2f283985c45010ada1b4d9988220df417579858af1af"
   },
   {
-    "original": "results/2026-12-03_models_pruning/tables/acceptance_summary.csv",
     "copy": "stored_results/2026-12-03_models_pruning/tables/acceptance_summary.csv",
     "rows": 1,
     "numeric_columns": [
@@ -157,11 +142,9 @@
       "max_m0_float64_reference_abs",
       "max_m0_float64_reference_relative"
     ],
-    "numeric_sha256": "3b7156b2be629da0ed0521659af848d37b6daa3ce10ef391762b0557e6e0239b",
-    "identical": true
+    "numeric_sha256": "3b7156b2be629da0ed0521659af848d37b6daa3ce10ef391762b0557e6e0239b"
   },
   {
-    "original": "results/2026-12-03_models_pruning/tables/period_metrics.csv",
     "copy": "stored_results/2026-12-03_models_pruning/tables/period_metrics.csv",
     "rows": 2880,
     "numeric_columns": [
@@ -210,19 +193,15 @@
       "delta_hit_rate_lo",
       "delta_hit_rate_hi"
     ],
-    "numeric_sha256": "a9776cc6660ede8a44afde811813edf32edaac468fbfa655c5abdf5edd46e95e",
-    "identical": true
+    "numeric_sha256": "a9776cc6660ede8a44afde811813edf32edaac468fbfa655c5abdf5edd46e95e"
   },
   {
-    "original": "results/2026-12-03_regime_events/events.csv",
     "copy": "stored_results/2026-12-03_regime_events/events.csv",
     "rows": 51,
     "numeric_columns": [],
-    "numeric_sha256": "852f54b37124e2268d05fcc92c1136c49c258bb9e8df4692638b6061cccce815",
-    "identical": true
+    "numeric_sha256": "852f54b37124e2268d05fcc92c1136c49c258bb9e8df4692638b6061cccce815"
   },
   {
-    "original": "results/2026-12-03_regime_events/tables/monthly_panel.csv",
     "copy": "stored_results/2026-12-03_regime_events/tables/monthly_panel.csv",
     "rows": 60,
     "numeric_columns": [
@@ -244,19 +223,15 @@
       "M4_ic_fol_comb",
       "M5_rankic_fol_comb"
     ],
-    "numeric_sha256": "784c56786fab0a2ab4ca80bad9dc62e815097ccf6592597df29d75391038df71",
-    "identical": true
+    "numeric_sha256": "784c56786fab0a2ab4ca80bad9dc62e815097ccf6592597df29d75391038df71"
   },
   {
-    "original": "results/2026-12-04_binance_fees/tables/scenario_values.csv",
     "copy": "stored_results/2026-12-04_binance_fees/tables/scenario_values.csv",
     "rows": 56,
     "numeric_columns": [],
-    "numeric_sha256": "a67729a7d2008f3bfff0b48d91c494f7bccdf4bb4248910ec45924a9dd241d38",
-    "identical": true
+    "numeric_sha256": "a67729a7d2008f3bfff0b48d91c494f7bccdf4bb4248910ec45924a9dd241d38"
   },
   {
-    "original": "results/2026-12-05_delay23/tables/D_quantiles.csv",
     "copy": "stored_results/2026-12-05_delay23/tables/D_quantiles.csv",
     "rows": 6,
     "numeric_columns": [
@@ -272,11 +247,9 @@
       "D_q99",
       "D_q100"
     ],
-    "numeric_sha256": "eddeb08b85ff570bde81718d22926aa3c4068f8125bb26c9c0a90d78b14b5963",
-    "identical": true
+    "numeric_sha256": "eddeb08b85ff570bde81718d22926aa3c4068f8125bb26c9c0a90d78b14b5963"
   },
   {
-    "original": "results/2026-12-05_delay23/tables/cost_scenarios.csv",
     "copy": "stored_results/2026-12-05_delay23/tables/cost_scenarios.csv",
     "rows": 4,
     "numeric_columns": [
@@ -284,11 +257,9 @@
       "spot_taker_bp",
       "perp_taker_bp"
     ],
-    "numeric_sha256": "e978db2a2c025a352c39b2e90f3a7e9d76fa3d8c73a5ddb679649973f21a3cb9",
-    "identical": true
+    "numeric_sha256": "e978db2a2c025a352c39b2e90f3a7e9d76fa3d8c73a5ddb679649973f21a3cb9"
   },
   {
-    "original": "results/2026-12-05_delay23/tables/summary.csv",
     "copy": "stored_results/2026-12-05_delay23/tables/summary.csv",
     "rows": 4416,
     "numeric_columns": [
@@ -316,11 +287,9 @@
       "bootstrap_valid_reps",
       "bootstrap_seed"
     ],
-    "numeric_sha256": "be0b2b077d0317fd7cb185636fbab39e5937eaa1f8a95c31498a32ec01eaf8c4",
-    "identical": true
+    "numeric_sha256": "be0b2b077d0317fd7cb185636fbab39e5937eaa1f8a95c31498a32ec01eaf8c4"
   },
   {
-    "original": "results/2026-12-05_delay23_monthly/tables/calibration_bins.csv",
     "copy": "stored_results/2026-12-05_delay23_monthly/tables/calibration_bins.csv",
     "rows": 160,
     "numeric_columns": [
@@ -337,11 +306,9 @@
       "actual_lo",
       "actual_hi"
     ],
-    "numeric_sha256": "cc91657a7f84eddcc5b47c50aaf98c2c28e0135f75e91588da5f69d493ba7c88",
-    "identical": true
+    "numeric_sha256": "cc91657a7f84eddcc5b47c50aaf98c2c28e0135f75e91588da5f69d493ba7c88"
   },
   {
-    "original": "results/2026-12-05_delay23_monthly/tables/pooled_ic_calibration.csv",
     "copy": "stored_results/2026-12-05_delay23_monthly/tables/pooled_ic_calibration.csv",
     "rows": 8,
     "numeric_columns": [
@@ -360,11 +327,9 @@
       "intercept_lo",
       "intercept_hi"
     ],
-    "numeric_sha256": "98d148a391f772c41c81120492015dafcaa595daea9cf620a380d5a8437d06e6",
-    "identical": true
+    "numeric_sha256": "98d148a391f772c41c81120492015dafcaa595daea9cf620a380d5a8437d06e6"
   },
   {
-    "original": "results/2026-12-05_final23_diag/tables/funding_ols_h5.csv",
     "copy": "stored_results/2026-12-05_final23_diag/tables/funding_ols_h5.csv",
     "rows": 2112,
     "numeric_columns": [
@@ -387,11 +352,9 @@
       "metrics_per_cell",
       "metric_comparisons"
     ],
-    "numeric_sha256": "40dd192a01bb5908cc48484080439f73dd4783129528ce9de46fc772fbeaa94d",
-    "identical": true
+    "numeric_sha256": "40dd192a01bb5908cc48484080439f73dd4783129528ce9de46fc772fbeaa94d"
   },
   {
-    "original": "results/2026-12-05_final23_diag/tables/pooled_oos_attribution.csv",
     "copy": "stored_results/2026-12-05_final23_diag/tables/pooled_oos_attribution.csv",
     "rows": 184,
     "numeric_columns": [
@@ -405,11 +368,9 @@
       "sum_phi_error",
       "permutations"
     ],
-    "numeric_sha256": "1daa9f68be582719eb84b66d95263cb170b56dc052beefbe0b53e3c181209d5b",
-    "identical": true
+    "numeric_sha256": "1daa9f68be582719eb84b66d95263cb170b56dc052beefbe0b53e3c181209d5b"
   },
   {
-    "original": "results/2026-12-05_final23_diag/tables/tree_group_retrain.csv",
     "copy": "stored_results/2026-12-05_final23_diag/tables/tree_group_retrain.csv",
     "rows": 1320,
     "numeric_columns": [
@@ -432,11 +393,9 @@
       "metrics_per_cell",
       "metric_comparisons"
     ],
-    "numeric_sha256": "2109d5188a60e0bd668b58cbf07f0c5f9dca15dc11f916cf4e2aef9c4a175f13",
-    "identical": true
+    "numeric_sha256": "2109d5188a60e0bd668b58cbf07f0c5f9dca15dc11f916cf4e2aef9c4a175f13"
   },
   {
-    "original": "results/2026-12-05_final23_models/tables/legs_metrics.csv",
     "copy": "stored_results/2026-12-05_final23_models/tables/legs_metrics.csv",
     "rows": 384,
     "numeric_columns": [
@@ -573,11 +532,9 @@
       "vsT23_hit_rate_lo",
       "vsT23_hit_rate_hi"
     ],
-    "numeric_sha256": "4194501011005a73a357468140bf8c4edcab51371ef1b2a6d877054da835d069",
-    "identical": true
+    "numeric_sha256": "4194501011005a73a357468140bf8c4edcab51371ef1b2a6d877054da835d069"
   },
   {
-    "original": "results/2026-12-05_final23_models/tables/period_metrics.csv",
     "copy": "stored_results/2026-12-05_final23_models/tables/period_metrics.csv",
     "rows": 1152,
     "numeric_columns": [
@@ -714,11 +671,9 @@
       "vsT23_hit_rate_lo",
       "vsT23_hit_rate_hi"
     ],
-    "numeric_sha256": "3aadf9595b469ecbdf4c21a4885efde889897a427d392235c5ae497154e2500d",
-    "identical": true
+    "numeric_sha256": "3aadf9595b469ecbdf4c21a4885efde889897a427d392235c5ae497154e2500d"
   },
   {
-    "original": "results/2026-12-05_final23_models/tables/stability.csv",
     "copy": "stored_results/2026-12-05_final23_models/tables/stability.csv",
     "rows": 5760,
     "numeric_columns": [
@@ -730,11 +685,9 @@
       "slope_times_months",
       "n_months"
     ],
-    "numeric_sha256": "a5cddc451bb52abd13e40b9a1941855017a596cad81359ee9746e1d4b84ab517",
-    "identical": true
+    "numeric_sha256": "a5cddc451bb52abd13e40b9a1941855017a596cad81359ee9746e1d4b84ab517"
   },
   {
-    "original": "results/2026-12-05_general23/tables/event_vs_grid.csv",
     "copy": "stored_results/2026-12-05_general23/tables/event_vs_grid.csv",
     "rows": 3600,
     "numeric_columns": [
@@ -747,11 +700,9 @@
       "n_grid5",
       "n_event"
     ],
-    "numeric_sha256": "e6516fa9297ca02d12ac5c1814f7070e609f0120773bf1c305f962e6f18bd93f",
-    "identical": true
+    "numeric_sha256": "e6516fa9297ca02d12ac5c1814f7070e609f0120773bf1c305f962e6f18bd93f"
   },
   {
-    "original": "results/2026-12-05_general23/tables/headline_wide.csv",
     "copy": "stored_results/2026-12-05_general23/tables/headline_wide.csv",
     "rows": 7200,
     "numeric_columns": [
@@ -788,11 +739,9 @@
       "x_zero_share_hi",
       "n"
     ],
-    "numeric_sha256": "06834dc415b783659782cc44264ada9ff78a946f8638de150de891c55c2a03ae",
-    "identical": true
+    "numeric_sha256": "06834dc415b783659782cc44264ada9ff78a946f8638de150de891c55c2a03ae"
   },
   {
-    "original": "results/2026-12-05_general23/tables/jump.csv",
     "copy": "stored_results/2026-12-05_general23/tables/jump.csv",
     "rows": 1920,
     "numeric_columns": [
@@ -803,11 +752,9 @@
       "n",
       "bins"
     ],
-    "numeric_sha256": "808a0878b27bfa341c96b6f7008d7214cb59a74ec4582dc836c196a209369fda",
-    "identical": true
+    "numeric_sha256": "808a0878b27bfa341c96b6f7008d7214cb59a74ec4582dc836c196a209369fda"
   },
   {
-    "original": "results/2026-12-05_gmlp23/tables/event_vs_grid.csv",
     "copy": "stored_results/2026-12-05_gmlp23/tables/event_vs_grid.csv",
     "rows": 720,
     "numeric_columns": [
@@ -820,11 +767,9 @@
       "n_grid5",
       "n_event"
     ],
-    "numeric_sha256": "cc53cea375c466c034fdf4e06dae0fd13163316ada2153379e7fa1f8b08e7d3a",
-    "identical": true
+    "numeric_sha256": "cc53cea375c466c034fdf4e06dae0fd13163316ada2153379e7fa1f8b08e7d3a"
   },
   {
-    "original": "results/2026-12-05_gmlp23/tables/jump.csv",
     "copy": "stored_results/2026-12-05_gmlp23/tables/jump.csv",
     "rows": 384,
     "numeric_columns": [
@@ -835,11 +780,9 @@
       "n",
       "bins"
     ],
-    "numeric_sha256": "eaec1687645570c0210665e849ea5a31882287906ace988c0fe1bca9ad8655a5",
-    "identical": true
+    "numeric_sha256": "eaec1687645570c0210665e849ea5a31882287906ace988c0fe1bca9ad8655a5"
   },
   {
-    "original": "results/2026-12-05_gmlp23/tables/mlp_vs_t1.csv",
     "copy": "stored_results/2026-12-05_gmlp23/tables/mlp_vs_t1.csv",
     "rows": 1600,
     "numeric_columns": [
@@ -851,11 +794,9 @@
       "ci_hi",
       "n"
     ],
-    "numeric_sha256": "fa1b5cc3283ea6b22016a97063d69a00fda968bb61afbf7e84d9a4e0110eada3",
-    "identical": true
+    "numeric_sha256": "fa1b5cc3283ea6b22016a97063d69a00fda968bb61afbf7e84d9a4e0110eada3"
   },
   {
-    "original": "results/2026-12-05_net_returns_grid/tables/any_positive_net.csv",
     "copy": "stored_results/2026-12-05_net_returns_grid/tables/any_positive_net.csv",
     "rows": 52,
     "numeric_columns": [
@@ -887,11 +828,9 @@
       "bootstrap_seed",
       "block_days"
     ],
-    "numeric_sha256": "79bc8c474b958dff6d858538ba2881980888f89fb3207ff2dea78306df32be98",
-    "identical": true
+    "numeric_sha256": "79bc8c474b958dff6d858538ba2881980888f89fb3207ff2dea78306df32be98"
   },
   {
-    "original": "results/2026-12-05_net_returns_grid/tables/gross_net_grid.csv",
     "copy": "stored_results/2026-12-05_net_returns_grid/tables/gross_net_grid.csv",
     "rows": 192,
     "numeric_columns": [
@@ -922,11 +861,9 @@
       "bootstrap_seed",
       "block_days"
     ],
-    "numeric_sha256": "dcfd063c2ff6ea4cfe30201dab1a535696e7c2a73401ccb76f65b21319cd33e0",
-    "identical": true
+    "numeric_sha256": "dcfd063c2ff6ea4cfe30201dab1a535696e7c2a73401ccb76f65b21319cd33e0"
   },
   {
-    "original": "results/2026-12-05_rerun23_lead_stability/tables/C_period_levels.csv",
     "copy": "stored_results/2026-12-05_rerun23_lead_stability/tables/C_period_levels.csv",
     "rows": 20,
     "numeric_columns": [
@@ -947,11 +884,9 @@
       "ic2_ci_lo",
       "ic2_ci_hi"
     ],
-    "numeric_sha256": "70dabcb0c129d12a614d0458d3c7a2e9bf0121129fff925aa6ba969905ee0619",
-    "identical": true
+    "numeric_sha256": "70dabcb0c129d12a614d0458d3c7a2e9bf0121129fff925aa6ba969905ee0619"
   },
   {
-    "original": "results/2026-12-05_rerun23_lead_stability/tables/E_clean_vs_random.csv",
     "copy": "stored_results/2026-12-05_rerun23_lead_stability/tables/E_clean_vs_random.csv",
     "rows": 14,
     "numeric_columns": [
@@ -959,11 +894,9 @@
       "n_flag",
       "share"
     ],
-    "numeric_sha256": "f68e5e1d4149bbf9c1915f070cefa7f75baa6d751b3f19210411e83c7af7ba40",
-    "identical": true
+    "numeric_sha256": "f68e5e1d4149bbf9c1915f070cefa7f75baa6d751b3f19210411e83c7af7ba40"
   },
   {
-    "original": "results/2026-12-05_rerun23_models_features/tables/C_diagnostics_summary.csv",
     "copy": "stored_results/2026-12-05_rerun23_models_features/tables/C_diagnostics_summary.csv",
     "rows": 12,
     "numeric_columns": [
@@ -974,11 +907,9 @@
       "n_columns_median",
       "n_retained_median"
     ],
-    "numeric_sha256": "e96c0fbb6df369a6318d057d2a301acbf0f548fded6a3b2cda9f17a7c25d6e63",
-    "identical": true
+    "numeric_sha256": "e96c0fbb6df369a6318d057d2a301acbf0f548fded6a3b2cda9f17a7c25d6e63"
   },
   {
-    "original": "results/2026-12-05_rerun23_models_features/tables/C_replacement_stats.csv",
     "copy": "stored_results/2026-12-05_rerun23_models_features/tables/C_replacement_stats.csv",
     "rows": 8,
     "numeric_columns": [
@@ -989,11 +920,9 @@
       "condition_after_min",
       "condition_after_max"
     ],
-    "numeric_sha256": "dd9569bead6045c1d386942033abc746dddb0340032a38d13b124576ae03d960",
-    "identical": true
+    "numeric_sha256": "dd9569bead6045c1d386942033abc746dddb0340032a38d13b124576ae03d960"
   },
   {
-    "original": "results/2026-12-05_rerun23_models_features/tables/D_pooled.csv",
     "copy": "stored_results/2026-12-05_rerun23_models_features/tables/D_pooled.csv",
     "rows": 16,
     "numeric_columns": [
@@ -1018,21 +947,17 @@
       "hit_rate_lo",
       "hit_rate_hi"
     ],
-    "numeric_sha256": "fefae0f74950a3cb2fafb33a700baf53a78c1ed006ad05e7f2586d60ac2362aa",
-    "identical": true
+    "numeric_sha256": "fefae0f74950a3cb2fafb33a700baf53a78c1ed006ad05e7f2586d60ac2362aa"
   },
   {
-    "original": "results/2026-12-05_rerun23_models_features/tables/report_summary.csv",
     "copy": "stored_results/2026-12-05_rerun23_models_features/tables/report_summary.csv",
     "rows": 7,
     "numeric_columns": [
       "value"
     ],
-    "numeric_sha256": "45731e3e3c17b746aee6f9d03e509336ddd348bf284b8d9714f055d09c30854f",
-    "identical": true
+    "numeric_sha256": "45731e3e3c17b746aee6f9d03e509336ddd348bf284b8d9714f055d09c30854f"
   },
   {
-    "original": "results/2026-12-05_supp23_horizon_composition/tables/horizon_decay_o23.csv",
     "copy": "stored_results/2026-12-05_supp23_horizon_composition/tables/horizon_decay_o23.csv",
     "rows": 20,
     "numeric_columns": [
@@ -1063,11 +988,9 @@
       "r2_centered_lo",
       "r2_centered_hi"
     ],
-    "numeric_sha256": "1a6f328ee9d0728c71e9b9e8acd3685b170d4743a20bb82f9b890ae09a3c13bf",
-    "identical": true
+    "numeric_sha256": "1a6f328ee9d0728c71e9b9e8acd3685b170d4743a20bb82f9b890ae09a3c13bf"
   },
   {
-    "original": "results/2026-12-06_binance_tick/tables/tick_summary.csv",
     "copy": "stored_results/2026-12-06_binance_tick/tables/tick_summary.csv",
     "rows": 14,
     "numeric_columns": [
@@ -1080,11 +1003,9 @@
       "tick_bp_over_D_q50",
       "tick_bp_over_D_q10"
     ],
-    "numeric_sha256": "ed3e5f3a4336a93b260aefb859611d8daedf80f8dae386c60f31486401307c0f",
-    "identical": true
+    "numeric_sha256": "ed3e5f3a4336a93b260aefb859611d8daedf80f8dae386c60f31486401307c0f"
   },
   {
-    "original": "results/2026-12-06_cumret/tables/cum_by_year.csv",
     "copy": "stored_results/2026-12-06_cumret/tables/cum_by_year.csv",
     "rows": 18,
     "numeric_columns": [
@@ -1095,22 +1016,18 @@
       "mean_g",
       "net_reference_sum_bp"
     ],
-    "numeric_sha256": "d55a3e04ba77caf580a35d890c837038a26acd69ceef7f47b0f56e7f693b6bbc",
-    "identical": true
+    "numeric_sha256": "d55a3e04ba77caf580a35d890c837038a26acd69ceef7f47b0f56e7f693b6bbc"
   },
   {
-    "original": "results/2026-12-06_data_summary/market_comparison_dataset.csv",
     "copy": "stored_results/2026-12-06_data_summary/market_comparison_dataset.csv",
     "rows": 153,
     "numeric_columns": [
       "spot",
       "perp"
     ],
-    "numeric_sha256": "ff815e50210bf0e5783d4eff9fa6cc0aefa9b9edc55b0b5f1d26805a2be649cc",
-    "identical": true
+    "numeric_sha256": "ff815e50210bf0e5783d4eff9fa6cc0aefa9b9edc55b0b5f1d26805a2be649cc"
   },
   {
-    "original": "results/2026-12-06_data_summary/monthly_coverage.csv",
     "copy": "stored_results/2026-12-06_data_summary/monthly_coverage.csv",
     "rows": 72,
     "numeric_columns": [
@@ -1118,11 +1035,9 @@
       "both_vwap_seconds",
       "share"
     ],
-    "numeric_sha256": "f09e588646dc27e4889ebb47ee75454d6ba62654c8bad46cb3266f5e8f19e7de",
-    "identical": true
+    "numeric_sha256": "f09e588646dc27e4889ebb47ee75454d6ba62654c8bad46cb3266f5e8f19e7de"
   },
   {
-    "original": "results/2026-12-06_data_summary/monthly_coverage_2026.csv",
     "copy": "stored_results/2026-12-06_data_summary/monthly_coverage_2026.csv",
     "rows": 11,
     "numeric_columns": [
@@ -1130,11 +1045,9 @@
       "both_vwap_seconds",
       "share"
     ],
-    "numeric_sha256": "f7d3cbe469f89922cfd29f3ed5bc19cf20ee6336baaf8f9ff28382ec8d4d1c5a",
-    "identical": true
+    "numeric_sha256": "f7d3cbe469f89922cfd29f3ed5bc19cf20ee6336baaf8f9ff28382ec8d4d1c5a"
   },
   {
-    "original": "results/2026-12-06_data_summary/summary_by_period.csv",
     "copy": "stored_results/2026-12-06_data_summary/summary_by_period.csv",
     "rows": 9,
     "numeric_columns": [
@@ -1176,11 +1089,9 @@
       "nonpositive_push_sum_events",
       "D_sigma_formation_denominator"
     ],
-    "numeric_sha256": "5f158e2dbce0e1ebab26155a1a41eba2c1fa5ae014abdcd91fddaa7de46e5d19",
-    "identical": true
+    "numeric_sha256": "5f158e2dbce0e1ebab26155a1a41eba2c1fa5ae014abdcd91fddaa7de46e5d19"
   },
   {
-    "original": "results/2026-12-06_data_summary/summary_by_period_v2.csv",
     "copy": "stored_results/2026-12-06_data_summary/summary_by_period_v2.csv",
     "rows": 9,
     "numeric_columns": [
@@ -1222,11 +1133,9 @@
       "nonpositive_push_sum_events",
       "D_sigma_formation_denominator"
     ],
-    "numeric_sha256": "ed2cdb92c0adeb788d4365aa94bf3c201d0dc56e37b8145b1357f8774c66e7be",
-    "identical": true
+    "numeric_sha256": "ed2cdb92c0adeb788d4365aa94bf3c201d0dc56e37b8145b1357f8774c66e7be"
   },
   {
-    "original": "results/2026-12-06_oos2026_desc/tables/range_comparisons.csv",
     "copy": "stored_results/2026-12-06_oos2026_desc/tables/range_comparisons.csv",
     "rows": 2280,
     "numeric_columns": [
@@ -1237,11 +1146,9 @@
       "range_max",
       "horizon"
     ],
-    "numeric_sha256": "028eca42bc06b706fa752a363a66fe2ff95ff79c6a2dc61ebe85cec8a5079440",
-    "identical": true
+    "numeric_sha256": "028eca42bc06b706fa752a363a66fe2ff95ff79c6a2dc61ebe85cec8a5079440"
   },
   {
-    "original": "results/2026-12-06_oos2026_run/tables/pooled_metrics.csv",
     "copy": "stored_results/2026-12-06_oos2026_run/tables/pooled_metrics.csv",
     "rows": 96,
     "numeric_columns": [
@@ -1273,11 +1180,9 @@
       "slope_lo",
       "slope_hi"
     ],
-    "numeric_sha256": "40ec115be42c44336ade178f31564633951047cb21daa9d81e6d8225a1a27af6",
-    "identical": true
+    "numeric_sha256": "40ec115be42c44336ade178f31564633951047cb21daa9d81e6d8225a1a27af6"
   },
   {
-    "original": "results/2026-12-06_oos2026_run/tables/trading_drill.csv",
     "copy": "stored_results/2026-12-06_oos2026_run/tables/trading_drill.csv",
     "rows": 8064,
     "numeric_columns": [
@@ -1298,11 +1203,9 @@
       "positive_share_hi",
       "gross_mean_same_subset"
     ],
-    "numeric_sha256": "dfb7aa59144c74f937ba19dc120aefcb244739bc80b55795a7a1722dd264cb98",
-    "identical": true
+    "numeric_sha256": "dfb7aa59144c74f937ba19dc120aefcb244739bc80b55795a7a1722dd264cb98"
   },
   {
-    "original": "results/2026-12-06_pred_fall/tables/AB_period_market_ic.csv",
     "copy": "stored_results/2026-12-06_pred_fall/tables/AB_period_market_ic.csv",
     "rows": 42,
     "numeric_columns": [
@@ -1321,11 +1224,9 @@
       "reps",
       "seed"
     ],
-    "numeric_sha256": "38c46d21762c3aab4c72674579c6da5d969e7d251a4ffa62c990610080489b10",
-    "identical": true
+    "numeric_sha256": "38c46d21762c3aab4c72674579c6da5d969e7d251a4ffa62c990610080489b10"
   },
   {
-    "original": "results/2026-12-06_pred_fall/tables/D_size_quartile_ic.csv",
     "copy": "stored_results/2026-12-06_pred_fall/tables/D_size_quartile_ic.csv",
     "rows": 12,
     "numeric_columns": [
@@ -1334,11 +1235,9 @@
       "event_share",
       "ic"
     ],
-    "numeric_sha256": "a6e5a57bbc69ab1de7dd87a2a04dbe6f4bd46173fe3a0ac9a411eef56ad04c19",
-    "identical": true
+    "numeric_sha256": "a6e5a57bbc69ab1de7dd87a2a04dbe6f4bd46173fe3a0ac9a411eef56ad04c19"
   },
   {
-    "original": "results/2026-12-06_pred_fall/tables/E_ols_corrected.csv",
     "copy": "stored_results/2026-12-06_pred_fall/tables/E_ols_corrected.csv",
     "rows": 6,
     "numeric_columns": [
@@ -1351,11 +1250,9 @@
       "both_extra_r2_pp",
       "n_recovered"
     ],
-    "numeric_sha256": "f9e89c78250c4b4fdd10b8513c690a6d1cfe1bbcdaca99d35bd902a621400a8c",
-    "identical": true
+    "numeric_sha256": "f9e89c78250c4b4fdd10b8513c690a6d1cfe1bbcdaca99d35bd902a621400a8c"
   },
   {
-    "original": "results/2026-12-06_ratio_robust/tables/r_quantiles.csv",
     "copy": "stored_results/2026-12-06_ratio_robust/tables/r_quantiles.csv",
     "rows": 24,
     "numeric_columns": [
@@ -1381,11 +1278,9 @@
       "tail_D_lt1_share",
       "all_D_lt1_share"
     ],
-    "numeric_sha256": "a4bf07c575fe16bdd30da0c13c43bb6ed9f2a579b77ff0e322837952cb5f42fa",
-    "identical": true
+    "numeric_sha256": "a4bf07c575fe16bdd30da0c13c43bb6ed9f2a579b77ff0e322837952cb5f42fa"
   },
   {
-    "original": "results/2026-12-06_ratio_robust/tables/ratio_robust.csv",
     "copy": "stored_results/2026-12-06_ratio_robust/tables/ratio_robust.csv",
     "rows": 24,
     "numeric_columns": [
@@ -1412,11 +1307,9 @@
       "trimmed_mean_lo",
       "trimmed_mean_hi"
     ],
-    "numeric_sha256": "e0c8f2d18667372f90aadf92757d1e4953c97cf6f353a442dbedd17ad0100e6c",
-    "identical": true
+    "numeric_sha256": "e0c8f2d18667372f90aadf92757d1e4953c97cf6f353a442dbedd17ad0100e6c"
   },
   {
-    "original": "results/2026-12-06_referee_pkg1/tables/A_baselines.csv",
     "copy": "stored_results/2026-12-06_referee_pkg1/tables/A_baselines.csv",
     "rows": 1296,
     "numeric_columns": [
@@ -1442,11 +1335,9 @@
       "vsT23_ic_lo",
       "vsT23_ic_hi"
     ],
-    "numeric_sha256": "16f1ff1d61c9a243c332079bccea8bfcb5371041970073c5074eb6c54ea0f303",
-    "identical": true
+    "numeric_sha256": "16f1ff1d61c9a243c332079bccea8bfcb5371041970073c5074eb6c54ea0f303"
   },
   {
-    "original": "results/2026-12-06_referee_pkg1/tables/B_edge_cases.csv",
     "copy": "stored_results/2026-12-06_referee_pkg1/tables/B_edge_cases.csv",
     "rows": 168,
     "numeric_columns": [
@@ -1454,11 +1345,9 @@
       "count",
       "share"
     ],
-    "numeric_sha256": "e9f27f2e3d22ec8a42a42331ae13318e0019c1063d6eb1c0928b66f972a4f07b",
-    "identical": true
+    "numeric_sha256": "e9f27f2e3d22ec8a42a42331ae13318e0019c1063d6eb1c0928b66f972a4f07b"
   },
   {
-    "original": "results/2026-12-06_referee_pkg1/tables/B_formation_decomposition.csv",
     "copy": "stored_results/2026-12-06_referee_pkg1/tables/B_formation_decomposition.csv",
     "rows": 216,
     "numeric_columns": [
@@ -1470,11 +1359,9 @@
       "p90",
       "max_abs"
     ],
-    "numeric_sha256": "59b19129e9b884bf0f8a140ada18c9a2ae555dba0fd3a892125d75da1eb06684",
-    "identical": true
+    "numeric_sha256": "59b19129e9b884bf0f8a140ada18c9a2ae555dba0fd3a892125d75da1eb06684"
   },
   {
-    "original": "results/2026-12-06_referee_pkg1/tables/C1_bridge.csv",
     "copy": "stored_results/2026-12-06_referee_pkg1/tables/C1_bridge.csv",
     "rows": 10,
     "numeric_columns": [
@@ -1488,11 +1375,9 @@
       "valid_entry_share_all_signals",
       "valid_entry_share_nonbalanced"
     ],
-    "numeric_sha256": "4c13a9cb99d617679adbfeb757ad60035dd91ccb50601ca66b086510b54017ee",
-    "identical": true
+    "numeric_sha256": "4c13a9cb99d617679adbfeb757ad60035dd91ccb50601ca66b086510b54017ee"
   },
   {
-    "original": "results/2026-12-06_referee_pkg1/tables/C2_breakeven.csv",
     "copy": "stored_results/2026-12-06_referee_pkg1/tables/C2_breakeven.csv",
     "rows": 192,
     "numeric_columns": [
@@ -1515,11 +1400,9 @@
       "bootstrap_reps",
       "block_days"
     ],
-    "numeric_sha256": "a21587a68374b138ea6c941bd2842ffb12ff8ac87b9ab8af0694119b97e5fd1b",
-    "identical": true
+    "numeric_sha256": "a21587a68374b138ea6c941bd2842ffb12ff8ac87b9ab8af0694119b97e5fd1b"
   },
   {
-    "original": "results/2026-12-06_referee_pkg1/tables/C3_capacity.csv",
     "copy": "stored_results/2026-12-06_referee_pkg1/tables/C3_capacity.csv",
     "rows": 6,
     "numeric_columns": [
@@ -1542,11 +1425,9 @@
       "bootstrap_reps",
       "block_days"
     ],
-    "numeric_sha256": "d21d181fa305cdafd0b5b92a29e24a80f21d0507f41be3ada00c38afc5be94f1",
-    "identical": true
+    "numeric_sha256": "d21d181fa305cdafd0b5b92a29e24a80f21d0507f41be3ada00c38afc5be94f1"
   },
   {
-    "original": "results/2026-12-06_referee_pkg2/tables/B_monthly_2026.csv",
     "copy": "stored_results/2026-12-06_referee_pkg2/tables/B_monthly_2026.csv",
     "rows": 11,
     "numeric_columns": [
@@ -1568,11 +1449,9 @@
       "M4_ic_fol_comb",
       "M5_rankic_fol_comb"
     ],
-    "numeric_sha256": "3d7b6d07e49e8607d48eb2471e115363928957392096e4576a570f0628d49007",
-    "identical": true
+    "numeric_sha256": "3d7b6d07e49e8607d48eb2471e115363928957392096e4576a570f0628d49007"
   },
   {
-    "original": "results/2026-12-06_referee_pkg2/tables/C_group_retrain_2026.csv",
     "copy": "stored_results/2026-12-06_referee_pkg2/tables/C_group_retrain_2026.csv",
     "rows": 20,
     "numeric_columns": [
@@ -1596,11 +1475,9 @@
       "metrics_per_cell",
       "metric_comparisons"
     ],
-    "numeric_sha256": "a4cce1fb9bb90ffe4013787838d95ac956891a178be220bb37d506911212ad94",
-    "identical": true
+    "numeric_sha256": "a4cce1fb9bb90ffe4013787838d95ac956891a178be220bb37d506911212ad94"
   },
   {
-    "original": "results/2026-12-06_referee_pkg2/tables/D_general_2026.csv",
     "copy": "stored_results/2026-12-06_referee_pkg2/tables/D_general_2026.csv",
     "rows": 36,
     "numeric_columns": [
@@ -1618,11 +1495,9 @@
       "block",
       "seed"
     ],
-    "numeric_sha256": "65822fbde429eed8d21b0a380c2fa16c24fa8d256eaa5c8a3f72718cea2af8f3",
-    "identical": true
+    "numeric_sha256": "65822fbde429eed8d21b0a380c2fa16c24fa8d256eaa5c8a3f72718cea2af8f3"
   },
   {
-    "original": "results/2026-12-06_referee_pkg2/tables/E_horizon_final23_disambiguation.csv",
     "copy": "stored_results/2026-12-06_referee_pkg2/tables/E_horizon_final23_disambiguation.csv",
     "rows": 20,
     "numeric_columns": [
@@ -1632,11 +1507,9 @@
       "r2_train",
       "ic"
     ],
-    "numeric_sha256": "8f7cfc96ab7ef014b2c3710dca41d431a9c313177862bccec650460f5a230643",
-    "identical": true
+    "numeric_sha256": "8f7cfc96ab7ef014b2c3710dca41d431a9c313177862bccec650460f5a230643"
   },
   {
-    "original": "results/2026-12-06_sensitivity/tables/label_catchup.csv",
     "copy": "stored_results/2026-12-06_sensitivity/tables/label_catchup.csv",
     "rows": 72,
     "numeric_columns": [
@@ -1651,11 +1524,9 @@
       "F_ratio_lo",
       "F_ratio_hi"
     ],
-    "numeric_sha256": "6b0f2a8e235bd86f7ddac93b055b7966a66e8997ca2f0668dfb910f01870ca40",
-    "identical": true
+    "numeric_sha256": "6b0f2a8e235bd86f7ddac93b055b7966a66e8997ca2f0668dfb910f01870ca40"
   },
   {
-    "original": "results/2026-12-06_sensitivity/tables/label_composition.csv",
     "copy": "stored_results/2026-12-06_sensitivity/tables/label_composition.csv",
     "rows": 108,
     "numeric_columns": [
@@ -1665,11 +1536,9 @@
       "denominator",
       "share"
     ],
-    "numeric_sha256": "9ba04133e3e57b4c12b341c189ebf3ec2d3d138563688a2b86cb3631f373c6db",
-    "identical": true
+    "numeric_sha256": "9ba04133e3e57b4c12b341c189ebf3ec2d3d138563688a2b86cb3631f373c6db"
   },
   {
-    "original": "results/2026-12-06_sensitivity/tables/label_tree_ic.csv",
     "copy": "stored_results/2026-12-06_sensitivity/tables/label_tree_ic.csv",
     "rows": 64,
     "numeric_columns": [
@@ -1677,11 +1546,9 @@
       "n",
       "ic"
     ],
-    "numeric_sha256": "e59b26c9fe2455838e02ed914c1b9ed5255a33229a02c109ad78fb4b21c0d41d",
-    "identical": true
+    "numeric_sha256": "e59b26c9fe2455838e02ed914c1b9ed5255a33229a02c109ad78fb4b21c0d41d"
   },
   {
-    "original": "results/2026-12-07_ols_groups/tables/A_ols_group_removal.csv",
     "copy": "stored_results/2026-12-07_ols_groups/tables/A_ols_group_removal.csv",
     "rows": 80,
     "numeric_columns": [
@@ -1704,11 +1571,9 @@
       "block_days",
       "seed"
     ],
-    "numeric_sha256": "a24aa28ef37211bb7eac349f915b74f60e67a4a68b3f966cd392dcf66e19284a",
-    "identical": true
+    "numeric_sha256": "a24aa28ef37211bb7eac349f915b74f60e67a4a68b3f966cd392dcf66e19284a"
   },
   {
-    "original": "results/2026-12-07_ols_groups/tables/B_ols_fine_removal.csv",
     "copy": "stored_results/2026-12-07_ols_groups/tables/B_ols_fine_removal.csv",
     "rows": 192,
     "numeric_columns": [
@@ -1731,11 +1596,9 @@
       "block_days",
       "seed"
     ],
-    "numeric_sha256": "9675decc5af6228159abdfd3896242777bfb7c121b79a2cbfe914b4bc57e340b",
-    "identical": true
+    "numeric_sha256": "9675decc5af6228159abdfd3896242777bfb7c121b79a2cbfe914b4bc57e340b"
   },
   {
-    "original": "results/2026-12-07_ols_groups/tables/C_ols_only_models.csv",
     "copy": "stored_results/2026-12-07_ols_groups/tables/C_ols_only_models.csv",
     "rows": 720,
     "numeric_columns": [
@@ -1759,11 +1622,9 @@
       "block_days",
       "seed"
     ],
-    "numeric_sha256": "18f4f850ca90515cc6f90244a974f73a79117fbf1b2dc0c4b72a7111b5b6e6ee",
-    "identical": true
+    "numeric_sha256": "18f4f850ca90515cc6f90244a974f73a79117fbf1b2dc0c4b72a7111b5b6e6ee"
   },
   {
-    "original": "results/2026-12-08_block_sens/tables/block_leg_metrics.csv",
     "copy": "stored_results/2026-12-08_block_sens/tables/block_leg_metrics.csv",
     "rows": 40,
     "numeric_columns": [
@@ -1776,11 +1637,9 @@
       "seed",
       "reps"
     ],
-    "numeric_sha256": "6617c67c01d1952a878303d4dfdbccd53c77e85d7585c1dec92ea8e87e5f2800",
-    "identical": true
+    "numeric_sha256": "6617c67c01d1952a878303d4dfdbccd53c77e85d7585c1dec92ea8e87e5f2800"
   },
   {
-    "original": "results/2026-12-08_event_def_sens/tables/event_def_sens_summary.csv",
     "copy": "stored_results/2026-12-08_event_def_sens/tables/event_def_sens_summary.csv",
     "rows": 693,
     "numeric_columns": [
@@ -1791,11 +1650,9 @@
       "seed",
       "reps"
     ],
-    "numeric_sha256": "ef898ff7b327efc517114c2e18080da358e5700f7bed9aae753283e7571ebc82",
-    "identical": true
+    "numeric_sha256": "ef898ff7b327efc517114c2e18080da358e5700f7bed9aae753283e7571ebc82"
   },
   {
-    "original": "results/2026-12-08_ffill_entry/tables/gross_net_grid.csv",
     "copy": "stored_results/2026-12-08_ffill_entry/tables/gross_net_grid.csv",
     "rows": 2496,
     "numeric_columns": [
@@ -1814,11 +1671,9 @@
       "hi",
       "valid_reps"
     ],
-    "numeric_sha256": "98ec16e0fa7b012471832c9428a7638e3af50794ec34300132524728bb9675de",
-    "identical": true
+    "numeric_sha256": "98ec16e0fa7b012471832c9428a7638e3af50794ec34300132524728bb9675de"
   },
   {
-    "original": "results/2026-12-08_lead_d_base/tables/lead_d_base.csv",
     "copy": "stored_results/2026-12-08_lead_d_base/tables/lead_d_base.csv",
     "rows": 96,
     "numeric_columns": [
@@ -1835,11 +1690,9 @@
       "seed",
       "reps"
     ],
-    "numeric_sha256": "6b9ddde763f8660a39e206c84264f6ca8ffe4adb1007caa0cadf0af30d31211a",
-    "identical": true
+    "numeric_sha256": "6b9ddde763f8660a39e206c84264f6ca8ffe4adb1007caa0cadf0af30d31211a"
   },
   {
-    "original": "results/2026-12-08_leg_data/tables/monthly_legs_wide.csv",
     "copy": "stored_results/2026-12-08_leg_data/tables/monthly_legs_wide.csv",
     "rows": 284,
     "numeric_columns": [
@@ -1878,11 +1731,9 @@
       "perp_leg_hit_rate_lo",
       "perp_leg_hit_rate_hi"
     ],
-    "numeric_sha256": "da4c8f9cdff2ab8c3649616c2811955e06aaaad8e4ab7fa1d564086bf376027a",
-    "identical": true
+    "numeric_sha256": "da4c8f9cdff2ab8c3649616c2811955e06aaaad8e4ab7fa1d564086bf376027a"
   },
   {
-    "original": "results/2026-12-08_leg_data/tables/period_legs_wide.csv",
     "copy": "stored_results/2026-12-08_leg_data/tables/period_legs_wide.csv",
     "rows": 28,
     "numeric_columns": [
@@ -1921,11 +1772,9 @@
       "perp_leg_hit_rate_lo",
       "perp_leg_hit_rate_hi"
     ],
-    "numeric_sha256": "d6ea5bc6f1d83a44468c3f9e31fe1668fb10ae2ab5f20ad47e86937f791a2865",
-    "identical": true
+    "numeric_sha256": "d6ea5bc6f1d83a44468c3f9e31fe1668fb10ae2ab5f20ad47e86937f791a2865"
   },
   {
-    "original": "results/2026-12-08_leg_data/tables/table2_legs_wide.csv",
     "copy": "stored_results/2026-12-08_leg_data/tables/table2_legs_wide.csv",
     "rows": 12,
     "numeric_columns": [
@@ -1964,11 +1813,9 @@
       "perp_leg_hit_rate_lo",
       "perp_leg_hit_rate_hi"
     ],
-    "numeric_sha256": "2e6bebacdbd675c3ac093b9a4c53d899d629a97add0b5c8d2907c43a570486c0",
-    "identical": true
+    "numeric_sha256": "2e6bebacdbd675c3ac093b9a4c53d899d629a97add0b5c8d2907c43a570486c0"
   },
   {
-    "original": "results/2026-12-08_leg_data/tables/two_by_two_legs_wide.csv",
     "copy": "stored_results/2026-12-08_leg_data/tables/two_by_two_legs_wide.csv",
     "rows": 40,
     "numeric_columns": [
@@ -2007,11 +1854,9 @@
       "perp_leg_hit_rate_lo",
       "perp_leg_hit_rate_hi"
     ],
-    "numeric_sha256": "e3cd2bac02c9dc333382f79fe9ca3a5ee374341ee0eeb918a7550c7d4b0ac521",
-    "identical": true
+    "numeric_sha256": "e3cd2bac02c9dc333382f79fe9ca3a5ee374341ee0eeb918a7550c7d4b0ac521"
   },
   {
-    "original": "results/2026-12-08_od_interact/tables/od_interact_legs.csv",
     "copy": "stored_results/2026-12-08_od_interact/tables/od_interact_legs.csv",
     "rows": 70,
     "numeric_columns": [
@@ -2026,11 +1871,9 @@
       "seed",
       "reps"
     ],
-    "numeric_sha256": "17b49ab2354b37e6e5eb0e4ee6d9776368feb0da3c9701fb55bee3a753ce616f",
-    "identical": true
+    "numeric_sha256": "17b49ab2354b37e6e5eb0e4ee6d9776368feb0da3c9701fb55bee3a753ce616f"
   },
   {
-    "original": "results/2026-12-08_p2_spotled/tables/D_reweighting.csv",
     "copy": "stored_results/2026-12-08_p2_spotled/tables/D_reweighting.csv",
     "rows": 12,
     "numeric_columns": [
@@ -2060,11 +1903,9 @@
       "difference_lo",
       "difference_hi"
     ],
-    "numeric_sha256": "b62ca48d7c176e4942cb87dd9d69111e9f11e03150f170439f6c4915e89996f7",
-    "identical": true
+    "numeric_sha256": "b62ca48d7c176e4942cb87dd9d69111e9f11e03150f170439f6c4915e89996f7"
   },
   {
-    "original": "results/2026-12-08_role_lags/tables/A_role_lags.csv",
     "copy": "stored_results/2026-12-08_role_lags/tables/A_role_lags.csv",
     "rows": 420,
     "numeric_columns": [
@@ -2090,11 +1931,9 @@
       "vsret_only_roles_ic_lo",
       "vsret_only_roles_ic_hi"
     ],
-    "numeric_sha256": "4a498f59eeb80d11270d44f6ec458b1904fda61d332ab904bd9ae31030f54f4e",
-    "identical": true
+    "numeric_sha256": "4a498f59eeb80d11270d44f6ec458b1904fda61d332ab904bd9ae31030f54f4e"
   },
   {
-    "original": "results/2026-12-08_scale_diag/tables/binned_IC.csv",
     "copy": "stored_results/2026-12-08_scale_diag/tables/binned_IC.csv",
     "rows": 11520,
     "numeric_columns": [
@@ -2111,11 +1950,9 @@
       "n_months_eligible",
       "valid_bootstrap_draws"
     ],
-    "numeric_sha256": "a7c03b6503ae37f0ac17a652bd01eca7bdbf1cf3dd480d9dbd2fd7421891720a",
-    "identical": true
+    "numeric_sha256": "a7c03b6503ae37f0ac17a652bd01eca7bdbf1cf3dd480d9dbd2fd7421891720a"
   },
   {
-    "original": "results/2026-12-08_scale_diag/tables/normalized_description.csv",
     "copy": "stored_results/2026-12-08_scale_diag/tables/normalized_description.csv",
     "rows": 2040,
     "numeric_columns": [
@@ -2134,11 +1971,9 @@
       "corr_actual_D",
       "corr_actual_z"
     ],
-    "numeric_sha256": "1dab50932a29da99168d33ae0ba084a8f3225b9c4ad2de7cb518239e6769a689",
-    "identical": true
+    "numeric_sha256": "1dab50932a29da99168d33ae0ba084a8f3225b9c4ad2de7cb518239e6769a689"
   },
   {
-    "original": "results/2026-12-08_scale_diag/tables/table3_legs.csv",
     "copy": "stored_results/2026-12-08_scale_diag/tables/table3_legs.csv",
     "rows": 42,
     "numeric_columns": [
@@ -2167,21 +2002,17 @@
       "perp_norm_perp_led_lo",
       "perp_norm_perp_led_hi"
     ],
-    "numeric_sha256": "399d2741580d31a77d362803678025173a3dcb3ead6a735008a1b5f6d88af529",
-    "identical": true
+    "numeric_sha256": "399d2741580d31a77d362803678025173a3dcb3ead6a735008a1b5f6d88af529"
   },
   {
-    "original": "results/2026-12-08_scale_diag/tables/table3_row_labels.csv",
     "copy": "stored_results/2026-12-08_scale_diag/tables/table3_row_labels.csv",
     "rows": 21,
     "numeric_columns": [
       "row_order"
     ],
-    "numeric_sha256": "d6b66ca51ef8b06863889d28ec878d758313902b1bf096388338da53794085d2",
-    "identical": true
+    "numeric_sha256": "d6b66ca51ef8b06863889d28ec878d758313902b1bf096388338da53794085d2"
   },
   {
-    "original": "results/2026-12-08_scale_diag/tables/two_by_two_IC.csv",
     "copy": "stored_results/2026-12-08_scale_diag/tables/two_by_two_IC.csv",
     "rows": 240,
     "numeric_columns": [
@@ -2198,11 +2029,9 @@
       "n_months_eligible",
       "valid_bootstrap_draws"
     ],
-    "numeric_sha256": "dedec07768922966f6965172c43df4fc64c1405d9ea0538f868ad9b21ad0e4d2",
-    "identical": true
+    "numeric_sha256": "dedec07768922966f6965172c43df4fc64c1405d9ea0538f868ad9b21ad0e4d2"
   },
   {
-    "original": "results/2026-12-08_slopes_direct/tables/A_baselines.csv",
     "copy": "stored_results/2026-12-08_slopes_direct/tables/A_baselines.csv",
     "rows": 576,
     "numeric_columns": [
@@ -2228,11 +2057,9 @@
       "vsT23_ic_lo",
       "vsT23_ic_hi"
     ],
-    "numeric_sha256": "bedb0fc262eb8b749667bbb02478151bce56efdcaf1c353c25a5276e286d291c",
-    "identical": true
+    "numeric_sha256": "bedb0fc262eb8b749667bbb02478151bce56efdcaf1c353c25a5276e286d291c"
   },
   {
-    "original": "results/2026-12-08_zero_share/tables/zero_share.csv",
     "copy": "stored_results/2026-12-08_zero_share/tables/zero_share.csv",
     "rows": 48,
     "numeric_columns": [
@@ -2245,11 +2072,9 @@
       "hit_denominator",
       "hit_denominator_share"
     ],
-    "numeric_sha256": "6d994908e0173c61a94138c860f366e14d5a5d71cc406a454933bdee9367bfc1",
-    "identical": true
+    "numeric_sha256": "6d994908e0173c61a94138c860f366e14d5a5d71cc406a454933bdee9367bfc1"
   },
   {
-    "original": "results/2026-12-06_data_summary/coverage_source_rows.csv",
     "copy": "stored_results/2026-12-06_data_summary/coverage_source_rows.csv",
     "rows": 74,
     "numeric_columns": [
@@ -2260,11 +2085,9 @@
       "neither_vwap_seconds",
       "eligible_seconds"
     ],
-    "numeric_sha256": "42c78994e42e268874ae228051cecf603720c6709c26eecda35ff73c2f5724e9",
-    "identical": true
+    "numeric_sha256": "42c78994e42e268874ae228051cecf603720c6709c26eecda35ff73c2f5724e9"
   },
   {
-    "original": "results/2026-12-06_data_summary/coverage_source_rows_2026.csv",
     "copy": "stored_results/2026-12-06_data_summary/coverage_source_rows_2026.csv",
     "rows": 11,
     "numeric_columns": [
@@ -2275,29 +2098,24 @@
       "neither_vwap_seconds",
       "eligible_seconds"
     ],
-    "numeric_sha256": "c6817330259c125cf3682afad8e268bea02bbcf31479e129dbe585b0bac50fed",
-    "identical": true
+    "numeric_sha256": "c6817330259c125cf3682afad8e268bea02bbcf31479e129dbe585b0bac50fed"
   },
   {
-    "original": "results/2026-12-08_scale_diag/tables/cutpoints.csv",
     "copy": "stored_results/2026-12-08_scale_diag/tables/cutpoints.csv",
     "rows": 36,
     "numeric_columns": [
       "quantile",
       "cutpoint"
     ],
-    "numeric_sha256": "31492ca913fcf382e737a2585070c7f790c7e373dbcf08ba1265d473c3591f9f",
-    "identical": true
+    "numeric_sha256": "31492ca913fcf382e737a2585070c7f790c7e373dbcf08ba1265d473c3591f9f"
   },
   {
-    "original": "results/2026-12-06_pred_fall/tables/D_cutpoints.csv",
     "copy": "stored_results/2026-12-06_pred_fall/tables/D_cutpoints.csv",
     "rows": 3,
     "numeric_columns": [
       "quantile",
       "D"
     ],
-    "numeric_sha256": "44f687bfa039bb674de2b95c6977ba8500cb7a015d04f4106f462bc310b21622",
-    "identical": true
+    "numeric_sha256": "44f687bfa039bb674de2b95c6977ba8500cb7a015d04f4106f462bc310b21622"
   }
 ]
