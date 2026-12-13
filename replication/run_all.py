@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """One command from a blank environment to the whole paper.
 
-Use through run_all.sh, which loads the Python module first:
+Run through run_all.sh:
 
     bash replication/run_all.sh --workdir /path/to/large/disk/fin516
 
 Steps, in order:
   preflight   Slurm, modules, Python, network, free space
-  wheelhouse  hash-locked offline wheels (login node, needs network)
+  environment pinned Python dependencies in a shared venv (login node)
   data        every file of raw_data_manifest.csv, resumable and hash-verified
   pipeline    read-only release copy, then the Slurm launcher (all stages through the paper PDF)
   finish      wait for the jobs, print where the PDF, ledger, tables and comparison are
 
 Everything lives under one work directory:
-  raw/  wheelhouse/  release/<id>/  run/  logs/  output/  run_all_state.json
+  raw/  venv/  release/<id>/  run/  logs/  output/  run_all_state.json
 
 The same command resumes a run and reuses verified inputs and completed work.
 """
@@ -32,14 +32,14 @@ import subprocess
 import sys
 import time
 import urllib.request
-from download_raw import read_manifest as load_manifest
-from pipeline.offline import digest as file_digest, interpreter_abi, verify as verify_wheels, wheels
+from download_raw import read_manifest as load_manifest, sha256_of as file_digest
 from pipeline.storage_preflight import budgets, missing_raw_bytes
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent          # replication/
 REPO = HERE.parent                              # repository root
-STEPS = ['preflight', 'wheelhouse', 'data', 'pipeline', 'finish']
+STEPS = ['preflight', 'environment', 'data', 'pipeline', 'finish']
+REQUIREMENTS = HERE / 'requirements.txt'
 GIB = 2 ** 30
 PIPELINE_ENTRY = Path('replication/pipeline/run.py')
 
@@ -70,10 +70,8 @@ def parse(argv):
                    help='Raw archive root, default <workdir>/raw (holds binance/...)')
     p.add_argument('--run-root', type=Path,
                    help='Pipeline run root, default <workdir>/run')
-    p.add_argument('--wheelhouse', type=Path,
-                   help='Wheel directory, default <workdir>/wheelhouse')
     p.add_argument('--dry-run', action='store_true', help='Print every step and change nothing')
-    p.add_argument('--download-only', action='store_true', help='Stop after the wheelhouse and data steps')
+    p.add_argument('--download-only', action='store_true', help='Download and verify raw data only')
     p.add_argument('--skip-download', action='store_true', help='Do not download; the files must already verify')
     p.add_argument('--detach', action='store_true', help='Run in the background with a log file; you may log out')
     p.add_argument('--status', action='store_true', help='Show progress and exit')
@@ -108,18 +106,17 @@ def parse(argv):
     w = args.workdir
     state = load_state(args) if args.status else {}
     for attr, variable, default in (('raw_root', 'FIN516_RAW_DIR', 'raw'),
-                                    ('run_root', 'FIN516_RUN_ROOT', 'run'),
-                                    ('wheelhouse', 'FIN516_WHEELHOUSE', 'wheelhouse')):
+                                    ('run_root', 'FIN516_RUN_ROOT', 'run')):
         value = getattr(args, attr) or state.get(attr) or env(variable) or w / default
         setattr(args, attr, Path(value).expanduser().resolve())
-    roots = [args.raw_root, args.wheelhouse, args.run_root]
-    protected = [w / name for name in ('release', 'logs', 'output', 'state')]
+    roots = [args.raw_root, args.run_root]
+    protected = [w / name for name in ('release', 'logs', 'output', 'state', 'venv')]
     overlaps = lambda a, b: a.is_relative_to(b) or b.is_relative_to(a)
     if any(overlaps(path, REPO) for path in [w, *roots]):
         p.error('Put all work directories outside the checkout and its parent roots')
     if (any(w.is_relative_to(path) or any(overlaps(path, reserved.resolve()) for reserved in protected)
             for path in roots) or any(overlaps(a, b) for i, a in enumerate(roots) for b in roots[i+1:])):
-        p.error('Raw, wheelhouse and run directories must be distinct and separate from work and release files')
+        p.error('Raw and run directories must be distinct and separate from work and release files')
     if args.poll_seconds < 1:
         p.error('--poll-seconds must be positive')
     if STEPS.index(args.from_stage) > STEPS.index(args.to_stage):
@@ -176,12 +173,15 @@ def run(cmd, **kw):
     return subprocess.run(cmd, text=True, **kw)
 
 
-def wheelhouse_ok(path, abi=None):
-    try:
-        verify_wheels(path, wheels(abi))
-    except (OSError, RuntimeError, ValueError):
-        return False
-    return True
+def venv_python(args):
+    return args.workdir/'venv/bin/python'
+
+
+def environment_ready(args):
+    expected = args.workdir/'venv/.requirements-sha256'
+    return (not (args.workdir/'venv').is_symlink() and expected.is_file()
+            and expected.read_text().strip() == file_digest(REQUIREMENTS)
+            and os.access(venv_python(args), os.X_OK))
 
 
 def present_counts(raw, rows):
@@ -256,10 +256,9 @@ def save_state(args, state):
 def preflight(args, cfg, todo, nodes):
     say('== Step 0: preflight')
     problems = []
-    profile = {}
     stages = {node['node'].split('.')[0] for node in nodes}
     needs_pipeline = 'pipeline' in todo
-    needs_wheels = 'wheelhouse' in todo or 'environment' in stages
+    needs_environment = 'environment' in todo or bool(stages - {'init'})
     needs_data = 'data' in todo or 'R' in stages
     tools = ('sbatch', 'squeue', 'sacct') if needs_pipeline or 'finish' in todo else ()
     for tool in tools:
@@ -267,15 +266,16 @@ def preflight(args, cfg, todo, nodes):
         say(f'  slurm {tool}: {path or "MISSING"}')
         if not path:
             problems.append(f'Slurm command "{tool}" is required.')
-    if needs_pipeline or needs_wheels:
+    if needs_pipeline or needs_environment:
         say(f'  Python: {sys.executable} {sys.version.split()[0]}; module: {cfg["module"] or "none"}')
-        try:
-            profile = wheels()
-            if 'environment' in stages:
+        if sys.version_info[:2] < (3, 13):
+            problems.append('Use Python 3.13 or newer. The pinned package builds were tested on Python 3.13.')
+        if needs_environment and not environment_ready(args):
+            try:
                 import ensurepip
                 say(f'  venv bootstrap: pip {ensurepip.version()}')
-        except (RuntimeError, ImportError, OSError) as exc:
-            problems.append(f'Python bootstrap: {exc}')
+            except ImportError as exc:
+                problems.append(f'Python must provide venv and ensurepip: {exc}')
     rows = selected_rows(args)
     have, total = present_counts(args.raw_root, rows)
     missing_raw = sum(missing_raw_bytes(args.raw_root, row) for row in rows) / GIB
@@ -284,10 +284,9 @@ def preflight(args, cfg, todo, nodes):
     if not args.skip_download:
         if 'data' in todo and missing_raw:
             urls['data.binance.vision'] = rows[0]['url']
-        if 'wheelhouse' in todo:
-            for entry in profile.values():
-                if not (args.wheelhouse / entry['filename']).is_file():
-                    urls[entry['url'].split('/')[2]] = entry['url']
+        if 'environment' in todo and not environment_ready(args):
+            urls['pypi.org'] = 'https://pypi.org/simple/numpy/'
+            urls['download.pytorch.org'] = 'https://download.pytorch.org/whl/cpu/torch/'
     if not (args.dry_run or args.skip_network_check):
         for host, url in urls.items():
             try:
@@ -301,13 +300,8 @@ def preflight(args, cfg, todo, nodes):
     requirements = [(args.workdir, 1.0 if needs_pipeline else 0.01)]
     if needs_data:
         requirements.append((args.raw_root, missing_raw if 'data' in todo and not args.skip_download else 0))
-    if needs_wheels:
-        # Repairs keep the old wheel until the staged replacement verifies.
-        wheel_bytes = sum(entry['bytes'] for entry in profile.values()) if 'wheelhouse' in todo and not args.skip_download else 0
-        if profile and all((args.wheelhouse / e['filename']).is_file() and
-                           (args.wheelhouse / e['filename']).stat().st_size == e['bytes'] for e in profile.values()):
-            wheel_bytes = max(e['bytes'] for e in profile.values()) if wheel_bytes else 0
-        requirements.append((args.wheelhouse, wheel_bytes / GIB))
+    if needs_environment:
+        requirements.append((args.workdir/'venv', 0 if environment_ready(args) else 3))
     if needs_pipeline:
         # Keep the full peak budget on resume. Leftovers moved aside still use space.
         requirements.append((args.run_root, min(cfg['need_run'], 3) if stages <= {'init', 'environment'} else cfg['need_run']))
@@ -329,22 +323,39 @@ def preflight(args, cfg, todo, nodes):
 
 # ----------------------------------------------------------------------------- step 1
 
-def wheelhouse_step(args, cfg):
-    say('== Step 1: offline wheelhouse')
-    cmd = [sys.executable, str(HERE / 'pipeline/download_wheelhouse.py'), '--wheelhouse', str(args.wheelhouse)]
+def environment_step(args, install):
+    say('== Step 1: shared Python environment')
+    root = args.workdir/'venv'
+    python = str(venv_python(args))
     if args.dry_run:
-        plan(args, ('verify ' if args.skip_download else 'download and verify ') + str(args.wheelhouse))
+        plan(args, f'prepare or verify {root} from requirements.txt on the login node')
         return
-    try:
-        verify_wheels(args.wheelhouse, wheels())
-        say(f'  wheelhouse verified: {args.wheelhouse}')
+    if environment_ready(args):
+        smoke = HERE/'pipeline/environment_smoke.py'
+        if run([python, str(smoke), '--versions-only']).returncode:
+            raise SystemExit('The shared environment changed. Use a new work directory.')
+        say(f'  pinned environment verified: {root}')
         return
-    except (OSError, ValueError, RuntimeError) as exc:
-        if args.skip_download:
-            raise SystemExit(f'Wheelhouse {args.wheelhouse}: {exc}') from exc
-    plan(args, 'download or repair locked wheels: ' + ' '.join(cmd))
-    if run(cmd).returncode:
-        raise SystemExit('Wheelhouse download failed. Inspect the filename and rerun.')
+    if root.is_symlink() or (args.run_root/'work/job_index.json').exists():
+        raise SystemExit(f'The shared environment {root} changed. Use a new work directory.')
+    if not install:
+        raise SystemExit('Create the environment first with --from-stage environment --to-stage environment.')
+    (root.parent/'logs').mkdir(exist_ok=True)
+    start = time.monotonic()
+    say(f'  install pinned requirements into {root}')
+    with tempfile.TemporaryDirectory(prefix='.pip-', dir=root.parent) as tmp:
+        install_env = dict(os.environ, TMPDIR=tmp, PYTHONNOUSERSITE='1')
+        commands = ([sys.executable, '-m', 'venv', '--clear', str(root)],
+                    [python, '-m', 'pip', '--isolated', 'install', '--no-cache-dir', '-r', str(REQUIREMENTS)],
+                    [python, '-m', 'pip', '--isolated', 'check'])
+        for command in commands:
+            if run(command, env=install_env).returncode:
+                raise SystemExit('Python environment setup failed. Use CPython 3.13 with the pinned builds and retry.')
+    marker = root/'.requirements-sha256'
+    staged = marker.with_suffix('.tmp')
+    staged.write_text(file_digest(REQUIREMENTS)+'\n')
+    staged.replace(marker)
+    say(f'  Python environment installed in {time.monotonic() - start:.1f} s')
 
 
 # ----------------------------------------------------------------------------- step 2
@@ -417,7 +428,7 @@ def launcher_command(args, cfg, release, resume):
 
 def launcher_env(args, cfg):
     e = dict(os.environ)
-    e.update(FIN516_WHEELHOUSE=str(args.wheelhouse), FIN516_PYTHON_MODULE=cfg['module'],
+    e.update(FIN516_VENV_PYTHON=str(venv_python(args)) if os.access(venv_python(args), os.X_OK) else sys.executable,
              FIN516_PARTITION=cfg['partition'], FIN516_QOS=cfg['qos'], FIN516_ACCOUNT=cfg['account'],
              PYTHONDONTWRITEBYTECODE='1')
     for key in ('FIN516_RUN_ROOT', 'FIN516_PACKAGE_DIR', 'FIN516_DATA_DIR', 'FIN516_WORK_DIR',
@@ -438,10 +449,8 @@ def pipeline_step(args, cfg):
                 f'Run root {args.run_root} is not empty and does not belong to this release '
                 f'(recorded release: {state.get("release_id", "none")}, this checkout: {digest}). '
                 'Refusing to touch it. Use a different --workdir/--run-root, or check out the release that started it.')
-        if any(state.get(key) != str(getattr(args, key)) for key in ('raw_root', 'wheelhouse')):
-            raise SystemExit('The raw and wheelhouse roots changed. Resume with the original roots.')
-        if state.get('python_abi', interpreter_abi()) != interpreter_abi():
-            raise SystemExit('The Python ABI changed. Resume using the original interpreter.')
+        if state.get('raw_root') != str(args.raw_root):
+            raise SystemExit('The raw archive root changed. Resume with the original root.')
         if (args.run_root / 'work/prune.json').exists():
             raise SystemExit('This run was pruned and cannot be resumed; use a new --run-root.')
     release, digest = release_step(args)
@@ -451,9 +460,9 @@ def pipeline_step(args, cfg):
     if args.dry_run:
         return
     save_state(args, dict(state, release_id=digest, release=str(release), run_root=str(args.run_root),
-                          raw_root=str(args.raw_root), wheelhouse=str(args.wheelhouse),
+                          raw_root=str(args.raw_root),
                           started=state.get('started') or time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-                          prune=bool(args.prune), python_abi=interpreter_abi()))
+                          prune=bool(args.prune)))
     args.run_root.parent.mkdir(parents=True, exist_ok=True)
     code = run(cmd, env=launcher_env(args, cfg)).returncode
     if code:
@@ -585,9 +594,9 @@ def status(args):
     background = background_process(args)
     if background:
         say(f'Background run : {background["host"]} pid {background["pid"]}; log {args.workdir}/logs/run_all.log')
-    wheel = 'verified' if wheelhouse_ok(args.wheelhouse, state.get('python_abi')) else 'not complete'
+    runtime = 'prepared' if environment_ready(args) else 'not prepared'
+    say(f'Python venv    : {runtime}')
     ok, total = present_counts(args.raw_root, read_manifest())
-    say(f'Wheelhouse     : {wheel}')
     say(f'Raw data       : {ok}/{total} files present with the right size (hash check: run with --download-only)')
     progress = pipeline_progress(args.run_root)
     if progress is None:
@@ -749,6 +758,13 @@ def main(argv=None):
     if args.skip_download:
         say('  (--skip-download: verify the required inputs without fetching)')
     nodes = launcher_plan(args, cfg) if 'pipeline' in todo else []
+    stages = {node['node'].split('.')[0] for node in nodes}
+    if args.download_only:
+        todo = [step for step in todo if step != 'environment']
+    if nodes and 'R' not in stages:
+        todo = [step for step in todo if step != 'data']
+    if nodes and stages <= {'init'}:
+        todo = [step for step in todo if step != 'environment']
     preflight(args, cfg, todo, nodes)
     if todo == ['preflight']:
         return 0
@@ -759,23 +775,13 @@ def main(argv=None):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit('Another run_all process is using this work directory.')
-    stages = {node['node'].split('.')[0] for node in nodes}
-    if args.from_stage == 'finish' and args.download_only:
-        raise SystemExit('--download-only requires a preparation step.')
-    if 'environment' in stages and 'wheelhouse' not in todo:
-        if not args.dry_run:
-            try:
-                verify_wheels(args.wheelhouse, wheels())
-            except (OSError, RuntimeError, ValueError) as exc:
-                raise SystemExit(f'Verify the offline wheelhouse before launching: {exc}') from exc
-        plan(args, f'verify existing wheelhouse {args.wheelhouse}')
+    if 'environment' in todo or stages - {'init'}:
+        environment_step(args, install='environment' in todo and not args.skip_download)
     if 'R' in stages and 'data' not in todo:
         from download_raw import main as download
         plan(args, f'verify frozen raw archives under {args.raw_root}')
         if not args.dry_run and download(['--raw-root', str(args.raw_root), '--workers', cfg['workers'], '--verify-only']):
             raise SystemExit('Raw inputs do not match the frozen manifest.')
-    if 'wheelhouse' in todo:
-        wheelhouse_step(args, cfg)
     if 'data' in todo:
         data_step(args, cfg)
     if args.download_only:

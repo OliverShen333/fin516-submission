@@ -1,4 +1,5 @@
 """Record platform details and import the full locked numerical stack."""
+import argparse
 import importlib
 import json
 import os
@@ -7,10 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 import shutil
 
-from offline import wheels
+REQUIREMENTS = Path(__file__).resolve().parents[1] / "requirements.txt"
 
 
 def paper_toolchain():
@@ -29,18 +30,33 @@ def paper_toolchain():
     return tools
 
 
+def installed_versions():
+    expected = dict(line.strip().split('==') for line in REQUIREMENTS.read_text().splitlines() if '==' in line)
+    actual = {}
+    for package in expected:
+        try:
+            actual[package] = version(package)
+        except PackageNotFoundError:
+            actual[package] = None
+    differences = {p: (expected[p], actual[p]) for p in expected if expected[p] != actual[p]}
+    if differences:
+        raise RuntimeError(f'Installed versions differ from requirements.txt: {differences}')
+    return actual
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--versions-only', action='store_true')
+    args = parser.parse_args()
+    actual = installed_versions()
+    if args.versions_only:
+        return
     tools = paper_toolchain()
     for name in ("pandas", "pyarrow", "numpy", "scipy", "sklearn", "numba", "matplotlib",
                  "PIL", "requests", "joblib", "threadpoolctl", "torch"):
         importlib.import_module(name)
     import numpy as np
     import torch
-    expected = {package: row['version'] for package, row in wheels().items()}
-    actual = {package: version(package) for package in expected}
-    if actual != expected:
-        differences = {p: (expected[p], actual[p]) for p in expected if expected[p] != actual[p]}
-        raise RuntimeError(f'Installed versions differ from the offline wheel lock: {differences}')
     if torch.cuda.is_available():
         raise RuntimeError("Expected CPU-only torch build")
     torch.set_num_threads(4)

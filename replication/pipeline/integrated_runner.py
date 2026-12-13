@@ -12,7 +12,7 @@ import fcntl
 import re
 from adapters import records, levels
 from receipt_outputs import is_staging, recorded_versions
-from offline import LOCK as OFFLINE_LOCK, digest
+from task import digest
 import aside
 import source_binding
 import source_scope
@@ -455,11 +455,11 @@ def main():
                               resources=dict(cpus=1, mem='2G', time='01:00:00'))
         selected.add('prune')
     env = os.environ.copy()
+    interpreter = os.path.abspath(env.get('FIN516_VENV_PYTHON') or sys.executable)
     env.update(FIN516_MODE='rerun', FIN516_RUN_ROOT=str(root), FIN516_DATA_DIR=str(root/'data'),
                FIN516_WORK_DIR=str(root/'work'), FIN516_RESULTS_DIR=str(root/'results'),
                FIN516_PAPER_DIR=str(root/'paper'), FIN516_RAW_DIR=str(raw or ''),
-               FIN516_PACKAGE_DIR=str(P), FIN516_PYTHON=str(root/'work/venv/bin/python'),
-               FIN516_BOOTSTRAP_PYTHON=sys.executable,
+               FIN516_PACKAGE_DIR=str(P), FIN516_PYTHON=interpreter,
                FIN516_PROTOCOL=str(P/'pipeline/protocol.json'), FIN516_SMOKE=str(int(args.smoke)),
                PYTHONNOUSERSITE='1', PYTHONDONTWRITEBYTECODE='1')
     if args.smoke:
@@ -573,7 +573,7 @@ def main():
         return stage_hash_cache[stage]
 
     verified_outputs = {}
-    offline_sha256 = digest(OFFLINE_LOCK)
+    requirements_sha256 = digest(P/'requirements.txt')
 
     def check_receipt_content(node, task, receipt, verify_hashes=False):
         previous = json.loads(receipt.read_text())
@@ -581,10 +581,12 @@ def main():
             raise RuntimeError('Receipt command changed; use a fresh run root: '+node)
         if previous['protocol_sha256'] != hashlib.sha256((P/'pipeline/protocol.json').read_bytes()).hexdigest() or previous['lock_sha256'] != hashlib.sha256((P/'requirements.lock').read_bytes()).hexdigest():
             raise RuntimeError('Receipt protocol or environment lock changed: '+node)
-        if previous.get('offline_lock_sha256', offline_sha256) != offline_sha256:
-            raise RuntimeError('Receipt offline environment lock changed: '+node)
-        if verify_hashes and node.startswith('environment.') and not os.access(root/'work/venv/bin/python', os.X_OK):
-            raise RuntimeError('The recorded environment interpreter is missing or is no longer executable')
+        if previous.get('requirements_sha256', requirements_sha256) != requirements_sha256:
+            raise RuntimeError('Receipt requirements.txt changed: '+node)
+        if verify_hashes and node.startswith('environment.'):
+            recorded = previous.get('configuration', {}).get('FIN516_PYTHON')
+            if recorded and (recorded != interpreter or not os.access(interpreter, os.X_OK)):
+                raise RuntimeError('The recorded environment interpreter changed or is no longer executable')
         for rel, output in previous['outputs'].items():
             if staging_file(rel):
                 continue
@@ -900,7 +902,7 @@ def main():
         (root/'work/logs').mkdir(exist_ok=True)
         taskfile = taskdir/(node+'.json')
         taskfile.write_text(json.dumps(group, indent=2)+'\n')
-        command = [str(root/'work/venv/bin/python') if name not in ['init', 'environment'] else sys.executable, str(P/'pipeline/task.py'), str(taskfile)]
+        command = [interpreter, str(P/'pipeline/task.py'), str(taskfile)]
         rendered = (P/'slurm/runner.sbatch').read_text()
         substitutions = dict(PARTITION=args.partition, QOS=args.qos, ACCOUNT_DIRECTIVE=f'#SBATCH --account={args.account}' if args.account else '',
                              PACKAGE_DIR=shlex.quote(str(P)), CPUS=str(resources['cpus']), MEM=resources['mem'], TIME=resources['time'], COMMAND=shlex.quote(shlex.join(command)))

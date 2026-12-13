@@ -9,8 +9,6 @@
 set -eo pipefail
 export FIN516_WORK_DIR="${FIN516_WORK_DIR:?Set an isolated writable output directory}"
 cd "${SLURM_SUBMIT_DIR:?}/replication"
-source slurm/runtime.sh
-fin516_load_modules
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
 export TMPDIR="$FIN516_WORK_DIR/tmp"
 mkdir -p "$TMPDIR"

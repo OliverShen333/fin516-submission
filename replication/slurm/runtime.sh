@@ -1,6 +1,6 @@
 # Select the requested site modules and keep the caller's interpreter when using no module.
 fin516_load_modules() {
-    local requested=${FIN516_PYTHON_MODULE-anaconda3/2025.12}
+    local requested=${FIN516_PYTHON_MODULE-}
     local extra=${FIN516_EXTRA_MODULES-}
     local init loaded
     if [[ -z "$requested" && -z "$extra" ]]; then
@@ -13,15 +13,6 @@ fin516_load_modules() {
                 type module >/dev/null 2>&1 && break
             fi
         done
-    fi
-    if [[ ! -v FIN516_PYTHON_MODULE && -n "$requested" ]]; then
-        if ! type module >/dev/null 2>&1 || ! module is-avail "$requested" >/dev/null 2>&1; then
-            requested=
-        fi
-    fi
-    if [[ -z "$requested" && -z "$extra" ]]; then
-        export FIN516_PYTHON_MODULE=
-        return 0
     fi
     if ! type module >/dev/null 2>&1; then
         echo 'Initialize the site module system or clear FIN516_PYTHON_MODULE and FIN516_EXTRA_MODULES.' >&2

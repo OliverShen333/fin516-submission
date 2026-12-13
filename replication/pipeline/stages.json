@@ -69,8 +69,7 @@
       "owner": "launcher",
       "tasks": "singleton",
       "parents": [
-        "work:environment.json",
-        "work:venv/pyvenv.cfg"
+        "work:environment.json"
       ],
       "resources": {
         "cpus": 2,

@@ -8,19 +8,19 @@ One command takes a fresh clone on a Slurm cluster to the finished paper PDF:
 bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --detach
 ```
 
-It needs a Slurm cluster whose login node has outbound network access (compute nodes need none), the module `anaconda3/2025.12` (Python 3.13; change it with `FIN516_PYTHON_MODULE`), pdfLaTeX and BibTeX on the compute nodes, about 270 GiB free in the work directory, about 1,100 CPU hours and 20 to 30 hours of wall time with 8-wide job arrays.
+The login node needs outbound internet access and Python 3.13. The compute nodes need Slurm, shared storage and TeX Live with pdfLaTeX, BibTeX, Latin Modern fonts and Ghostscript. The launcher uses `python3` or the interpreter set in `FIN516_PYTHON`, creates a shared venv and runs `pip install -r replication/requirements.txt`. See [the runtime requirements](ENVIRONMENT.md).
 
 The command runs these steps in order and writes everything below the work directory (put it on a large disk, for example your scratch space):
 
-1. Preflight: Slurm commands, module, Python version, network, free space and quota.
-2. Wheelhouse: the hash-locked offline wheels (`wheelhouse/`).
+1. Preflight: Slurm commands, Python version, network, free space and quota.
+2. Environment: the pinned Python dependencies in a shared virtual environment (`venv/`).
 3. Data: the 278 archives of `raw_data_manifest.csv`, about 95 GiB, downloaded with 8 connections and checked for size and SHA256 (`raw/`).
 4. Pipeline: a read-only copy of this checkout (`release/`), then the launcher submits every stage to Slurm (`run/`).
 5. Paper: the last stages build the PDF. The command prints its location together with the ledger, the result tables and the comparison summary, and copies the PDF to `output/main.pdf`.
 
-Resume and status: run the same command again. Finished files and stages are verified and skipped. `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --status` prints the finished stages, the running jobs and any failed tasks. With `--detach` the run continues after you log out; its log is `logs/run_all.log` in the work directory.
+Resume and status: run the same command again. Finished files and stages are verified and skipped. `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --status` prints the finished stages, the running jobs and any failed tasks. With `--detach` the monitor runs in the background under the login node’s process policy and writes `logs/run_all.log`. Published PDFs are verified and copied atomically after comparison. Keep the run directory and its logs when investigating a failed retry.
 
-Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to print every step without running it. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
+Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
 
 ## What the project asks and finds
 
@@ -53,18 +53,7 @@ The [claim map](CLAIMS.md) supplies the ledger ids, paper locations and computat
 
 ## Requirements
 
-Software: Python 3.13.9 from the module `anaconda3/2025.12` (a site-specific Anaconda distribution; any environment with the pinned versions in [requirements.lock](requirements.lock) works), TeX Live 2020 (pdfTeX 1.40.21), BibTeX and Ghostscript 9.54.0. CPU-only PyTorch 2.15.0 comes from a hash-pinned wheelhouse: the ten wheel filenames and hashes are in [wheelhouse.lock](wheelhouse.lock) and [pipeline/torch_wheel_hashes.json](pipeline/torch_wheel_hashes.json), and wheel binaries are not stored in this repository.
-
-Create the wheelhouse once on a host with network access (Python 3.13):
-
-```bash
-python replication/pipeline/download_wheelhouse.py --wheelhouse /path/to/wheelhouse
-export FIN516_WHEELHOUSE=/path/to/wheelhouse
-```
-
-Compute nodes install from this directory offline. The launcher creates a virtual environment with `--system-site-packages`, installs the locked wheels with `--no-index --find-links "$FIN516_WHEELHOUSE"` and checks the base package versions with `pipeline/environment_smoke.py`. More detail is in [ENVIRONMENT.md](ENVIRONMENT.md).
-
-The pipeline needs a Slurm cluster with the module system and about 170 GiB of scratch space (see Resources).
+Use a Slurm cluster with outbound internet access on the login node and shared storage on all nodes. The launcher installs [requirements.txt](requirements.txt) with Python 3.13 in a shared venv. The first environment job checks Python imports and the compute node's TeX Live, pdfLaTeX, BibTeX, Latin Modern fonts and Ghostscript. See [ENVIRONMENT.md](ENVIRONMENT.md).
 
 ## Data availability / how to obtain data
 
@@ -76,9 +65,9 @@ https://data.binance.vision/data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-ag
 https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-YYYY-MM.zip
 ```
 
-Each archive has a neighboring `.CHECKSUM` file containing its SHA256. [Binance's public-data documentation](https://github.com/binance/binance-public-data) describes the schema, checksum convention and the change of spot timestamps to microseconds from January 2025. Preserve archive bytes, checksums and receipts: Binance may revise historical files. The price constructors handle timestamp units and exact duplicate records; 2026 uses the adapted constructor. The historic 2020-2025 archive-size estimate was about 96 GB compressed; the full 2026 extension was not remeasured. Historical derived caches occupied about 14 GB for RMS2, 85 GB for event/prediction caches and 8.8 GB for general features. Allow several hundred GB plus temporary decode space; these are planning estimates.
+Each archive has a neighboring `.CHECKSUM` file containing its SHA256. [Binance's public-data documentation](https://github.com/binance/binance-public-data) describes the schema, checksum convention and the change of spot timestamps to microseconds from January 2025. Preserve archive bytes, checksums and receipts: Binance may revise historical files. The price constructors handle timestamp units and exact duplicate records; 2026 uses the adapted constructor. The January 2020 through November 2026 archive inventory contains 95.4 GiB of compressed data. Historical derived caches occupied about 14 GB for RMS2, 85 GB for event/prediction caches and 8.8 GB for general features. Allow several hundred GB plus temporary decode space; these are planning estimates.
 
-`fetch_manifest.py` enumerates the 278 archive URLs (249 monthly inputs, with November 2026 spot as 30 daily files) and records each server-reported byte count and the exchange SHA256 from the neighboring `.CHECKSUM` file. [`acquire.py`](code/01_data/legacy/acquire.py) downloads the listed files and verifies their exchange SHA256 before atomic completion. Commands are in [Obtaining the raw data](#obtaining-the-raw-data). The provided [CSV manifest](raw_data_manifest.csv) and [JSON manifest](raw_data_manifest.json) list every archive with its size and SHA256. Raw ZIPs and large derived caches are excluded from git. the stored-results rebuild needs only the stored inputs shipped here.
+`fetch_manifest.py` enumerates the 278 archive URLs (249 monthly inputs, with November 2026 spot as 30 daily files) and records each server-reported byte count and the exchange SHA256 from the neighboring `.CHECKSUM` file. [`download_raw.py`](download_raw.py) verifies the frozen size and SHA256 before making each archive available. Commands are in [Obtaining the raw data](#obtaining-the-raw-data). The provided [CSV manifest](raw_data_manifest.csv) and [JSON manifest](raw_data_manifest.json) list every archive with its size and SHA256. Raw ZIPs and large derived caches are excluded from git.
 
 The integrated manifest records 278 physical ZIPs for 249 logical month/market
 inputs: November 2026 spot uses 30 daily archives in place of its monthly ZIP.
@@ -89,15 +78,11 @@ Stage R rehashes the actual files and records the input inventory of the run wit
 The 278 archives (about 95.4 GiB) are listed in `raw_data_manifest.json` (same rows as the CSV). From the repository root, on a host with network access:
 
 ```bash
-module load anaconda3/2025.12            # or any Python 3.10+ with `requests`
-export FIN516_RAW_DIR=/path/with/about/100GiB/free    # archives are stored below binance/
-export FIN516_DATA_DIR=/path/for/receipts             # receipts: manifests/results/**
-python replication/code/01_data/legacy/acquire.py --workers 8
+export FIN516_RAW_DIR=/path/with/about/100GiB/free
+python3 replication/download_raw.py --raw-root "$FIN516_RAW_DIR" --workers 8
 ```
 
-`acquire.py` reads the shipped `raw_data_manifest.json` by default (`--manifest FILE` selects another list). It downloads each ZIP to a `.part` file, resumes an interrupted file with an HTTP range request, checks the byte count and the SHA256 from the exchange `.CHECKSUM`, then renames the file and writes a receipt. Re-running skips files that already have a receipt, and it refuses to overwrite an existing unverified file.
-
-To regenerate the URL list from the live site, run `python replication/fetch_manifest.py --output NEW_FILE.json`; it writes a list in the same layout (add `--spot-2026-11 monthly` to list the monthly November 2026 spot archive instead of the 30 daily files). The shipped list is the one the pipeline stages are registered for.
+The downloader keeps partial ZIPs in `.part` files and resumes with HTTP ranges. An existing final file must match the published byte count and SHA256. Move any mismatching final file away before retrying. The monthly November 2026 spot archive falls outside the frozen input inventory.
 
 The pipeline reads only these 278 archives. After downloading, point the launcher at the same directory (`--raw-root`, which contains `binance/`); stage R recomputes every size and SHA256 and compares them with `raw_data_manifest.json`.
 
@@ -109,10 +94,10 @@ Place the archives under one read-only directory `RAW_ARCHIVES` (see [Obtaining 
 
 ### 2. Launch
 
-From an immutable (read-only) checkout of this repository, with `FIN516_WHEELHOUSE` exported as above and `NEW_RUN` a new or empty directory on scratch storage:
+From an immutable (read-only) checkout of this repository, with a shared venv prepared using `python3 -m venv` and `pip install -r replication/requirements.txt`, and `NEW_RUN` a new or empty directory on scratch storage:
 
 ```bash
-python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" \
+/path/to/shared/venv/bin/python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" \
     --max-running 8 --max-array-tasks 8 --prune
 ```
 
@@ -145,7 +130,15 @@ python replication/code/06_paper_assets/summarize_comparison.py comparison_out/c
 
 ### 5. Resources
 
-About 1,100 CPU hours (1,063 allocated CPU hours measured over 3,192 tasks), 170 GiB of scratch space for the run directory, and 20 to 30 hours of wall time with arrays of width 8 (`--max-array-tasks 8`). Memory requests per stage are in [pipeline/stages.json](pipeline/stages.json); the largest are 24 GiB per task (H4, H8, H9, H13, C, H16 and the replacement stage). Compute nodes need no network. Slurm limits on submitted jobs apply; the launcher waits when the per-user submit limit is reached and caps concurrent tasks and CPUs (`--max-concurrent-jobs`, `--max-concurrent-cpus`).
+The default plan has 39 stages, 276 submissions and 3,532 tasks. Arrays have up to 32 elements and throttle at up to 8 concurrent tasks per array. Individual task limits reach 64 GiB (DS), 8 CPUs (H18) and 12 hours (T and O). The launcher targets 32 simultaneous tasks and 80 CPUs. Each ready array has a minimum throttle of one, so an especially wide graph can exceed the targets. Slurm enforces the site limits. Budget 170 GiB for the run and 95.4 GiB for the raw archives. The reference configuration used 1,063 allocated CPU hours over 3,192 tasks and took about 20 to 30 hours of computation plus queue and transfer time.
+
+Slurm must support job arrays and per-array throttles, `afterok` dependencies, `--kill-on-invalid-dep=yes`, `sbatch --parsable`, `squeue` and `sacct` accounting for array tasks. The optional background rebalancer uses `scontrol` and `sinfo`; set `-- --no-rebalance` on sites that restrict those commands. Partition, QOS and account default to the site's settings.
+
+Set `FIN516_MAX_ARRAY_TASKS`, `FIN516_MAX_RUNNING`, `FIN516_MAX_CONCURRENT_JOBS` and `FIN516_MAX_CONCURRENT_CPUS` in the configuration file. For an individual request ceiling, pass `-- --max-task-cpus N --max-task-memory-gib N --max-task-minutes N`. Check the resulting plan with `--dry-run`; an undersized request may fail. `--chain-stages` and `--group-mode chain` serialize groups within the selected stages. Recognized submit-limit errors are retried for up to `FIN516_SUBMIT_LIMIT_WAIT_SECONDS` per node. See [config.example.env](config.example.env).
+
+Run roots can live on separate filesystems. The preflight groups allocations by filesystem and uses the smaller of available filesystem space and any user quota reported by `quota`. It retains the full run-space budget on resume. Failed-task leftovers moved under `work/aside/` also occupy storage. A failed Python install can be retried before submission. Use a fresh work directory if the shared venv changes after jobs have been submitted. `output/main.pdf` holds the last successful publication for that work directory. An interrupted or completed prune blocks resume.
+
+BLAS/LAPACK and OpenMP libraries, CPU dispatch and thread allocations can change results at the level of floating-point roundoff. Keep the reference thread allocations and inspect `work/environment.json` when comparing runs.
 
 ### 6. Isolated sandbox run
 
@@ -153,12 +146,12 @@ About 1,100 CPU hours (1,063 allocated CPU hours measured over 3,192 tasks), 170
 
 ## Troubleshooting
 
-- Missing Python package: use the recorded module or install the exact pins. Missing `lmodern.sty`, BibTeX or `gs`: install the requirements in [ENVIRONMENT.md](ENVIRONMENT.md).
+- Missing Python package: install the pinned requirements using Python 3.13. Missing `lmodern.sty`, BibTeX or `gs`: install the requirements in [ENVIRONMENT.md](ENVIRONMENT.md).
 - Existing build directory or changed configuration: select new `FIN516_BUILD_DIR` and `FIN516_WORK_DIR` locations.
 - Missing stored input or changed numeric hash: restore the committed snapshot.
 - Different PDF pixels: compare TeX, font and Ghostscript versions and inspect `comparison.json`.
 - Missing cache or prediction in a run: inspect the failed task report under `work/failures/` and the upstream receipts.
-- A resumed run refuses changed source: use a fresh run root, or see "Resume after a fix" in [pipeline/FULL_RUN.md](pipeline/FULL_RUN.md).
+- A resumed run refuses changed source: the one-command runner requires the same immutable release. See the direct launcher’s source-adoption rules in [pipeline/FULL_RUN.md](pipeline/FULL_RUN.md).
 
 ## Updating the source inventory
 

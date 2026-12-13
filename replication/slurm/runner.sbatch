@@ -9,12 +9,10 @@
 #SBATCH --time=@TIME@
 set -eo pipefail
 export FIN516_PACKAGE_DIR=@PACKAGE_DIR@
-source "$FIN516_PACKAGE_DIR/slurm/runtime.sh"
-fin516_load_modules
 export FIN516_TASK_ID="${SLURM_ARRAY_TASK_ID:-0}"
 if [[ -n "${FIN516_TASKS_FILE:-}" ]]; then
     export FIN516_TASK_JSON
-    FIN516_TASK_JSON="$("${FIN516_BOOTSTRAP_PYTHON:-python3}" -c 'import json,os; tasks=json.load(open(os.environ["FIN516_TASKS_FILE"])); print(json.dumps(tasks[int(os.environ["FIN516_TASK_ID"])]))')"
+    FIN516_TASK_JSON="$("${FIN516_PYTHON:-python3}" -c 'import json,os; tasks=json.load(open(os.environ["FIN516_TASKS_FILE"])); print(json.dumps(tasks[int(os.environ["FIN516_TASK_ID"])]))')"
 fi
 export PYTHONUTF8=1
 export LC_ALL="${FIN516_LOCALE:-C.UTF-8}"

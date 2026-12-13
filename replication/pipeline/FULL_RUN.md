@@ -8,19 +8,13 @@ The replication README gives the quick start; this file is the detailed referenc
 
 From an immutable checkout of the integration release, with `RAW_ARCHIVES`
 pointing at the directory containing the raw archives (see the replication
-README for the layout), `NEW_RUN` naming a new scratch directory, and `FIN516_WHEELHOUSE` exported to the external verified
-wheel directory:
+README for the layout), `NEW_RUN` naming a new scratch directory, and a shared venv prepared with Python 3.13 and `pip install -r replication/requirements.txt`:
 
 ```bash
-python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" --max-running 8 --max-array-tasks 8 --prune
+/path/to/shared/venv/bin/python replication/pipeline/run.py --raw-root "$RAW_ARCHIVES" --run-root "$NEW_RUN" --max-running 8 --max-array-tasks 8 --prune
 ```
 
-The launcher loads `anaconda3/2025.12` inside each Slurm allocation, bootstraps
-the version-checked numerical stack and hash-pinned offline CPU torch wheels,
-then uses that interpreter for every numerical child. It lets Slurm select QOS
-unless `--qos` is explicitly supplied. The module's base packages remain part
-of the recorded environment contract; the venv uses system site packages and
-is not a portable container or independent proof of package isolation.
+The environment job checks the installed package versions and paper tools on the compute node. Use the shared venv's interpreter to invoke the direct launcher. Leave partition and QOS unset to use Slurm defaults.
 
 For a read-only plan, add `--dry-run`. No numerical work runs on the login node.
 Arrays come from actual task lists and are split into groups of `--max-array-tasks`
@@ -32,8 +26,8 @@ groups of one stage run side by side. `--group-mode chain` restores the old beha
 only the named stages. Per-array concurrency (`%N`) is derived from
 `--max-concurrent-jobs` (default 32) and `--max-concurrent-cpus` (default 80), see
 "Concurrency caps" below; `--max-running N` is an optional extra ceiling per array.
-A busy per-user submission limit (100 jobs, each array task counts) causes a visible
-30-second wait before the next submission. Selection, freezing, chronological catalogue
+A recognized submit-limit rejection causes a visible wait bounded by `--submit-limit-wait-seconds`.
+Selection, freezing, chronological catalogue
 construction and reducers are ordered explicitly. The launcher and task locks
 prevent two processes from owning the same run/task outputs.
 
@@ -144,7 +138,7 @@ unmeasured.
 
 These are development smoke costs, with source changes recorded in diagnostic
 receipts. Production runs require an immutable checkout. The public source tree
-contains no wheel binaries; download and hash-check the external wheelhouse
+contains no wheel binaries; install the pinned requirements into a shared venv
 before offline installation. Historical launcher merge commits retain wheel blobs,
 which is why this repository publishes a clean source snapshot.
 
@@ -154,7 +148,7 @@ completeness checks. General/tree and neural predictions passed 147 and 263
 owner checks, and 42 architecture/seed/stopping checks passed. All supported
 window stages completed. The sampled downstream root peak was 4.277 GB,
 excluding the data stage linked inputs; the final run-parent footprint was 5.687 GB,
-including reference snapshot, replay builds, wheelhouse and extra environment
+including reference snapshot, replay builds and extra environment
 checks. Those are diagnostic footprints, not full-run peak estimates.
 
 ## Disk and pruning
@@ -204,8 +198,8 @@ sufficient extra scratch space or a separately validated streaming-storage plan.
    children. Test deliberate forbidden reads. Environment variables alone are
    insufficient. Use fresh HOME/cache/temp directories within the new run.
 3. On a network-enabled host with Python 3.13, download the locked official
-   wheels using `pipeline/download_wheelhouse.py --wheelhouse EXTERNAL_DIRECTORY`;
-   export `FIN516_WHEELHOUSE` and transfer the verified directory if needed.
+   dependencies with `pip install -r replication/requirements.txt` in the shared venv;
+   Use the shared venv interpreter when invoking the launcher.
    Compute nodes lack outbound networking; installation itself is offline.
    Run the package/static/unit gates in Slurm; record the live quota/QOS and
    ensure storage can accommodate the prefix projection plus model and sensitivity caches.
@@ -455,8 +449,7 @@ in the delivered macros with identical text; every table file that the paper inp
 PDF the paper includes is identical after removing creation time, modification time and file ID (or has 0 changed
 pixels); the rebuilt PDF has the same page count, no text difference and 0 changed pixels. FAIL lists the exact items.
 It is informational: it is never merged with the tolerance policies (see
-`code/06_paper_assets/TOLERANCE_POLICY.md`), does not alter `compare_results.py`, and always exits 0 so that it
-cannot fail the stage. It covers only what the paper prints; literal numerals typed in the LaTeX sources are the same
+`code/06_paper_assets/TOLERANCE_POLICY.md`), does not alter `compare_results.py`, and preserves the result of the numerical comparison. The one-command monitor displays the paper-precision result when it publishes the rebuilt PDF. It covers only what the paper prints; literal numerals typed in the LaTeX sources are the same
 source on both sides, and pixel identity cannot see a sub-pixel change.
 `code/06_paper_assets/comparison_known_classes.json` is a machine-readable classification that the layer reads
 for reporting only: identity columns that contain a run path, a draw counter blank in the delivered file but filled in

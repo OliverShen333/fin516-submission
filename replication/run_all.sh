@@ -30,9 +30,6 @@ fi
 if [[ -n "$read_only" ]]; then
     exec python3 "$HERE/run_all.py" "${keep[@]}"
 fi
-if [[ -v FIN516_PYTHON && ! -v FIN516_PYTHON_MODULE ]]; then
-    export FIN516_PYTHON_MODULE=
-fi
 source "$HERE/slurm/runtime.sh"
 fin516_load_modules
 export FIN516_PYTHON="${FIN516_PYTHON:-python3}"
