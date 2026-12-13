@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Blank-environment acceptance run. Run on the login node.
 # Required environment: ACCEPT_BASE (working directory), ACCEPT_RAW (raw archives). See README.md.
-#   blank_run.sh preflight        verify release, wheelhouse, static grep, disk
+#   blank_run.sh preflight        verify release, virtual environment, static grep, disk
 #   blank_run.sh dry-run          sandboxed launcher dry-run (no submission)
 #   blank_run.sh launch [--resume] [extra run.py args]
 # The launcher itself runs inside the bubblewrap sandbox (job_wrapper.sh launcher);
@@ -11,7 +11,7 @@ ACC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE="${ACCEPT_BASE:?set ACCEPT_BASE to the acceptance working directory}"
 RELEASE="${ACCEPT_RELEASE:-$BASE/release}"
 RUN="${ACCEPT_RUN:-$BASE/run}"
-WHEEL="${ACCEPT_WHEELHOUSE:-$BASE/wheelhouse}"
+VENV="${ACCEPT_VENV:-$BASE/venv}"
 RAW="${ACCEPT_RAW:?set ACCEPT_RAW to the directory holding the raw archives}"
 HARNESS="${ACCEPT_HARNESS:-$BASE/harness}"
 DENY="${ACCEPT_DENY:-$BASE/deny/unreadable}"
@@ -31,24 +31,21 @@ preflight() {
   (cd "$RAW" && find . -type f | wc -l; du -sh .) | tee "$HARNESS/evidence/raw_inventory_summary.txt"
   (cd "$RAW" && find . -type l | head -3)
   echo "== quota"; checkquota | sed -n 3,4p
-  echo "== wheelhouse"; ls "$WHEEL" | wc -l
+  echo "== shared Python"; "$VENV/bin/python" "$RELEASE/replication/pipeline/environment_smoke.py" --versions-only
 }
 
 launcher_env() {
-  # Minimal environment; module system restored explicitly; nothing else inherited.
-  env -i HOME="$HARNESS/home-login" USER="$USER" LANG=C.UTF-8 PATH=/usr/bin:/bin BASH_ENV=/usr/share/Modules/init/bash \
-      ACCEPT_ACC="$ACC" ACCEPT_RELEASE="$RELEASE" ACCEPT_RUN="$RUN" ACCEPT_RAW="$RAW" ACCEPT_WHEEL="$WHEEL" ACCEPT_HARNESS="$HARNESS" ACCEPT_DENY="$DENY" \
+  # Match the launcher and compute environments to the prepared shared Python.
+  env -i HOME="$HARNESS/home-login" USER="$USER" LANG=C.UTF-8 PATH=/usr/bin:/bin \
+      ACCEPT_ACC="$ACC" ACCEPT_RELEASE="$RELEASE" ACCEPT_RUN="$RUN" ACCEPT_RAW="$RAW" ACCEPT_VENV="$VENV" ACCEPT_HARNESS="$HARNESS" ACCEPT_DENY="$DENY" \
       bash -c '
 set -eo pipefail
-source /usr/share/Modules/init/bash
-module purge
-module load anaconda3/2025.12
 set -u
 export PATH="$ACCEPT_ACC/bin:$PATH"
-export FIN516_WHEELHOUSE="$ACCEPT_WHEEL" FIN516_ACCEPT_DENY_FILE="$ACCEPT_DENY" FIN516_ACCEPT_HARNESS="$ACCEPT_HARNESS"
+export FIN516_RUNTIME_ROOT="$ACCEPT_VENV" FIN516_VENV_PYTHON="$ACCEPT_VENV/bin/python" FIN516_ACCEPT_DENY_FILE="$ACCEPT_DENY" FIN516_ACCEPT_HARNESS="$ACCEPT_HARNESS"
 export FIN516_RUN_ROOT="$ACCEPT_RUN" FIN516_PACKAGE_DIR="$ACCEPT_RELEASE/replication" FIN516_RAW_DIR="$ACCEPT_RAW"
 unset PYTHONPATH PYTHONHOME || true
-exec "$ACCEPT_ACC/job_wrapper.sh" launcher -- python "$ACCEPT_RELEASE/replication/pipeline/run.py" "$@"
+exec "$ACCEPT_ACC/job_wrapper.sh" launcher -- "$FIN516_VENV_PYTHON" "$ACCEPT_RELEASE/replication/pipeline/run.py" "$@"
 ' bash "$@"
 }
 
