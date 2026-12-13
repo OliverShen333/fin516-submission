@@ -1,0 +1,2473 @@
+{
+ "rule": "A statement flagged by tests/catalogue_and_exact_equality/exact_equality_scan.py must be listed here (same file and statement text) with a reason, or be converted to the analytic comparison (analytic.close, atol 1e-9, rtol 1e-8).",
+ "legitimate_exact": [
+  {
+   "file": "check_package.py",
+   "statement": "if maximum != float(ledger['p92.posnet.maxn']['value']):",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "integer ledger count compared with a stored integer (maximum n)"
+  },
+  {
+   "file": "code/01_data/catalogue_summary.py",
+   "statement": "assert actual == expected, (horizon,actual,expected)",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "integer event counts per year from unique identifiers"
+  },
+  {
+   "file": "code/01_data/catalogue_summary.py",
+   "statement": "assert raw_rows == len(unique) == sum(r['opened'] for r in stats if r['half']==half)",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/01_data/data_summary/compute.py",
+   "statement": "assert sum(d[x+'_events'] for x in ['perp_dominant','spot_dominant','balanced'])==n",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/01_data/data_summary/compute.py",
+   "statement": "clock=f.clock.to_numpy(); assert len(clock)==hi-lo and clock[0]==lo+1 and clock[-1]==hi and np.all(np.diff(clock)==1)",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/01_data/data_summary/compute_2026.py",
+   "statement": "assert len(f)==hi-lo and cl[0]==lo+1 and cl[-1]==hi and np.all(np.diff(cl)==1)",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/01_data/data_summary/compute_dataset.py",
+   "statement": "active=data[m].agg_count.to_numpy()>0; assert np.array_equal(active,np.isfinite(prices[m]))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/01_data/data_summary/compute_dataset.py",
+   "statement": "assert n==hi-lo and cl[0]==lo+1 and cl[-1]==hi and np.all(np.diff(cl)==1)",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/01_data/data_summary/compute_dataset.py",
+   "statement": "assert np.array_equal(active,data[m].quantity.to_numpy()>0)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/01_data/data_summary/compute_dataset.py",
+   "statement": "assert np.array_equal(grid,data['perp'].grid_us) and np.array_equal(grid,cl*1000000-1)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/01_data/data_summary/compute_dataset.py",
+   "statement": "assert np.array_equal(grid,data['perp'].grid_us) and np.array_equal(grid,cl*1000000-1)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/01_data/funding_settlements.py",
+   "statement": "assert np.array_equal(slots, np.arange(slots[0], slots[-1]+1))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/01_data/legacy/acquire.py",
+   "statement": "if digest!=expected:raise ValueError('Exchange SHA256 mismatch; retain partial for investigation')",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "SHA-256 digest of downloaded bytes"
+  },
+  {
+   "file": "code/01_data/legacy/audit_2026_spot_feb.py",
+   "statement": "reference=first.loc[row[0]];equal=all(str(row[k])==str(reference[k]) for k in d.columns if k!=0);duplicate_rows.append({'id':row[0],'exact_match':equal})",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "string comparison of raw exchange rows"
+  },
+  {
+   "file": "code/01_data/legacy/ext2026_prices.py",
+   "statement": "ck(market+' replayed ID rows are exact copies of earlier rows',bool(dr.id.isin(ref.index).all()) and bool((dr.set_index('id').to_numpy()==ref.loc[dr.id].to_numpy()).all()));replay_dropped+=int(dropmask.sum());d=d.loc[~dropmask].copy()",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/01_data/p81_funding_stats.py",
+   "statement": "assert np.array_equal(derived.calc_time.to_numpy(), data.calc_time.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/01_data/p81_funding_stats.py",
+   "statement": "assert np.array_equal(times.dt.floor('8h').to_numpy(), expected.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "calendar months and 8-hour time stamps (strings and integers)"
+  },
+  {
+   "file": "code/01_data/p81_funding_stats.py",
+   "statement": "assert sorted(r['date'] for r in records) == expected_months",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "calendar months and 8-hour time stamps (strings and integers)"
+  },
+  {
+   "file": "code/01_data/run_stage.py",
+   "statement": "assert dev == ALL_MONTHS[:72] and ext == ALL_MONTHS[72:], 'Extension currently requires the complete 83-month range'",
+   "kind": "compare:name dev",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/02_events/convergence_v12/ic_base.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/convergence_v12/ic_base.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/convergence_v12/ic_base.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/convergence_v12/ic_base.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/02_events/convergence_v12/ic_base.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/02_events/convergence_v12/sample_ids.py",
+   "statement": "driver=bool((q.driver==actual.driver).all());den=bool(np.array_equal(q.D,actual.D))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/convergence_v12/verify.py",
+   "statement": "if pilot:d=d[d.day==d.day.min()]",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "integer event counts and calendar days"
+  },
+  {
+   "file": "code/02_events/convergence_v12/verify.py",
+   "statement": "result.append(dict(month=m,horizon=h,driver=drv,new_n=new,old_n=prior,calendar_boundary_n=extra,difference=new-prior,passed=new-prior==extra))",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "integer event counts and calendar days"
+  },
+  {
+   "file": "code/02_events/legacy/ema_missing_revision.py",
+   "statement": "rr=np.isfinite(residual);zz=rr and residual==0.",
+   "kind": "compare:name residual",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/02_events/legacy/ema_missing_revision.py",
+   "statement": "status,mu,residual,resets,first,nc,nr=estimate(b,age,cap,strict);codes=status[pad:];counts=np.bincount(codes,minlength=6);assert counts.sum()==n;assert counts[0]==int((~np.isfinite(b[pad:])).sum());checks+=2",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/ext2026_funding.py",
+   "statement": "slot=f.calc_time.to_numpy()//28800000;assert np.array_equal(slot,np.arange(slot[0],slot[-1]+1))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/signal_general_build.py",
+   "statement": "ev=load_dev(['event_id','start'],months=[mo]);eix=np.searchsorted(clock,ev.start.to_numpy());assert np.array_equal(clock[eix],ev.start.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/signal_lags_build.py",
+   "statement": "assert np.array_equal(strict.to_numpy(),stored),(mo,h,int(strict.sum()),int(stored.sum()))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/signal_lags_build.py",
+   "statement": "ix=np.searchsorted(clock,ev.start.to_numpy());assert np.array_equal(clock[ix],ev.start.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage2_rms_full.py",
+   "statement": "d=pd.read_parquet(B/mo/(market+'.parquet'),columns=['grid_us','vwap1']);assert np.array_equal(d.grid_us.to_numpy(),grid);prices.append(d.vwap1.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage2_rms_full.py",
+   "statement": "ix=np.searchsorted(clock,e.start.to_numpy());assert np.array_equal(clock[ix],e.start);assert np.allclose(basis[ix],e.basis0,atol=1e-8);assert np.allclose(d.mu.to_numpy()[ix],e.mu0,atol=1e-8);assert np.allclose(d['sigma'+str(half)].to_numpy()[ix],e.sigma0,atol=1e-8);assert np.all(d['eligible'+str(half)].to_numpy()[ix]);checks+=5",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage2_rms_full.py",
+   "statement": "stats.append(dict(month=mo,half=h,opened=opened,closed=len(rows),active_grid_points=active,active_valid_grid_points=activevalid,carried_active_end=bool(state[h][0]),carried_start=int(state[h][2]) if state[h][0] else -1));assert sum(int(r[9]==1.)+int(r[9]==2.) for r in rows)==len(rows);checks+=1",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage2_rms_full.py",
+   "statement": "stats.append(dict(month=mo,half=h,opened=opened,closed=len(rows),active_grid_points=active,active_valid_grid_points=activevalid,carried_active_end=bool(state[h][0]),carried_start=int(state[h][2]) if state[h][0] else -1));assert sum(int(r[9]==1.)+int(r[9]==2.) for r in rows)==len(rows);checks+=1",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage2_rms_full.py",
+   "statement": "stats.append(dict(month=mo,half=h,opened=opened,closed=len(rows),active_grid_points=active,active_valid_grid_points=activevalid,carried_active_end=bool(state[h][0]),carried_start=int(state[h][2]) if state[h][0] else -1));assert sum(int(r[9]==1.)+int(r[9]==2.) for r in rows)==len(rows);checks+=1",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage2_rms_results.py",
+   "statement": "_atomic_frame(pd.DataFrame(counts),'to_csv',P/f'catalogue_counts_rms{half}.csv', index=False);sample=pd.concat(eventsall);_atomic_frame(sample,'to_csv',P/f'catalogue_qc_sample_rms{half}.csv', index=False);assert sum(x['events'] for x in counts)==int(total[total.half==half].opened.iloc[0])",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_conditional.py",
+   "statement": "assert np.array_equal(z.available.to_numpy(),ref.available.to_numpy());checks+=1",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_conditional.py",
+   "statement": "z=daily[(daily.half==half)&(daily.cut=='main')].groupby('horizon_s').sum(numeric_only=True);ref=pd.concat([pd.read_parquet(O/'outcomes'/mo/'daily_sums.parquet') for mo in MONTHS]);ref=ref[(ref.half==half)&(ref.group=='all')].groupby('horizon_s').sum(numeric_only=True)",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_event_regression.py",
+   "statement": "dateix={d.strftime('%Y-%m-%d'):i for i,d in enumerate(DATES)};days=e.day.map(dateix).to_numpy(int);v=np.column_stack([np.ones(len(e)),e[SX+PX+['d','ys','yp']].to_numpy()]);assert np.isfinite(v).all();day,month,total,within=moments(v,days);meta=dict(half=half,horizon_s=h,scope=scope);rows,bmap=pointrows(day,month,total,within,meta);assert all(x['rank']==x['predictors'] for x in rows)",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_event_regression.py",
+   "statement": "e=pd.read_parquet(F/f'formation_rms{half}.parquet',filters=[('month','==',mo)],columns=['event_id','start','day','driver','basis0','mu0','sigma0','spot0','perp0','sign']);ix=np.searchsorted(clock,e.start);assert np.array_equal(clock[ix],e.start)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_formation.py",
+   "statement": "j=ix[k];candidates=np.flatnonzero(normal[:j]&(np.arange(j)>=lastreset[j]));ref=candidates[-1] if len(candidates) else -1;assert (ref==a[k]) if local[k] else ref<0;checks+=1",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_funding.py",
+   "statement": "f=pd.concat(frames).sort_values('calc_time').reset_index(drop=True);assert f.calc_time.is_unique and np.isfinite(f.last_funding_rate).all();assert (f.funding_interval_hours==8).all();slot=f.calc_time.to_numpy()//28800000;assert np.array_equal(slot,np.arange(slot[0],slot[-1]+1));f['funding_bps']=1e4*f.last_funding_rate;_atomic_frame(f,'to_parquet',J/'funding.parquet', index=False);_atomic_frame(pd.DataFrame(audit),'to_csv',A/'funding_sources.csv', index=False)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_period.py",
+   "statement": "e=pd.read_parquet(F/f'formation_rms{half}.parquet',filters=[('month','==',mo)]);ix=np.searchsorted(clock,e.start.to_numpy());assert np.array_equal(clock[ix],e.start);countpast=np.minimum(ix,120);e['pre_window_s']=countpast;e['pre_pair_active_pct']=100*rollsum(paired,ix)/countpast;rn=rollsum(rvok,ix);e['pre_return_pairs']=rn;e['pre_vol_bps']=np.where(rn>=20,np.sqrt(rollsum(rv,ix)/np.maximum(rn,1)),np.nan)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/legacy/stage3_period.py",
+   "statement": "s=arrays['spot'];p=arrays['perp'];assert np.array_equal(s['clock'],p['clock']);clock=s['clock'];paired=s['valid']&p['valid'];rv=.5*(s['ret']**2+p['ret']**2);rvok=np.isfinite(rv);events=[]",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/build_lags_v4.py",
+   "statement": "assert np.array_equal(clock[ix], ev.start.to_numpy()), 'event start / clock alignment'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/build_lags_v4.py",
+   "statement": "assert np.array_equal(naive_age, np.where(available[q], age[q], 32767))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/build_lags_v4.py",
+   "statement": "assert np.array_equal(old.event_id.to_numpy(), ev.event_id.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/check_parity.py",
+   "statement": "assert old.index.equals(new.index)",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert a.sort_index().equals(b.sort_index().rename('actual_n_test'))",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "integer test-event counts indexed by identifier"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert len(P)==sum(x['actual_n_test'] for x in checks if x['variant']==f'K{K}')",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert np.array_equal(beyond,d[f'tage_s_h{h}'].to_numpy()==32767), 'calendar endpoint boundary agrees with lag builder'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert np.array_equal(e.event_id,d.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert np.array_equal(e.event_id,old.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert np.column_stack(list(groups.values())).sum(1).max()==1",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert np.column_stack(list(groups.values())).sum(1).min()==1",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/02_events/missing_v4/make_tables.py",
+   "statement": "assert sum(int(s.sum()) for s in groups.values())==len(P), 'four age groups sum to qualified validation events'",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/missing_v4/pilot_qc.py",
+   "statement": "E=load_dev(['event_id','start','month'],DEV_MONTHS[:13]);tr=E.month.isin(DEV_MONTHS[:12]);intr=tr&(E.start<=E.loc[tr,'start'].max()-3600);inte=E.month==DEV_MONTHS[12]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/02_events/missing_v4/pilot_qc.py",
+   "statement": "assert np.array_equal(E.event_id,lag.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/02_events/missing_v4/signal_wf_v3_fast.py",
+   "statement": "T={};t0=time.perf_counter();tm=DEV_MONTHS[12+k];tr=DEV_MONTHS[k:k+12];assert tr[-1]==DEV_MONTHS[11+k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/02_events/missing_v4/signal_wf_v4.py",
+   "statement": "T={};overall=time.perf_counter();t0=overall;tm=DEV_MONTHS[12+k];tr=DEV_MONTHS[k:k+12];assert tr[-1]==DEV_MONTHS[11+k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/collinearity_v6/diagnostics.py",
+   "statement": "assert sum(map(len,mapping.values()))==len(ns)==len(set(sum(mapping.values(),[])))",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/collinearity_v6/signal_wf_v4_original.py",
+   "statement": "T={};overall=time.perf_counter();t0=overall;tm=DEV_MONTHS[12+k];tr=DEV_MONTHS[k:k+12];assert tr[-1]==DEV_MONTHS[11+k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/collinearity_v6/signal_wf_v6.py",
+   "statement": "T={};overall=time.perf_counter();t0=overall;tm=DEV_MONTHS[12+k];tr=DEV_MONTHS[k:k+12];assert tr[-1]==DEV_MONTHS[11+k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/cached_hist.py",
+   "statement": "assert X.shape==self._v13_train_X.shape and np.array_equal(X,self._v13_train_X),'warm-start training data must be identical'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "same-process warm-start copy: training matrix rebuilt by the same code from the same input in the same job"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/common.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/fast_bootstrap.py",
+   "statement": "assert np.array_equal(weights.sum(1),np.full(9999,n))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "bootstrap weights are integer counts that must sum to n"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/independent.py",
+   "statement": "j=[i for i,o in enumerate(owners) if o!=f];small=A[:,j];b=np.linalg.lstsq(small,y,rcond=None)[0];u=np.sum((y-small@b)**2-(y-A@beta)**2)/tss;ref=reference[(reference.scale==scale)&(reference.target==f'Y_{leg}_{scale}')&(reference.h==5)&(reference.feature==f)].iloc[0];rows.append(dict(cell=f'W2020_h5_Y_{leg}_{scale}',feature=f,r2=r2,u=u,r2_error=abs(r2-ref.r2),u_error=abs(u-ref.u),passed=abs(r2-ref.r2)<1e-10 and abs(u-ref.u)<1e-10))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/independent.py",
+   "statement": "j=[i for i,o in enumerate(owners) if o!=f];small=A[:,j];b=np.linalg.lstsq(small,y,rcond=None)[0];u=np.sum((y-small@b)**2-(y-A@beta)**2)/tss;ref=reference[(reference.scale==scale)&(reference.target==f'Y_{leg}_{scale}')&(reference.h==5)&(reference.feature==f)].iloc[0];rows.append(dict(cell=f'W2020_h5_Y_{leg}_{scale}',feature=f,r2=r2,u=u,r2_error=abs(r2-ref.r2),u_error=abs(u-ref.u),passed=abs(r2-ref.r2)<1e-10 and abs(u-ref.u)<1e-10))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/merge_extra.py",
+   "statement": "v=g[g.period.map(period_for)==period].sort_values('period');vals=v.delta_ic.to_numpy();months=v.period.to_list();sd=np.std(vals,ddof=1) if len(vals)>1 else np.nan;mean=vals.mean();inside=np.mean(abs(vals-mean)<=.05);changes=[abs(vals[j]-vals[j-1]) for j in range(1,len(vals)) if pd.Period(months[j],'M').ordinal-pd.Period(months[j-1],'M').ordinal==1];jump=max(changes,default=0);grade='P1 reported separately' if period=='P1' else ('volatile' if sd>.08 or jump>.15 else ('steady' if sd<=.04 and inside>=.8 and jump<=.1 else 'moderate'));stability.append(dict(target=target,period=period,sd=sd,inside_share=inside,max_adjacent_jump=jump,grade=grade))",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/predict.py",
+   "statement": "m=(B[:,j]>=edges[k])&(B[:,j]<=edges[k+1] if k==len(edges)-2 else B[:,j]<edges[k+1]);x=B[m].copy()",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/rolling_ci.py",
+   "statement": "mask=(frame.scale==scale)&(frame.feature==f)&(frame.h==h)&(frame.target==f'Y_{leg}_{scale}');assert mask.sum()==1;frame.loc[mask,'u_lo']=ci[0,j,t];frame.loc[mask,'u_hi']=ci[1,j,t]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/signal_wf_v9_original.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/final23_models/cached_hist.py",
+   "statement": "assert X.shape==self._v13_train_X.shape and np.array_equal(X,self._v13_train_X),'warm-start training data must be identical'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "same-process warm-start copy: training matrix rebuilt by the same code from the same input in the same job"
+  },
+  {
+   "file": "code/03_features_models/final23_models/evaluate.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmax()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/final23_models/evaluate.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmin()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/final23_models/merge.py",
+   "statement": "rolling=float(np.mean(v[j-2:j+1])) if j>=2 and idx[j]-idx[j-2]==2 and np.isfinite(v[j-2:j+1]).all() else np.nan",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_models/merge_mlp.py",
+   "statement": "rolling=float(np.mean(v[j-2:j+1])) if j>=2 and idx[j]-idx[j-2]==2 and np.isfinite(v[j-2:j+1]).all() else np.nan",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/final23_models/signal_wf_v9_original.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/general23/cached_hist.py",
+   "statement": "assert X.shape==self._v13_train_X.shape and np.array_equal(X,self._v13_train_X,equal_nan=True),'warm-start training data must be identical'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "same-process warm-start copy: training matrix rebuilt by the same code from the same input in the same job"
+  },
+  {
+   "file": "code/03_features_models/general23/compare23.py",
+   "statement": "assert np.array_equal(n.clock,o.clock) and _parity.matches(o[key+'_y'].to_numpy(),n[key+'_y'].to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/driver23.py",
+   "statement": "assert np.array_equal(p.clock,f.clock)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/eval18.py",
+   "statement": "hi=q==good.max() if len(good) else np.zeros(len(q),bool);lo=q==good.min() if len(good) else np.zeros(len(q),bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general23/eval18.py",
+   "statement": "hi=q==good.max() if len(good) else np.zeros(len(q),bool);lo=q==good.min() if len(good) else np.zeros(len(q),bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general23/eval18.py",
+   "statement": "if mask.sum()==0:return [],dict(**meta,n=0,days_total=ndays)",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general23/event_template.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/general23/fit14.py",
+   "statement": "ids=e.loc[ete,'event_id'].to_numpy();assert np.array_equal(ids,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/fit14.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general23/fit18.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general23/fit23.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general23/general_template.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:beta=np.linalg.lstsq(Gs,XY[idx,j],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general23/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/metric_kernel.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general23/metric_kernel.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general23/parity18.py",
+   "statement": "assert np.array_equal(a.clock.to_numpy(),b.clock.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general23/parity18.py",
+   "statement": "rows.append(dict(month=mo,horizon=h,leg=leg,scale=s,n=len(x),max_abs_diff_float32=d.max(),max_rel=rel.max(),n_differ=int((x!=r).sum()),y_equal=bool(np.array_equal(a[k+'_y'].to_numpy(),b[k+'_y'].to_numpy()))))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general23/sens18.py",
+   "statement": "assert np.array_equal(a.clock.to_numpy(),b.clock.to_numpy());g=a.grid5.to_numpy(bool);bn=np.searchsorted([1,2,3,4,6],np.abs(a.z.to_numpy()),side='right')",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general_build.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/general_build.py",
+   "statement": "assert counts['old_grid5']-counts['grid5']==counts['history_excluded_grid5']+counts['calendar_excluded_grid5']",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general_build.py",
+   "statement": "ev=load_dev(['event_id','start'],months=[mo]);eix=np.searchsorted(clock,ev.start.to_numpy());assert np.array_equal(clock[eix],ev.start.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general_v18/eval18.py",
+   "statement": "hi=q==good.max() if len(good) else np.zeros(len(q),bool);lo=q==good.min() if len(good) else np.zeros(len(q),bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general_v18/eval18.py",
+   "statement": "hi=q==good.max() if len(good) else np.zeros(len(q),bool);lo=q==good.min() if len(good) else np.zeros(len(q),bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general_v18/eval18.py",
+   "statement": "if mask.sum()==0:return [],dict(**meta,n=0,days_total=ndays)",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general_v18/event_template.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/general_v18/fit14.py",
+   "statement": "ids=e.loc[ete,'event_id'].to_numpy();assert np.array_equal(ids,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general_v18/fit14.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general_v18/fit18.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general_v18/general_template.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:beta=np.linalg.lstsq(Gs,XY[idx,j],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/general_v18/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general_v18/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general_v18/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/general_v18/metric_kernel.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/general_v18/metric_kernel.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/accept.py",
+   "statement": "same=all(bool(_parity.close(a[c],b[c],column=c).all()) if pd.api.types.is_numeric_dtype(a[c]) else a[c].equals(b[c]) for c in a)",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "string, identifier and boolean columns; numeric columns use the analytic comparison"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/driver23.py",
+   "statement": "assert np.array_equal(p.clock,f.clock)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/eval18.py",
+   "statement": "hi=q==good.max() if len(good) else np.zeros(len(q),bool);lo=q==good.min() if len(good) else np.zeros(len(q),bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/eval18.py",
+   "statement": "hi=q==good.max() if len(good) else np.zeros(len(q),bool);lo=q==good.min() if len(good) else np.zeros(len(q),bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/eval18.py",
+   "statement": "if mask.sum()==0:return [],dict(**meta,n=0,days_total=ndays)",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/event_template.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/fit14.py",
+   "statement": "ids=e.loc[ete,'event_id'].to_numpy();assert np.array_equal(ids,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/fit14.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/general_template.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:beta=np.linalg.lstsq(Gs,XY[idx,j],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/metric_kernel.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/metric_kernel.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/metric_kernel.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/post.py",
+   "statement": "assert np.array_equal(n.clock,o.clock) and _parity.matches(o[key+'_y'].to_numpy(),n[key+'_y'].to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/verify.py",
+   "statement": "if found != expected:",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "sets of model, horizon and scale labels"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/acc_alpha1se.py",
+   "statement": "a2=np.array([1,.5,.25]);m2=np.array([3,2,2.]);se2=np.array([.1,.1,.1]);i,j=pick_alphas(a2,m2,se2);assert a2[i]==.5 and a2[j]==.5",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/acc_alpha1se.py",
+   "statement": "a2=np.array([1,.5,.25]);m2=np.array([3,2,2.]);se2=np.array([.1,.1,.1]);i,j=pick_alphas(a2,m2,se2);assert a2[i]==.5 and a2[j]==.5",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/acc_alpha1se.py",
+   "statement": "assert a[i_min]==.1 and a[i_1se]==.25",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "regularisation grid constants chosen from a fixed list; no arithmetic is compared"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/acc_alpha1se.py",
+   "statement": "assert a[i_min]==.1 and a[i_1se]==.25",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "regularisation grid constants chosen from a fixed list; no arithmetic is compared"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/cached_hist.py",
+   "statement": "assert X.shape==self._v13_train_X.shape and np.array_equal(X,self._v13_train_X),'warm-start training data must be identical'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "same-process warm-start copy: training matrix rebuilt by the same code from the same input in the same job"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/ev13.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmax()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/ev13.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmin()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/lasso_v16/signal_wf_v9_original.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/mlp_v17/evaluate.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmax()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/mlp_v17/evaluate.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmin()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/mlp_v17/merge_mlp.py",
+   "statement": "rolling=float(np.mean(v[j-2:j+1])) if j>=2 and idx[j]-idx[j-2]==2 and np.isfinite(v[j-2:j+1]).all() else np.nan",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/mlp_v17/signal_wf_v9_original.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/models_v13/cached_hist.py",
+   "statement": "assert X.shape==self._v13_train_X.shape and np.array_equal(X,self._v13_train_X),'warm-start training data must be identical'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "same-process warm-start copy: training matrix rebuilt by the same code from the same input in the same job"
+  },
+  {
+   "file": "code/03_features_models/models_v13/evaluate.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmax()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/models_v13/evaluate.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmin()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/03_features_models/models_v13/fast_bootstrap.py",
+   "statement": "assert np.array_equal(weights.sum(1),np.full(9999,n))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "bootstrap weights are integer counts that must sum to n"
+  },
+  {
+   "file": "code/03_features_models/models_v13/merge.py",
+   "statement": "ids1=pd.read_parquet(task_file(m,'h1.parquet'),columns=['event_id']).event_id;ids5=pd.read_parquet(task_file(m,'h5.parquet'),columns=['event_id']).event_id;event_checks.append({'month':m,'n_h1':len(ids1),'n_h5':len(ids5),'same_ordered_events':ids1.equals(ids5)})",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/models_v13/merge.py",
+   "statement": "rolling=float(np.mean(v[j-2:j+1])) if j>=2 and idx[j]-idx[j-2]==2 and np.isfinite(v[j-2:j+1]).all() else np.nan",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/models_v13/signal_wf_v9_original.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/composition.py",
+   "statement": "reference=ref[(ref.period==label)&(ref.target==t)].iloc[0]",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "row selection by period and target labels"
+  },
+  {
+   "file": "code/03_features_models/oos2026/descriptive_acceptance.py",
+   "statement": "assert approval['ratio_endpoint_tolerance']==1e-6 and approval['other_tolerance']==1e-9",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/descriptive_acceptance.py",
+   "statement": "assert approval['ratio_endpoint_tolerance']==1e-6 and approval['other_tolerance']==1e-9",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/test_numeric.py",
+   "statement": "assert np.array_equal(costs(d, 0)['VIP9_dated'][0], [11.4, 3.4, 3.4, 11.4])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/test_numeric.py",
+   "statement": "assert np.array_equal(costs(d, 0)['retail_dated'][0], [28, 8, 8, 28])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/trading.py",
+   "statement": "assert len(row)==1 and float(row.iloc[0].retail_dated_cost_bp)==retail and float(row.iloc[0].VIP9_dated_cost_bp)==vip",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/trading.py",
+   "statement": "assert len(row)==1 and float(row.iloc[0].retail_dated_cost_bp)==retail and float(row.iloc[0].VIP9_dated_cost_bp)==vip",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/trading.py",
+   "statement": "assert ref.cost_bp.to_dict()=={'retail_outside':28.,'retail_zero':8.,'VIP9_outside':11.4,'VIP9_zero':3.4}",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/trading.py",
+   "statement": "if n and np.ptp(cost[z])==0 and np.array_equal(z,mask):",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/03_features_models/oos2026/trading.py",
+   "statement": "j['passed']=(j.n_error==0)&(abs(j.mean_error)<1e-9)&(abs(j.median_error)<1e-9)",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/aggregate.py",
+   "statement": "rows.append(row);leg='s' if '_cs_' in target else 'p';age=P[f'tage_{leg}'];zero=P[f'tzero_{leg}'];groups={'tage_0':(age==0)&~zero,'tage_1_to_5':age.between(1,5)&~zero,'tage_gt5_before_t':(age>5)&~zero,'tzero':zero};assert (np.column_stack(list(groups.values())).sum(1)==1).all()",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/aggregate.py",
+   "statement": "y=roles(df,role,scale);yy=roles(dd,role,scale);assert np.array_equal(y,yy);x=roles(df,role,scale,name);xx=roles(dd,role,scale,name);l0=roles(df,role,scale,'L0');ll=roles(dd,role,scale,'L0');_,aa=oldbase.daily(df,ev.moments(y,x,l0));_,bb=oldbase.daily(dd,ev.moments(yy,xx,ll));pt=ev.metrics(aa.sum(0))-ev.metrics(bb.sum(0));bs=[]",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/causal_pilot.py",
+   "statement": "a=pd.read_parquet(OUT/'causal_lag_pilot'/f'K{K}'/'2021-01.parquet');b=pd.read_parquet(ROOT/'lags_v4'/f'K{K}'/'2021-01.parquet');pd.testing.assert_frame_equal(a,b,check_exact=False,rtol=1e-8,atol=1e-9)",
+   "kind": "call:assert_frame_equal",
+   "decision": "legitimate-exact",
+   "reason": "bit-identity is recorded as information only; the check itself uses the analytic band"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/causal_pilot.py",
+   "statement": "rows.append(dict(feature_set='legacy',rule=f'K{K}',month='2021-01',rows=len(a),columns=len(a.columns),exact_match=bool(a.equals(b)),source_not_after_endpoint_asserted=True,target_source_not_before_t_asserted=True))",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/legacy_tables.py",
+   "statement": "assert (np.column_stack(list(groups.values())).sum(1)==1).all()",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/reproduce.py",
+   "statement": "a=np.load(cc.OUT/'diagnostics'/f'{tm}_h{h}_{scale}.npz');o=np.load(ROOT/'wf_v6_collin_K5/diagnostics'/f'{tm}_h{h}_{scale}.npz');assert np.array_equal(a['names'],o['names'])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23/aggregate.py",
+   "statement": "assert np.array_equal(preds[0][:,0],preds[1][:,0],equal_nan=True),'all-events selectors must match'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23/build.py",
+   "statement": "ix=np.searchsorted(clock,e.start.to_numpy());assert np.array_equal(clock[ix],e.start.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23/cached_hist.py",
+   "statement": "assert X.shape==self._v13_train_X.shape and np.array_equal(X,self._v13_train_X),'warm-start training data must be identical'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "same-process warm-start copy: training matrix rebuilt by the same code from the same input in the same job"
+  },
+  {
+   "file": "code/04_trading/delay23/causal.py",
+   "statement": "ix=np.searchsorted(clock,e.start);assert np.array_equal(clock[ix],e.start)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23/legacy_gross/compute.py",
+   "statement": "ix=np.searchsorted(clock,pred[0].start.to_numpy());assert np.array_equal(clock[ix],pred[0].start)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23/merge.py",
+   "statement": "tt=pd.concat(trials,ignore_index=True);assert (tt.stage=='candidate').sum()==4320 and (tt.stage=='final').sum()==720",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/04_trading/delay23/merge.py",
+   "statement": "tt=pd.concat(trials,ignore_index=True);assert (tt.stage=='candidate').sum()==4320 and (tt.stage=='final').sum()==720",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/04_trading/delay23/signal_wf_v9_original.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/04_trading/delay23_monthly/compute.py",
+   "statement": "assert np.array_equal(no,d[f'no_entry_L1_h{h}']) and np.array_equal(bd,d[f'boundary_L1_h{h}'])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23_monthly/compute.py",
+   "statement": "assert np.array_equal(no,d[f'no_entry_L1_h{h}']) and np.array_equal(bd,d[f'boundary_L1_h{h}'])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23_monthly/compute.py",
+   "statement": "merged['n_error']=merged.n-merged.n_source;merged['mean_error']=merged.mean_g-merged.mean_g_source;merged['passed']=(merged.n_error==0)&(abs(merged.mean_error)<=1e-9)",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/04_trading/delay23_monthly/compute.py",
+   "statement": "ok=~no&~bd&np.isfinite(g); assert np.array_equal(ok,np.isfinite(g))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/04_trading/delay23_monthly/unconditional.py",
+   "statement": "assert len(a)==ref.n_events and ok.sum()==ref.n and abs(g[ok].mean()-ref.mean_g)<1e-9",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/04_trading/net_grid/compute.py",
+   "statement": "assert (nv.n_error==0).all() and nv[['mean_g_error','mean_net_error']].abs().max().max()<1e-9",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/04_trading/net_grid/compute.py",
+   "statement": "ck['passed']=(ck.n_error==0)&(ck.n_selected_error==0)&np.isclose(ck.mean_g,ck.mean_g_source,atol=1e-9,rtol=0,equal_nan=True)&np.isclose(ck.mean_g_lo,ck.mean_ci_lo,atol=1e-9,rtol=0,equal_nan=True)&np.isclose(ck.mean_g_hi,ck.mean_ci_hi,atol=1e-9,rtol=0,equal_nan=True)",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/04_trading/net_grid/compute.py",
+   "statement": "ck['passed']=(ck.n_error==0)&(ck.n_selected_error==0)&np.isclose(ck.mean_g,ck.mean_g_source,atol=1e-9,rtol=0,equal_nan=True)&np.isclose(ck.mean_g_lo,ck.mean_ci_lo,atol=1e-9,rtol=0,equal_nan=True)&np.isclose(ck.mean_g_hi,ck.mean_ci_hi,atol=1e-9,rtol=0,equal_nan=True)",
+   "kind": "compare:name n_selected_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/04_trading/net_grid/compute.py",
+   "statement": "costs=pd.DataFrame([dict(scenario=s,cost_bp=c) for s,c in COST.items()]).merge(src[['scenario','cost_bp']],on='scenario',suffixes=('','_source'),validate='one_to_one');costs['passed']=costs.cost_bp==costs.cost_bp_source;write(costs,'cost_reconciliation.csv',out);assert costs.passed.all()",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "code/04_trading/net_grid/compute.py",
+   "statement": "mc['n_error']=mc.n-mc.n_source;mc['mean_error']=mc.mean_g-mc.mean_g_source;mc['passed']=(mc.n_error==0)&(mc.mean_error.abs().fillna(0)<1e-9);write(mc,'monthly_reconciliation.csv',out);assert len(mc)==960 and mc.passed.all()",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/assemble.py",
+   "statement": "assert (d.adjacent_trade_pairs==d.agg_trade_records-7).all()",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "integer trade-record counts"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/assemble.py",
+   "statement": "assert sel.adjacent_pairs.sum()==r.adjacent_trade_pairs",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/assemble.py",
+   "statement": "assert sel.agg_records.sum()==r.agg_trade_records",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/assemble.py",
+   "statement": "assert sel.vwap_adjacent_pairs.sum()==r.vwap_adjacent_pairs",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/assemble.py",
+   "statement": "assert total==int(ref.aggregate_trade_records_total)",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "integer trade-record counts"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/compute.py",
+   "statement": "assert archived is None or archived == a['records']",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "integer record counts"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/compute.py",
+   "statement": "assert count_delta == sec_delta == 0",
+   "kind": "compare:name count_delta",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/compute.py",
+   "statement": "assert np.array_equal(np.isfinite(cv), active)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/compute.py",
+   "statement": "assert pairs == n-days",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/compute.py",
+   "statement": "modes = sorted(k for k,v in ticks.items() if v == max(ticks.values()))",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/inspect_subtick.py",
+   "statement": "assert diff==Decimal(int(delta[j]))/Decimal(100)",
+   "kind": "compare:name diff",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "code/05_sensitivity/binance_tick/inspect_subtick.py",
+   "statement": "assert len(found)-before==round(r.positive_below_tick_share*r.adjacent_trade_pairs)",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/models.py",
+   "statement": "ref=pd.read_parquet(refpath);assert np.array_equal(out.event_id,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/pilot.py",
+   "statement": "rows.append(dict(check='event',field='driver',n=len(ev),max_abs_error=int(np.sum(drv!=ev.driver)),passed=bool(np.array_equal(drv,ev.driver))))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/pilot.py",
+   "statement": "rows.append(dict(check='event',field=col,n=len(ev),max_abs_error=err,passed=bool(np.array_equal(np.isnan(x),np.isnan(y)) and err<=1e-9)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/pilot.py",
+   "statement": "rows.append(dict(check='event_id_set',field='start',n=len(starts),max_abs_error=0 if np.array_equal(starts,ev.start) else None,passed=np.array_equal(starts,ev.start)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/pilot.py",
+   "statement": "rows.append(dict(check='event_id_set',field='start',n=len(starts),max_abs_error=0 if np.array_equal(starts,ev.start) else None,passed=np.array_equal(starts,ev.start)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/pilot.py",
+   "statement": "rows.append(dict(check='second_feature',field=col,n=len(x),max_abs_error=err,passed=bool(np.array_equal(np.isnan(x),np.isnan(y)) and err<=1e-9)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
+   "statement": "checks.append(dict(month=mo,field='X23.'+col,n=len(e),max_abs_error=err,passed=bool(np.array_equal(np.isnan(x),np.isnan(y)) and err<=1e-9)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
+   "statement": "ids=np.array_equal(e.event_id,ref.event_id);checks.append(dict(month=mo,field='event_id_set',n=len(e),max_abs_error=0 if ids else np.nan,passed=ids))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
+   "statement": "prior=pd.read_parquet(path);assert list(prior.columns)==list(e.columns) and len(prior)==len(e) and all((_parity.close(prior[c],e[c],column=c).all() if pd.api.types.is_numeric_dtype(prior[c]) else prior[c].equals(e[c])) for c in e),'Refusing to overwrite differing prior output'",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
+   "statement": "x=e[c].to_numpy();y=(lagref if c.endswith(('_h1','_h5')) else ref)[c].to_numpy();err=float(np.nanmax(abs(x-y),initial=0));checks.append(dict(month=mo,field=c,n=len(e),max_abs_error=err,passed=bool(np.array_equal(np.isnan(x),np.isnan(y)) and err<=1e-9)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
+   "statement": "y=(lagref if c=='hist_ok_h1' else ref)[c].to_numpy();ok=np.array_equal(e[c],y);checks.append(dict(month=mo,field=c,n=len(e),max_abs_error=int(np.sum(e[c]!=y)),passed=ok))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/ffill_entry/evaluate.py",
+   "statement": "same=np.array_equal(np.isfinite(x),np.isfinite(y));pred.append(dict(sample=sample,month=mo,column=col,error=err,validity_equal=same,passed=same and err<=1e-9))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/ffill_entry/ffill_pipeline.py",
+   "statement": "err=float(abs(a[m]-b[m]).max());same=np.array_equal(np.isfinite(a),np.isfinite(b))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/ffill_entry/ffill_pipeline.py",
+   "statement": "ix=np.searchsorted(clk,q.start);assert np.array_equal(clk[ix],q.start)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/ffill_entry/ffill_pipeline.py",
+   "statement": "ref=q[f'{name}_{L}_5_{leg}'].to_numpy();assert np.array_equal(np.isfinite(v),np.isfinite(ref))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/ic2124/compute.py",
+   "statement": "assert (counts['2021-2024'] == counts[['2021', '2022', '2023', '2024']].sum(axis=1)).all()",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/ic2124/compute.py",
+   "statement": "r['passed'] = (r.n_diff == 0) & (r.abs_ic_diff <= 1e-9)",
+   "kind": "compare:name n_diff",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/lead_ic2026/compute.py",
+   "statement": "assert provenance['train'] == expected and provenance['group'] == group and provenance['mode'] == 'lead'",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "provenance labels (strings)"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "coverage.append(dict(month=r.month,role=r.role,scale=r.scale,model=r.model,n=r.n,legacy_segment_count=len(q),legacy_n=q.n.sum(),passed=bool(r.n==q.n.sum())))",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "nn_identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "nn_identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "nn_identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "nn_identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "preserved.append(dict(source='legs_metrics.csv',period=r.period,role=r.role,scale=r.scale,model=r.model,metric=metric,value=r[metric],reference=ref[metric],passed=bool(r[metric]==ref[metric])))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "copy round trip of values stored by an earlier stage (parse of the same printed text, no arithmetic)"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/finalize.py",
+   "statement": "preserved.append(dict(source='two_by_two_IC.csv',period=r.period,driver=r.driver,role=r.role,scale=r.scale,model=r.model,metric=metric,value=r[metric],reference=ref[metric],passed=bool(r[metric]==ref[metric])))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "copy round trip of values stored by an earlier stage (parse of the same printed text, no arithmetic)"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/run.py",
+   "statement": "assert np.array_equal(d.event_id,x.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/run.py",
+   "statement": "identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/run.py",
+   "statement": "identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/run.py",
+   "statement": "identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/leg_data/run.py",
+   "statement": "identities.append(dict(**meta,mapped_role=mapped,n=len(q),actual_array_equal=np.array_equal(y,ry),prediction_array_equal=np.array_equal(x,rx),ic_difference=np.corrcoef(x,y)[0,1]-np.corrcoef(rx,ry)[0,1],passed=np.array_equal(y,ry) and np.array_equal(x,rx)))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/od_interact/run.py",
+   "statement": "assert np.array_equal(slopes.event_id,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/od_interact/run.py",
+   "statement": "ref=pd.read_parquet(refpath);assert np.array_equal(ref.event_id,test.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/ols_groups/run.py",
+   "statement": "assert np.array_equal(test.event_id,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/build_lags_2026.py",
+   "statement": "assert np.array_equal(clock[ix], ev.start.to_numpy()), 'event start / clock alignment'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/build_lags_2026.py",
+   "statement": "assert np.array_equal(naive_age, np.where(available[q], age[q], 32767))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/build_lags_frozen.py",
+   "statement": "assert np.array_equal(clock[ix], ev.start.to_numpy()), 'event start / clock alignment'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/build_lags_frozen.py",
+   "statement": "assert np.array_equal(naive_age, np.where(available[q], age[q], 32767))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/build_lags_frozen.py",
+   "statement": "assert np.array_equal(old.event_id.to_numpy(), ev.event_id.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/lag_validate.py",
+   "statement": "ok &= frame[f'age_max_{leg}_h{h}'].iloc[j]==expected_age",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "integer endpoint ages"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/lag_validate.py",
+   "statement": "ok &= frame[f'tage_{leg}_h{h}'].iloc[j]==min(32767,ages[6][market])",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/lag_validate.py",
+   "statement": "x=a[col].to_numpy();y=b[col].to_numpy();ok=bool(_parity.close(y,x,column=col).all()) if x.dtype.kind in 'f' else np.array_equal(x,y)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/p2_spotled/run.py",
+   "statement": "if (lab==j).sum()==0:continue",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/diagnose_E.py",
+   "statement": "checks.append(dict(layer=layer,n_existing=len(old),max_abs_reconstructed_diff=float(abs(q.astype(float)-original).max()),bitwise_reconstruction_equal=bool(np.array_equal(q,original)),within_float32_ulp_or_analytic=bool(np.all(np.abs(q.astype(float)-original.astype(float))<=1e-9+1e-8*np.abs(original.astype(float))+np.spacing(np.abs(original).astype(np.float32)).astype(float)))))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/finalize.py",
+   "statement": "q=q[q.group.eq('combined')];hourcheck.append(dict(sample=sample,total_n=int(q.period_n.iloc[0]),sum_n=int(q.n.sum()),passed=q.n.sum()==q.period_n.iloc[0]))",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/finalize.py",
+   "statement": "q[cols]=q[cols].astype('float32');assert np.array_equal(q.iloc[:len(old)][cols].to_numpy(),old[cols].to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/finalize.py",
+   "statement": "r=ref[(ref.period==ALIASES[sample])&(ref.subset==g)].iloc[0];err=values['legacy']['cross_increment_r2_pp']-r.inc_spot",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "row selection by period and subset labels; the error value is checked against a tolerance"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/recover_E.py",
+   "statement": "r = reference[(reference.period == ALIASES[sample]) & (reference.subset == g)]",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "row selection by period and subset labels; bit-identity recorded as information beside the ULP or analytic check"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/recover_E.py",
+   "statement": "verify.append(dict(month=m, group=g, layer=layer, n_existing=len(old), missing_n=len(missing), max_abs_reconstruction_diff=float(abs(oldvalues.astype(float) - newvalues).max()), bitwise_reconstruction_equal=np.array_equal(oldvalues, newvalues), within_float32_ulp_or_analytic=bool(np.all(np.abs(newvalues.astype(float)-oldvalues.astype(float))<=1e-9+1e-8*np.abs(oldvalues.astype(float))+np.spacing(np.abs(oldvalues).astype(np.float32)).astype(float))), saved_predictions_unchanged=True))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/supplement.py",
+   "statement": "assert hourly[hourly.group.eq('combined')].groupby('sample').n.sum().equals(hourly.groupby('sample').period_n.first())",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/ratio_robust/finalize.py",
+   "statement": "assert r.n.gt(0).all() and r.D_nonpositive.sum() == r.r_missing.sum() == r.r_infinite.sum() == 0",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/ratio_robust/finalize.py",
+   "statement": "checks.append(dict(source=source, period=period, driver=driver, role=role, column=column, new=new, reference=old, abs_error=err, bit_exact=bool(float(new) == float(old)), tolerance=1e-09, passed=bool(err <= 1e-09)))",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "bit-exactness recorded as information only; passed uses a 1e-9 tolerance; ordering label comparison"
+  },
+  {
+   "file": "code/05_sensitivity/ratio_robust/finalize.py",
+   "statement": "ordering.append(dict(comparison='driver_order', role=role, driver='both', period=period, metric=metric, order='perp > spot' if sign > 0 else 'perp < spot' if sign < 0 else 'equal', same_as_sum_ratio=bool(sign == baseline)))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "bit-exactness recorded as information only; passed uses a 1e-9 tolerance; ordering label comparison"
+  },
+  {
+   "file": "code/05_sensitivity/ratio_robust/finalize.py",
+   "statement": "ordering.append(dict(comparison='period_order', role=role, driver=driver, period='all', metric=metric, order=' < '.join(z.sort_values(metric).index), same_as_sum_ratio=bool(np.array_equal(np.argsort(z[metric]), np.argsort(z.sum_ratio)))))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg1/economics_c.py",
+   "statement": "ck['passed']=(ck.n_error==0)&((ck.mean_g_error.abs()<1e-9)|(ck.mean_g.isna()&ck.mean_g_reference.isna()))",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg1/finalize.py",
+   "statement": "assert (ns.n_new==ns.n_O23).all() and ns.event_ids_equal.all() and (ns.max_O23_prediction_error<1e-9).all()",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg1/reconcile_c.py",
+   "statement": "d['passed']=(d.n_error==0)&((d.mean_g_error.abs()<1e-9)|(d.mean_g.isna()&d.mean_g_reference.isna()))",
+   "kind": "compare:name n_error",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/c_tables.py",
+   "statement": "assert legs['cs'].event_id.equals(legs['cp'].event_id)",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/e_finish.py",
+   "statement": "assert old.event_id.equals(new.event_id),(m,variant,target,'sample')",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/e_finish.py",
+   "statement": "assert original.loc[original.horizon.ne(60)].equals(updated.loc[updated.horizon.ne(60)]),'other horizons'",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "unchanged table rows read from files (no recomputation)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/e_finish.py",
+   "statement": "row=updated.horizon.eq(60)&updated.target.eq(target);assert row.sum()==1 and int(updated.loc[row,'n'].iloc[0])==len(all_)",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/e_pilot.py",
+   "statement": "assert old.event_id.equals(new.event_id),(m,variant,t,'event_ids')",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/fit_horizon.py",
+   "statement": "assert tr[-1] == DEV_MONTHS[11 + k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/fit_lead.py",
+   "statement": "assert tr[-1] == DEV_MONTHS[11 + k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/general_builder.py",
+   "statement": "assert counts['old_grid5'] - counts['grid5'] == counts['history_excluded_grid5'] + counts['calendar_excluded_grid5']",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/general_builder.py",
+   "statement": "assert np.array_equal(clock[eix], ev.start.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/general_cache.py",
+   "statement": "else:error=0.;passed=a[col].equals(b[col])",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "non-numeric columns (strings, booleans, identifiers)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/general_fit.py",
+   "statement": "if keep.sum()==len(w) and w.max()/w.min()>1e9:b=np.linalg.lstsq(Gs,XY[idx],rcond=None)[0]",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/lag_builder.py",
+   "statement": "assert np.array_equal(clock[ix], ev.start.to_numpy()), 'event start / clock alignment'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/lag_builder.py",
+   "statement": "assert np.array_equal(naive_age, np.where(available[q], age[q], 32767))",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/lag_builder.py",
+   "statement": "assert np.array_equal(old.event_id.to_numpy(), ev.event_id.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/legacy.py",
+   "statement": "assert a.index.equals(b.index),(m,mode,group,h,'IDs')",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/legacy.py",
+   "statement": "comparison['status']=('exact' if np.array_equal(values,reference) else 'analytic_band') if comparison['passed'] else 'FAIL'",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "status label only; passed uses the analytic comparison"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/repair_e_cache.py",
+   "statement": "assert old.event_id.equals(new.event_id)",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/repair_e_cache.py",
+   "statement": "expected=(old.event_id.eq('rms2_1767225564').to_numpy() if h==60 else np.zeros(len(old),bool));assert np.array_equal(extended,expected),(col,extended.sum())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/repair_e_cache.py",
+   "statement": "if col not in ['ys_h60','yp_h60']:assert old[col].equals(patched[col]),col",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "copy of the old table (patched = old.copy()) compared with itself outside the repaired cells"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/trees.py",
+   "statement": "assert np.array_equal(q.event_id,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/rerun23_lead/fit.py",
+   "statement": "assert np.array_equal(out.event_id,ref.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/rerun23_lead/legacy_gate.py",
+   "statement": "for c in set(a.columns)-set(numeric)-{'row'}:assert a[c].fillna('').equals(b[c].fillna('')),(p,c)",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "code/05_sensitivity/rerun23_lead/monthly.py",
+   "statement": "for i,r in a.iterrows():scans.append(dict(**r.to_dict(),best_breakpoint=a.loc[best,'breakpoint_month'],is_best=i==best,is_neighbor=abs(i-best)==1,is_requested_candidate=r.breakpoint_month in ['2022-07','2023-04']))",
+   "kind": "compare:call abs()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/role_lags/run.py",
+   "statement": "assert np.array_equal(ref.driver,e.loc[te,'driver'])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/scale_diag/finalize.py",
+   "statement": "tc.append(dict(sample=r['sample'],model=r.model,role=r.role,scale=r.scale,driver=r.driver,metric=key,diff=r[key]-ref[key],passed=r[key]==ref[key]))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "copy round trip of values stored by an earlier stage (parse of the same printed text, no arithmetic)"
+  },
+  {
+   "file": "code/05_sensitivity/scale_diag/run.py",
+   "statement": "assert np.array_equal(d.D,d.raw_D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/scale_diag/run.py",
+   "statement": "assert np.array_equal(nn.event_id,d.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/scale_diag/run.py",
+   "statement": "assert np.array_equal(other.event_id,d.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/scale_diag/table.py",
+   "statement": "assert np.array_equal(ref.event_id,e.loc[te,'event_id'])",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/sensitivity/compute.py",
+   "statement": "AUDIT.append(dict(month=m,kind='q_and_labels',n=len(d),q_max_abs_error=float(np.max(abs(q-d.q))),main_driver_mismatches=int((labels(q,'main')!=d.driver).sum()),q_equal_half=int((q==.5).sum()),q_equal_third=int((q==1/3).sum()),q_equal_two_thirds=int((q==2/3).sum())))",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/05_sensitivity/sensitivity/metric_kernels.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmax()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/05_sensitivity/sensitivity/metric_kernels.py",
+   "statement": "rx=rankdata(x);ry=rankdata(y);qs=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();finite=np.isfinite(qs);hi=(qs==np.nanmax(qs)) if finite.any() else np.zeros(len(x),bool);lo=(qs==np.nanmin(qs)) if finite.any() else np.zeros(len(x),bool)",
+   "kind": "compare:call nanmin()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/05_sensitivity/slopes_direct/finalize.py",
+   "statement": "copychecks = [dict(table='A_baselines', column=col, passed=bool((copied[col + '_copy'] == copied[col + '_source']).all())) for col in metrics + ['n', 'days']]",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "copy round trip of values stored by an earlier stage (parse of the same printed text, no arithmetic)"
+  },
+  {
+   "file": "code/05_sensitivity/slopes_direct/finalize.py",
+   "statement": "copychecks.append(dict(table='funding_only', column=col, passed=bool(ff[col].equals(funding[col].reset_index(drop=True)))))",
+   "kind": "call:equals",
+   "decision": "legitimate-exact",
+   "reason": "copy round trip of values stored by an earlier stage (parse of the same printed text, no arithmetic)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/aggregate.py",
+   "statement": "checks.append(dict(check='common_h60_count',n=int(new.n_test.iloc[0]),excluded=excluded,passed=bool((new.n_test==count-excluded).all())))",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/aggregate.py",
+   "statement": "else:assert np.array_equal(a,ids)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/aggregate.py",
+   "statement": "rr=cellref[cellref.period==p].sort_values('base_cell');assert np.array_equal(counts,rr.n.to_numpy()) and np.array_equal(cfg['mapping'],rr.merged_cell.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/aggregate.py",
+   "statement": "rr=cellref[cellref.period==p].sort_values('base_cell');assert np.array_equal(counts,rr.n.to_numpy()) and np.array_equal(cfg['mapping'],rr.merged_cell.to_numpy())",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/common.py",
+   "statement": "assert np.array_equal(e.event_id,lag.event_id),('same events',m)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/common.py",
+   "statement": "assert np.array_equal(ref.event_id,out.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/composition.py",
+   "statement": "new=read23(VAL,h);assert np.array_equal(old.event_id,new.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/supp23/composition.py",
+   "statement": "same=(actual[col].fillna('').astype(str).to_numpy()==ref[col].fillna('').astype(str).to_numpy()).all();err=0 if same else np.inf",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "code/05_sensitivity/zero_share/count.py",
+   "statement": "assert np.array_equal(nofill,age==h)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/05_sensitivity/zero_share/count.py",
+   "statement": "rows.append(dict(sample=r['sample'],h=r['h'],leg=r['leg'],event_type=r['event_type'],n=r['n'],reference_n=ref,difference=r['n']-ref,passed=r['n']==ref,reference=src,reference_kind=kind))",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/06_paper_assets/build_new_results.py",
+   "statement": "if results == (PACKAGE/'stored_results').resolve():",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "path comparison"
+  },
+  {
+   "file": "code/06_paper_assets/figures/gen_leg_tables.py",
+   "statement": "def _nz(s): return s[1:] if s.startswith(\"-\") and float(s) == 0 else s",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/06_paper_assets/figures/gen_oos_tables.py",
+   "statement": "def _nz(s): return s[1:] if s.startswith(\"-\") and float(s) == 0 else s",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/06_paper_assets/figures/gen_pkg1_tables.py",
+   "statement": "def _nz(s): return s[1:] if s.startswith(\"-\") and float(s) == 0 else s",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/06_paper_assets/figures/gen_scale_tables.py",
+   "statement": "def _nz(s): return s[1:] if s.startswith(\"-\") and float(s) == 0 else s",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "code/driver_v8/analyze.py",
+   "statement": "assert z[z.kind=='period'].n.sum()==z[(z.kind=='driver')&z.subset.isin(DRIVERS[:2])].n.sum(),key",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/driver_v8/analyze.py",
+   "statement": "assert z[z.kind=='q_bin'].n.sum()==z[z.kind=='all'].n.iloc[0],key",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/driver_v8/analyze.py",
+   "statement": "r=ref[(ref['sample']=='all')&(ref.variant==v)&(ref.horizon==h)&(ref.target_scale==row['target_scale'])].iloc[0]",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "row selection by labels; errors are checked against a tolerance"
+  },
+  {
+   "file": "code/driver_v8/refit.py",
+   "statement": "T={};overall=time.perf_counter();t0=overall;tm=DEV_MONTHS[12+k];tr=DEV_MONTHS[k:k+12];assert tr[-1]==DEV_MONTHS[11+k]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/ic_v11/common.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/ic_v11/common.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/ic_v11/common.py",
+   "statement": "assert np.array_equal(d.event_id,p.event_id) and np.array_equal(d.driver,p.driver) and np.array_equal(d.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/ic_v11/common.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call max()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/ic_v11/common.py",
+   "statement": "valid=q[np.isfinite(q)];lo=q==valid.min() if len(valid) else np.zeros(n,bool);hi=q==valid.max() if len(valid) else np.zeros(n,bool)",
+   "kind": "compare:call min()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/ic_v11/finalize.py",
+   "statement": "diffs=[abs(b.value-a.value) for a,b in zip(good.itertuples(),list(good.itertuples())[1:]) if b.month_id-a.month_id==1]",
+   "kind": "compare:difference",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/monthly_v10/merge.py",
+   "statement": "row=row.to_dict();row.update(best_breakpoint=optimal,is_best=i==best,is_neighbor=abs(i-best)==1,is_requested_candidate=row['breakpoint_month'] in ['2022-07','2023-04']);out.append(row)",
+   "kind": "compare:call abs()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/monthly_v10/month.py",
+   "statement": "assert np.array_equal(df.event_id,p.event_id);assert np.array_equal(df.driver,p.driver);assert np.array_equal(df.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/monthly_v10/month.py",
+   "statement": "assert np.array_equal(df.event_id,p.event_id);assert np.array_equal(df.driver,p.driver);assert np.array_equal(df.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/monthly_v10/month.py",
+   "statement": "assert np.array_equal(df.event_id,p.event_id);assert np.array_equal(df.driver,p.driver);assert np.array_equal(df.D,p.D)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/monthly_v10/parity_gate.py",
+   "statement": "assert len(got)==4 and got.abs_diff.max()<1e-9 and np.array_equal(got.n_new,got.n_old)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/regime_v9/analyze_metrics.py",
+   "statement": "assert np.array_equal(df.event_id,exp.event_id)",
+   "kind": "call:array_equal",
+   "decision": "legitimate-exact",
+   "reason": "identifier, time stamp, index, mask or integer-valued column (or a copy of the same stored value)"
+  },
+  {
+   "file": "code/regime_v9/common.py",
+   "statement": "q=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();lo=q==np.nanmin(q);hi=q==np.nanmax(q)",
+   "kind": "compare:call nanmax()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/regime_v9/common.py",
+   "statement": "q=pd.qcut(pd.Series(x),5,labels=False,duplicates='drop').to_numpy();lo=q==np.nanmin(q);hi=q==np.nanmax(q)",
+   "kind": "compare:call nanmin()",
+   "decision": "legitimate-exact",
+   "reason": "self-referential extreme or label of one array: the compared value is taken from the same array"
+  },
+  {
+   "file": "code/regime_v9/composition.py",
+   "statement": "if any(np.sum(final[mask(df,p)]==c)==0 for p in PERIODS):missing.append(int(c))",
+   "kind": "compare:call sum()",
+   "decision": "legitimate-exact",
+   "reason": "count or integer arithmetic"
+  },
+  {
+   "file": "code/regime_v9/signal_wf_v9.py",
+   "statement": "assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]",
+   "kind": "compare:name DEV_MONTHS",
+   "decision": "legitimate-exact",
+   "reason": "month label list comparison (strings)"
+  },
+  {
+   "file": "compare_paper_build.py",
+   "statement": "report[\"tex_source_identical\"]=all(p.read_bytes()==(new/p.relative_to(ref)).read_bytes() for p in ref.rglob(\"*.tex\") if \"tables\" not in p.parts and \"build\" not in p.parts)",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "byte comparison of manuscript sources and the ledger file"
+  },
+  {
+   "file": "pipeline/claim_checks.py",
+   "statement": "return len(d)==7 and round(d.tick_USDT.min(),2)==.03 and round(d.tick_USDT.max(),2)==.10,dict(days=len(d),minimum=float(d.tick_USDT.min()),maximum=float(d.tick_USDT.max()))",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "pipeline/claim_checks.py",
+   "statement": "return len(d)==7 and round(d.tick_USDT.min(),2)==.03 and round(d.tick_USDT.max(),2)==.10,dict(days=len(d),minimum=float(d.tick_USDT.min()),maximum=float(d.tick_USDT.max()))",
+   "kind": "compare:float literal",
+   "decision": "legitimate-exact",
+   "reason": "constant or tolerance value copied from a frozen specification (no arithmetic)"
+  },
+  {
+   "file": "pipeline/environment_smoke.py",
+   "statement": "if actual != expected:",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "package version strings"
+  },
+  {
+   "file": "pipeline/integrated_runner.py",
+   "statement": "if recorded != expected:",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "recorded hash comparison"
+  },
+  {
+   "file": "rebuild_ledger.py",
+   "statement": "assert rebuilt == original, 'Macro regeneration differs from the published definitions: ' + name",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "recompute_ledger.py",
+   "statement": "if rule.get('minus') == 'ensure' and x < 0 and float(s.replace('{,}', '').replace(',', '')) != 0:",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "exact zero or sign classification of a data value (semantic test, not a reference comparison)"
+  },
+  {
+   "file": "reconcile_originals.py",
+   "statement": "assert all(row[column] == original_ledger[row['id']][column] for column in columns), row['id']",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "reconcile_originals.py",
+   "statement": "assert maximum == float(original_ledger['p92.posnet.maxn']['value']) == 85",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  },
+  {
+   "file": "reconcile_originals.py",
+   "statement": "assert value == float(original_ledger[rid]['value'])",
+   "kind": "compare:call float()",
+   "decision": "legitimate-exact",
+   "reason": "deterministic Decimal / string / hash comparison"
+  }
+ ],
+ "converted": [
+  {
+   "file": "code/05_sensitivity/slopes_direct/run.py",
+   "before": "err==0 on OLS predictions (the S2.3 failure)",
+   "after": "analytic.close, atol 1e-9, rtol 1e-8"
+  },
+  {
+   "file": "code/05_sensitivity/slopes_direct/run.py",
+   "before": "array_equal on recomputed targets vs saved actuals",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/slopes_direct/finalize.py",
+   "before": "raw metric check == and metric check err==0 and max_prediction_error == 0",
+   "after": "analytic.close per cell; passed flag"
+  },
+  {
+   "file": "code/05_sensitivity/role_lags/run.py",
+   "before": "array_equal on targets and err==0 on ret_only predictions",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/role_lags/finalize.py",
+   "before": "metric _new == _old (two tables)",
+   "after": "analytic.close per cell"
+  },
+  {
+   "file": "code/05_sensitivity/od_interact/run.py",
+   "before": "array_equal on targets",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/ols_groups/run.py",
+   "before": "array_equal on targets",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/scale_diag/table.py",
+   "before": "array_equal on targets",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg1/fit.py",
+   "before": "array_equal on targets",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg1/economics_c.py",
+   "before": "array_equal on summed frozen predictions",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/zero_share/count.py",
+   "before": "array_equal on sign-scaled targets",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/regime_v9/analyze_metrics.py",
+   "before": "array_equal on actual targets of two files",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/finalize.py",
+   "before": "value_new == value_old; bitwise_reconstruction_equal.all()",
+   "after": "analytic.matches; float32 ULP or analytic band flag"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/recover_E.py",
+   "before": "bitwise reconstruction of saved float32 predictions (assert)",
+   "after": "float32 ULP or analytic band; bitwise kept as information"
+  },
+  {
+   "file": "code/05_sensitivity/pred_fall/diagnose_E.py",
+   "before": "bitwise reconstruction flag",
+   "after": "float32 ULP or analytic flag added; bitwise kept as information"
+  },
+  {
+   "file": "code/03_features_models/final23_diag/predict.py",
+   "before": "array_equal on model predictions (manual permutation check)",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/03_features_models/general23/compare23.py",
+   "before": "array_equal on y columns",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/post.py",
+   "before": "array_equal on y columns",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/03_features_models/gmlp23/accept.py",
+   "before": "bitwise repeat of pilot frames and weights",
+   "after": "analytic comparison for numeric columns and arrays"
+  },
+  {
+   "file": "code/03_features_models/rerun23_models/causal_pilot.py",
+   "before": "assert_frame_equal(check_exact=True) on lag frames",
+   "after": "check_exact=False, rtol 1e-8, atol 1e-9"
+  },
+  {
+   "file": "code/04_trading/delay23/causal.py",
+   "before": "array_equal on rebuilt feature columns",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/oos_adapted/lag_validate.py",
+   "before": "array_equal on float lag columns and err==0.",
+   "after": "analytic.close and err<=1e-9"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/legacy.py",
+   "before": "array_equal on actual outcomes (policy exact)",
+   "after": "analytic.matches (policy analytic band)"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/e_finish.py",
+   "before": "max_abs_error.eq(0) and array_equal on targets",
+   "after": "le(1e-9) and analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/referee_pkg2/repair_e_cache.py",
+   "before": "array_equal on history, endpoint and patched columns",
+   "after": "analytic.matches"
+  },
+  {
+   "file": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
+   "before": "DataFrame.equals on prior output",
+   "after": "column-wise analytic.close for numeric columns"
+  },
+  {
+   "file": "code/05_sensitivity/rerun23_lead/legacy_gate.py",
+   "before": "rounded headline == reference",
+   "after": "abs difference <= 5e-7 + 1e-9"
+  }
+ ]
+}

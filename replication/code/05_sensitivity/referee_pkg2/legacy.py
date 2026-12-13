@@ -5,9 +5,11 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import ast,os,sys,json,time
 from pathlib import Path
 import numpy as np,pandas as pd
+from prediction_parity import compare_prediction
 BASE=Path(_fin_config.resolve('repo', ''))
 ROOT=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1'))
 WORK=ROOT.parent/'wf_v34_referee_pkg2'
@@ -23,37 +25,24 @@ def read(path,*a,**kw):
  assert WORK not in p.parents or p.exists()
  return READ(p,*a,**kw)
 pd.read_parquet=read
-def fit(m,mode,group='all'):
+def fit(m,mode,group='all',horizons=None,layers=None,audit_hook=None):
  dest=WORK/mode/group/m;dest.mkdir(parents=True,exist_ok=True)
  if (dest/'DONE.json').exists():return
- source={'lead':'code/driver_v8/refit.py','panel':'code/regime_v9/signal_wf_v9.py','horizon':'code/missing_v4/signal_wf_v4.py','horizon_repaired':'code/missing_v4/signal_wf_v4.py'}[mode]
- src=(BASE/source).read_text()
- lines=src.splitlines()
- lines=[('OUT=ADAPTER_OUT;OUT.mkdir(exist_ok=True)' if line.startswith('OUTDIR=') else line) for line in lines]
- if mode=='horizon_repaired':lines=[line.replace('for h in HOR','for h in sorted(set(HOR+[1]))') if line.strip().startswith('lagc=') else line for line in lines]
- src='\n'.join(lines)
- # Dates and I/O only: the legacy feature/qualification/fitting bodies stay intact.
- tree=ast.parse(src)
- class Adapt(ast.NodeTransformer):
-  def visit_Assert(self,node):
-   text=ast.unparse(node.test)
-   return None if ('DEV_MONTHS ==' in text or '0 <= k < 60' in text or "'2025-12'" in text) else node
-  def visit_Assign(self,node):
-   if any(isinstance(t,ast.Name) and t.id=='k' for t in node.targets):return ast.copy_location(ast.Assign(targets=node.targets,value=ast.Constant(0)),node)
-   return self.generic_visit(node)
- tree=Adapt().visit(tree)
- tree.body=[n for n in tree.body if not (isinstance(n,ast.Expr) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=='main')]
- ns={'ADAPTER_OUT':dest}
- exec(compile(ast.fix_missing_locations(tree),source,'exec'),ns)
+ import importlib.util
+ source='horizon' if mode=='horizon_repaired' else mode
+ path=Path(__file__).with_name('fit_'+source+'.py')
+ spec=importlib.util.spec_from_file_location('ref2_fit_'+source,path)
+ fitter=importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(fitter)
+ ns=vars(fitter)
+ ns['OUT']=dest
  months=previous(m)+[m]
  def load(cols,months):return pd.concat([read(eventpath(mo),columns=cols) for mo in months],ignore_index=True)
  ns.update(DEV_MONTHS=months,load_dev=load,HOR=([60] if mode=='horizon_repaired' else [1,5,10,30,60] if mode=='horizon' else [1,5]),ONLY=({'B1s_own','B1s'} if mode=='lead' else {'FULL1s'}),DRIVER='' if group=='all' else group)
- # Original month end is the final calendar sample month, not end of the rolling test month.
- # Earlier months have no boundary truncation; November retains the frozen sample end.
- main_src=ast.unparse(next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main'))
- main_src=main_src.replace("pd.Period(DEV_MONTHS[-1], freq='M')", "pd.Period('2026-11' if ADAPTER_MONTH.startswith('2026') else '2025-12', freq='M')")
+ if horizons is not None:ns['HOR']=list(horizons)
+ if layers is not None:ns['ONLY']=None if layers=='all' else set(layers)
+ ns['AUDIT_HOOK']=audit_hook
  ns['ADAPTER_MONTH']=m
- exec(compile(main_src,source,'exec'),ns)
  ns['main']()
  (dest/'DONE.json').write_text(json.dumps({'month':m,'mode':mode,'group':group,'train':previous(m),'source':source,'job':os.environ['SLURM_JOB_ID']}))
 def check(m,mode,group):
@@ -65,9 +54,23 @@ def check(m,mode,group):
   assert a.index.equals(b.index),(m,mode,group,h,'IDs')
   cols=[c for c in a if c.startswith('Y_')]
   for c in cols:
-   err=float(np.max(np.abs(a[c].to_numpy(float)-b[c].to_numpy(float))))
-   checks.append(dict(month=m,mode=mode,group=group,h=h,column=c,max_abs_error=err,passed=err<=1e-9))
- pd.DataFrame(checks).to_csv(RESULT/'tables'/f'pilot_{mode}_{group}_{m}.csv',index=False)
+   values=a[c].to_numpy();reference=b[c].to_numpy()
+   comparison=compare_prediction(values,reference)
+   if c.endswith('_actual'):
+    comparison.update(policy='actual_outcomes_analytic_band',passed=bool(_parity.matches(reference,values)),ulp_only_pass=False)
+    comparison['status']=('exact' if np.array_equal(values,reference) else 'analytic_band') if comparison['passed'] else 'FAIL'
+   checks.append(dict(month=m,mode=mode,group=group,h=h,column=c,**comparison))
+ report=RESULT/'tables'/f'pilot_{mode}_{group}_{m}_float32_ulp_floor_v3'
+ pd.DataFrame(checks).to_csv(report.with_suffix('.csv'),index=False)
+ report.with_suffix('.json').write_text(json.dumps(dict(policy='float32_locked_fit_predictions_reference_ulp_or_analytic_floor',
+    columns=len(checks),exact_columns=sum(c['exact'] for c in checks),
+    ulp_only_columns=sum(c['ulp_only_pass'] for c in checks),
+    ulp_only_values=sum(c['ulp_only_values'] for c in checks),
+    absolute_floor_columns=sum(c['absolute_floor_pass'] for c in checks),
+    absolute_floor_values=sum(c['absolute_floor_values'] for c in checks),
+    floor_only_values=sum(c['floor_only_values'] for c in checks),
+    over_one_ulp_values=sum(c['over_one_ulp_values'] or 0 for c in checks),
+    failed_columns=sum(not c['passed'] for c in checks)),indent=2))
  assert all(c['passed'] for c in checks),checks
 if __name__=='__main__':
  assert os.environ.get('SLURM_JOB_ID')

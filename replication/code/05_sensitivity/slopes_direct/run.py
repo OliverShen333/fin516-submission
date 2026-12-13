@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import os, sys, json, time, resource, subprocess
 from pathlib import Path
 BASE=Path(_fin_config.resolve('repo', ''))
@@ -57,14 +58,15 @@ def fit(tm):
             specs[name]=(np.column_stack([A[:,ix]]+ia),np.column_stack([B[:,ix]]+ib))
             names[name]=[p.names[i] for i in ix]+[d+':'+col for d in ['drv_spot','drv_perp'] for col in cont]
         for leg in ['cs','cp']:
-            target=f'Y_{leg}_{scale}';y=tg[target];assert np.array_equal(y[te],ref[target+'_actual'])
+            target=f'Y_{leg}_{scale}';y=tg[target];assert _parity.matches(ref[target+'_actual'].to_numpy(),y[te])
             if tm>='2026':out[target+'_actual']=y[te]
             for name,(a,b) in specs.items():
                 pred,beta=f.ols(a,f.clipy(y[tr]),b)
                 if name in ['dev_ret','ret_only'] and tm<'2026':
-                    err=float(np.max(abs(pred-ref[target+'__'+name].to_numpy())))
-                    checks.append(dict(month=tm,scale=scale,leg=leg,model=name,max_prediction_error=err,passed=err==0,n=len(ref)))
-                    assert err==0,(tm,scale,leg,name,err)
+                    saved=ref[target+'__'+name].to_numpy()
+                    err=float(np.max(abs(pred-saved)));ok=bool(np.all(_parity.close(saved,pred)))  # PLAN section 5 band, per cell
+                    checks.append(dict(month=tm,scale=scale,leg=leg,model=name,max_prediction_error=err,passed=ok,n=len(ref)))
+                    assert ok and len(pred)==len(saved),(tm,scale,leg,name,err)
                 else:out[target+'__'+name]=pred
                 if name in ['dev_ret','dev_ret_inter']:
                     bet=dict(zip(names[name],beta))

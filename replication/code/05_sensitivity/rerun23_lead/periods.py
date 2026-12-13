@@ -8,7 +8,8 @@ from common import *
 import types,copy
 from ic_increment import evaluate as ic_evaluate
 def run(feature,h):
- assert (WORK/'checks/A_legacy_pass.json').exists();src=(BASE/'code/driver_v8/analyze.py').read_text().replace("OUT=BASE/'results/2026-12-02_driver_asymmetry'",f'OUT=Path({str(WORK/"legacy_A")!r})').replace("('diff',bs-bp)","('diff',bs-bp),('ratio',bs/bp)");mod=types.ModuleType('period_r2');exec(compile(src,'period_r2','exec'),mod.__dict__)
+ assert (WORK/'checks/A_legacy_pass.json').exists()
+ import lead_metrics as mod
  r2=[];levels=[];directions=[]
  for fitgroup,folder in [('all','wf_v4_K5'),('perp_dominant','wf_v8_perp_dom'),('spot_dominant','wf_v8_spot_dom')]:
   frames=[]

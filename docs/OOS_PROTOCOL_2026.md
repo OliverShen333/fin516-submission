@@ -6,4 +6,4 @@ Protocol A retrains each month using the preceding 12 months, with a 3,600-secon
 
 The descriptive follow-up was registered after the first signal/trading results were known. It should be described with that timing. A new rerun cannot recreate an untouched historical holdout or establish the original access order.
 
-The [pipeline guide](../replication/PIPELINE.md) documents the stage interfaces, preserved authorization checks and unresolved prerequisites. [Path A](../replication/README.md#path-a-rebuild-the-paper-from-stored-results) uses stored results and requires no new holdout evaluation. This summary records the completed evaluation; it is not a new preregistration.
+The [pipeline guide](../replication/PIPELINE.md) documents the stage interfaces, preserved authorization checks and prerequisites. [Path A](../replication/README.md#path-a-rebuild-the-paper-from-stored-results) uses stored results and requires no new holdout evaluation. This summary records the completed evaluation; it is not a new preregistration.

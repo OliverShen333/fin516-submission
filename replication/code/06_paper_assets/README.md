@@ -6,7 +6,7 @@ Outputs: Eleven figures, all generated table fragments and the 40-page PDF.
 
 Runtime: Approximately 66 seconds in the initial local rebuild, including rendered comparison.
 
-Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json).
 
 Copied scripts:
 

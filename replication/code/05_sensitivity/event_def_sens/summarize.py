@@ -8,7 +8,7 @@ import config as _fin_config
 import sys,os,json
 import pandas as pd
 import numpy as np
-from pipeline import BASE,ROOT,OUT,RES,MONTHS,VARIANTS,variant_root
+from event_def_pipeline import BASE,ROOT,OUT,RES,MONTHS,VARIANTS,variant_root
 SEED=20261553;REPS=9999
 PERIODS={'dev':('2021-01-01','2026-01-01'),'2026':('2026-01-01','2026-12-01'),'P1':('2021-01-01','2022-07-08'),'P2':('2022-07-08','2023-03-22'),'P3':('2023-03-22','2026-01-01'),'P3a':('2023-03-22','2024-01-01'),'P3b':('2024-01-01','2025-01-01'),'P3c':('2025-01-01','2026-01-01')}
 for boundary in ['2022-07-08','2023-03-22']:
@@ -47,7 +47,7 @@ def main(variant):
             a=daily(q,[q.D.to_numpy(),F,L]);fun=lambda z:np.stack([z[...,1]/z[...,0],z[...,2]/z[...,0],(z[...,1]-z[...,2])/z[...,0]],axis=-1);ci=bootstrap(a,fun);v=fun(a.sum(0))
             for j,stat in enumerate(['F_over_D','L_over_D','F_minus_L_over_D']):add(p,stat,v[j],len(q),ci[0,j],ci[1,j],True)
     parity=[]
-    ledger=pd.read_csv(BASE/'paper/ledger/ledger.csv',float_precision='round_trip').set_index('id')
+    legref=pd.read_csv(BASE/'results/2026-12-08_leg_data/tables/table2_legs_wide.csv',float_precision='round_trip',dtype={'sample':str})
     for p in ['dev','2026']:
         months=[m for m in MONTHS[12:] if (m<'2026')==(p=='dev')]
         e=pd.concat([pd.read_parquet(dest/'predictions'/f'{m}.parquet') for m in months],ignore_index=True);e=e[e.driver.ne('balanced')]
@@ -57,7 +57,7 @@ def main(variant):
             for j,model in enumerate(['T23','O23','T23_minus_O23']):
                 add(p,f'{leg}_{model}_ic',v[j],len(e),ci[0,j],ci[1,j],True)
                 if variant=='base' and model!='T23_minus_O23':
-                    id=f'p85.leg.{model}.{p if p=="dev" else "oos"}.bp.{leg}.ic';ref=float(ledger.loc[id,'value']);parity.append(dict(id=id,computed=v[j],reference=ref,delta=v[j]-ref,passed=abs(v[j]-ref)<=1e-9))
+                    id=f'{model}/{p}/{leg}';sample='2021-2025' if p=='dev' else '2026';ref=float(legref[legref.model.eq(model)&legref.scale.eq('bps')&legref['sample'].eq(sample)].iloc[0][leg+'_leg_ic']);parity.append(dict(id=id,computed=v[j],reference=ref,delta=v[j]-ref,passed=abs(v[j]-ref)<=1e-9))
     if parity:
         pd.DataFrame(parity).to_csv(RES/'tables/baseline_ic_parity.csv',index=False,float_format='%.17g');assert all(r['passed'] for r in parity),'BASELINE IC PARITY FAILED: stop and ask'
         ref=pd.read_csv(BASE/'results/2026-12-06_data_summary/summary_by_period.csv',float_precision='round_trip').set_index('period');descriptive=[]

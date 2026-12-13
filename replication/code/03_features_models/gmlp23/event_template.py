@@ -6,13 +6,14 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import os,sys,time,json,resource,numpy as np,pandas as pd
 sys.path.insert(0,_fin_config.resolve('legacy', 'scripts'))
 from scipy.stats import rankdata
 from signal_io import load_dev,DEV_MONTHS,ROOT
 PARITY=os.environ.get('WF_PARITY')=='1'
 LAGS=ROOT/os.environ.get('LAGS_DIR','lags_v4/K5')
-OUTDIR=os.environ.get('WF_OUT','wf_v9_K5S_'+os.environ.get('V9_MODE','roll'));OUT=ROOT/OUTDIR;OUT.mkdir(exist_ok=True)
+OUTDIR=os.environ.get('WF_OUT','wf_v9_K5S_'+os.environ.get('V9_MODE','roll'));OUT=ROOT/OUTDIR
 REQUIRED=['L0','DEV','DRV','DEV_DRV','B1s_own','B1s_oth','B1s','B1s_DRV','B1s_DEV','B1s_DEV_DRV','B1s_DEV_FORM','B1s_DEV_FORM_STATE','FULL1s','FULL1s_AGE','B_own','B','B_DEV_FORM_STATE_FUND']
 HOR=[int(x) for x in os.environ.get('V9_HORIZONS','1,5,60').split(',')]
 MODE=os.environ.get('V9_MODE','roll')
@@ -185,7 +186,7 @@ def main():
                         a=next(x for x in res if x['target']==target and x['layer']=='FULL1s')
                         b=next(x for x in res if x['target']==target and x['layer']=='B_DEV_FORM_STATE_FUND')
                         for c in ['oos_r2','sse','sst','r2_in','ic_in','ic_rank_in','ic','ic_rank']:
-                            assert np.isclose(a[c],b[c],atol=1e-9,rtol=0,equal_nan=True), ('h1 duplicate metric',target,c,a[c],b[c])
+                            assert (_parity.matches(a[c], b[c]) if c in ("sse", "sst") else np.isclose(a[c],b[c],atol=1e-9,rtol=0,equal_nan=True)), ('h1 duplicate metric',target,c,a[c],b[c])
             for c in preds:
                 if c.startswith('Y_'):preds[c]=preds[c].astype('float32')
             tw=time.perf_counter();preds.to_parquet(d/f'{tm}_h{h}_{rule}_preds.parquet',index=False,compression='zstd');th['write']+=time.perf_counter()-tw

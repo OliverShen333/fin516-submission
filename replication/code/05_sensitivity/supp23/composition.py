@@ -5,19 +5,13 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from common import *
 def namespace():
- ns=dict(np=np,pd=pd,Path=Path,json=json,os=os,sys=sys)
- tree=ast.parse((BASE/'code/regime_v9/common.py').read_text())
- for node in tree.body:
-  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id in ['PERIODS','TARGETS','PAIRS','REPS'] for t in node.targets):
-   exec(compile(ast.Module(body=[node],type_ignores=[]),'legacy_common','exec'),ns)
-  elif isinstance(node,ast.FunctionDef):exec(compile(ast.Module(body=[node],type_ignores=[]),'legacy_common','exec'),ns)
- for node in ast.parse((BASE/'code/regime_v9/composition.py').read_text()).body:
-  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='DRIVERS' for t in node.targets):exec(compile(ast.Module(body=[node],type_ignores=[]),'legacy_composition','exec'),ns)
-  elif isinstance(node,ast.FunctionDef) and node.name in ['basecells','part']:exec(compile(ast.Module(body=[node],type_ignores=[]),'legacy_composition','exec'),ns)
- ns.update(OUT=BASE/'results/2026-12-02_regime_variation',PARTS=BASE/'results/2026-12-02_regime_variation/parts')
- return ns
+ import composition_kernels as kernel
+ kernel.OUT=BASE/'results/2026-12-02_regime_variation'
+ kernel.PARTS=kernel.OUT/'parts'
+ return vars(kernel)
 def run(h):
  init();t0=time.perf_counter();ns=namespace();tg=ns['TARGETS'];saved={}
  cols=['event_id','day','D','driver','act_common']+[t+s for t in tg for s in ['_actual','_L0','_B1s','_FULL1s']]
@@ -31,7 +25,7 @@ def run(h):
  for col in ref:
   if pd.api.types.is_numeric_dtype(ref[col]):
    a=pd.to_numeric(actual[col]).to_numpy(float);b=ref[col].to_numpy(float)
-   same=np.allclose(a,b,atol=1e-9,rtol=0,equal_nan=True);finite=np.isfinite(a)&np.isfinite(b)
+   same=_parity.matches(actual[col],ref[col],column=col);finite=np.isfinite(a)&np.isfinite(b)
    err=float(np.max(abs(a[finite]-b[finite]),initial=0))
   else:
    same=(actual[col].fillna('').astype(str).to_numpy()==ref[col].fillna('').astype(str).to_numpy()).all();err=0 if same else np.inf

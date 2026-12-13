@@ -10,6 +10,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 import pickle
 def main():
  if '--partial' in sys.argv and (RESULT/'tables/acceptance_partial.csv').exists():
+  assert pd.read_csv(RESULT/'tables/acceptance_partial.csv').passed.all(),'existing partial acceptance contains failures'
   print('Existing partial acceptance evidence retained',flush=True);return
  rows=[]
  for p in sorted((OUT/'checks').glob('*_tree_acceptance.json')):
@@ -57,6 +58,7 @@ def main():
  for p in (OUT/'checks').glob('inputs_*.json'):
   obj=json.loads(p.read_text());inputs+=obj['months']
  rows.append(dict(model='no_2026_inputs',cell='all',passed=bool(inputs and max(inputs)<='2025-12')))
- df=pd.DataFrame(rows);df.to_csv(RESULT/'tables'/('acceptance_partial.csv' if '--partial' in sys.argv else 'acceptance.csv'),index=False)
+ df=pd.DataFrame(rows);write_csv(df,RESULT/'tables'/('acceptance_partial.csv' if '--partial' in sys.argv else 'acceptance.csv'),index=False)
  print(df.to_string(index=False),flush=True)
+ assert df.passed.all(),'model acceptance checks failed'
 if __name__=='__main__':main()

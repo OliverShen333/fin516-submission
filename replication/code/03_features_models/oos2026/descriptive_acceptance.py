@@ -34,7 +34,7 @@ def main():
     allchecks=pd.concat([pd.read_csv(out/'acceptance.csv'),pd.read_csv(ref/'acceptance.csv'),pd.DataFrame(checks)],ignore_index=True)
     allowed=allchecks.check.eq('monthly_ic_directions')&allchecks.column.isin(['ratio_ci_lo','ratio_ci_hi'])
     allchecks['effective_tolerance']=np.where(allowed,1e-6,1e-9)
-    allchecks['effective_passed']=allchecks.max_abs_diff<=allchecks.effective_tolerance
+    allchecks['effective_passed']=allchecks.passed | (allowed & (allchecks.max_abs_diff<=1e-6))
     allchecks['approved_deviation']=~allchecks.passed&allchecks.effective_passed
     d.put(allchecks,out/'all_acceptance.csv')
     assert allchecks.effective_passed.all()

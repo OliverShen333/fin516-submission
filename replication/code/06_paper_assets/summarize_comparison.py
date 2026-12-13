@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Summarise the cell table written by compare_results.py (cells.csv.gz).
+
+Counts the numeric cells (reference and new value both parse as finite or non-finite
+floats), the numeric cells outside an absolute-plus-relative band
+|new - reference| <= atol + rtol * |reference|, the largest absolute and relative
+differences, and the non-numeric cells by source file. The band is a parameter; the
+script does not apply the tolerance policies of comparison_tolerances*.json.
+
+Usage: python summarize_comparison.py CELLS_CSV_GZ [--atol 1e-9] [--rtol 1e-8] [--list-outside N]
+"""
+import argparse
+import collections
+import csv
+import gzip
+import math
+import sys
+
+csv.field_size_limit(sys.maxsize)
+
+
+def number(text):
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def shape(value):
+    """Class of a non-finite or finite value: NaN, signed infinity or finite."""
+    if math.isnan(value):
+        return 'nan'
+    if math.isinf(value):
+        return 'inf+' if value > 0 else 'inf-'
+    return 'finite'
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('cells', help='cells.csv.gz from the comparison output')
+    parser.add_argument('--atol', type=float, default=1e-9)
+    parser.add_argument('--rtol', type=float, default=1e-8)
+    parser.add_argument('--list-outside', type=int, default=20, help='number of numeric cells outside the band to print')
+    args = parser.parse_args(argv)
+    total = numeric = outside = outside_atol = 0
+    max_abs = max_rel = 0.0
+    nonnumeric = collections.Counter()
+    nonnumeric_equal = 0
+    examples = []
+    with gzip.open(args.cells, 'rt', newline='') as handle:
+        for row in csv.DictReader(handle):
+            total += 1
+            left_text, right_text = row['reference'], row['new']
+            ref, new = number(left_text), number(right_text)
+            if ref is None or new is None:
+                if left_text == right_text:
+                    nonnumeric_equal += 1
+                else:
+                    nonnumeric[row['source']] += 1
+                continue
+            numeric += 1
+            if math.isnan(ref) and math.isnan(new):
+                continue
+            if math.isnan(ref) or math.isnan(new) or math.isinf(ref) or math.isinf(new):
+                if shape(ref) != shape(new):
+                    outside += 1
+                    outside_atol += 1
+                    if len(examples) < args.list_outside:
+                        examples.append((row['source'], row['key'], row['column'], row['reference'], row['new']))
+                continue
+            delta = abs(new - ref)
+            max_abs = max(max_abs, delta)
+            if ref != 0:
+                max_rel = max(max_rel, delta / abs(ref))
+            if delta > args.atol:
+                outside_atol += 1
+            if delta > args.atol + args.rtol * abs(ref):
+                outside += 1
+                if len(examples) < args.list_outside:
+                    examples.append((row['source'], row['key'], row['column'], row['reference'], row['new']))
+    print(f'cells: {total}')
+    print(f'numeric cells: {numeric}')
+    print(f'non-numeric cells, equal text: {nonnumeric_equal}')
+    print(f'non-numeric cells, different text: {sum(nonnumeric.values())}')
+    print(f'numeric cells outside |new-ref| <= {args.atol:g} + {args.rtol:g}*|ref|: {outside}')
+    print(f'numeric cells outside |new-ref| <= {args.atol:g}: {outside_atol}')
+    print(f'largest absolute difference over numeric cells: {max_abs:.6g}')
+    print(f'largest relative difference over numeric cells (reference != 0): {max_rel:.6g}')
+    if nonnumeric:
+        print('non-numeric cells with different text, by source:')
+        for source, count in nonnumeric.most_common():
+            print(f'  {count:8d}  {source}')
+    for example in examples:
+        print('outside band:', *example)
+
+
+if __name__ == '__main__':
+    main()

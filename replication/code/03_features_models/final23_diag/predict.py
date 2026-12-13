@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from common import *
 from cached_hist import CachedHistGradientBoostingRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -127,7 +128,7 @@ def main():
            permrows.append(dict(month=tm,target=target,kind=kind,unit=unit,repeat=repeat,delta_r2=delta,delta_ic=dic,n=len(z),sst=np.sum((z-z.mean())**2)))
            if k==0 and target=='Y_cs_norm' and kind=='feature' and unit=='q' and repeat==0:
             manual=np.array([row.copy() for row in BB]);manual[:,js]=BB[order][:,js];ref=mod.predict(manual)*sd+mu
-            checks.append(dict(check='manual_permutation_q',target=target,max_abs_error=float(abs(ref-pv).max()),passed=bool(np.array_equal(ref,pv))))
+            checks.append(dict(check='manual_permutation_q',target=target,max_abs_error=float(abs(ref-pv).max()),passed=bool(_parity.matches(ref,pv))))
         if k in [0,59]:
          replica=HistGradientBoostingRegressor(**par).fit(A[:,idx],(y-mu)/sd);ref=replica.predict(B[:,idx])*sd+mu
          checks.append(dict(check='independent_tree_refit',target=target,max_abs_error=float(abs(ref-base).max()),passed=bool(np.max(abs(ref-base))<1e-10)))

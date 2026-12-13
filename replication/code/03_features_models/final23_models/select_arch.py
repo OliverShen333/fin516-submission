@@ -17,5 +17,5 @@ def main():
   t1=time.perf_counter();net,info=train_one(Xt,Yt,Xv,Yv,hidden,drop,wd,SEEDS[0])
   rows.append(dict(scale=scale,hidden='-'.join(map(str,hidden)),dropout=drop,weight_decay=wd,val_mse=info['best_val'],best_epoch=info['best_epoch'],epochs_run=info['epochs_run'],train_s=time.perf_counter()-t1,seed=SEEDS[0],horizon=5,n_train=len(Xt),n_val=len(Xv)));print(rows[-1],flush=True)
  d=pd.DataFrame(rows);best=int(d.val_mse.values.argmin());d['selected']=False;d.loc[best,'selected']=True
- (OUT/'selection').mkdir(exist_ok=True);path=OUT/'selection'/f'arch_{scale}.csv';assert not path.exists();d.to_csv(path,index=False);print('SELECTED',scale,d.iloc[best].to_dict(),'wall',time.perf_counter()-t0,flush=True)
+ (OUT/'selection').mkdir(exist_ok=True);path=OUT/'selection'/f'arch_{scale}.csv';assert not path.exists();write_csv(d,path,index=False);print('SELECTED',scale,d.iloc[best].to_dict(),'wall',time.perf_counter()-t0,flush=True)
 if __name__=='__main__':main()

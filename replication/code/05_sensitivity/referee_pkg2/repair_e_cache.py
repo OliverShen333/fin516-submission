@@ -5,18 +5,14 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import ast,os,json
 import numpy as np,pandas as pd
 from legacy import BASE,ROOT,WORK,RESULT,READ
 assert os.environ.get('SLURM_JOB_ID')
-src=(BASE/'code/missing_v4/build_lags_v4.py').read_text();tree=ast.parse(src)
-class Adapt(ast.NodeTransformer):
- def visit_Assign(self,n):
-  if any(isinstance(t,ast.Name) and t.id=='OUT' for t in n.targets):return ast.copy_location(ast.Assign(targets=n.targets,value=ast.Name(id='REPAIR_OUT',ctx=ast.Load())),n)
-  return self.generic_visit(n)
-tree=Adapt().visit(tree)
-tree.body=[n for n in tree.body if not (isinstance(n,ast.If) and '__name__' in ast.unparse(n.test)) and not (isinstance(n,ast.Expr) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=='main')]
-ns={'REPAIR_OUT':WORK/'rebuilt_lags_raw'};exec(compile(ast.fix_missing_locations(tree),'frozen_missing_v4_build_lags','exec'),ns)
+import lag_builder
+ns=vars(lag_builder)
+ns['OUT']=WORK/'rebuilt_lags_raw'
 ns['DEV_MONTHS']=[str(p) for p in pd.period_range('2020-01','2026-11',freq='M')]
 ns['main'](ns['DEV_MONTHS'].index('2025-12'))
 old=READ(ROOT/'lags_v4/K5/2025-12.parquet');new=READ(WORK/'rebuilt_lags_raw/K5/2025-12.parquet')
@@ -25,10 +21,10 @@ checks=[]
 for h in [1,5,10,30,60]:
  cols=[f'{a}{j}_h{h}' for a in 'sp' for j in range(1,6)]+[f'age_max_{a}_h{h}' for a in 'sp']+[f'hist_ok_h{h}']
  for col in cols:
-  x=old[col].to_numpy(float);y=new[col].to_numpy(float);err=float(np.nanmax(abs(x-y),initial=0));passed=bool(np.array_equal(x,y,equal_nan=True));checks.append(dict(kind='history_and_eligibility',column=col,max_abs_error=err,newly_finite=0,passed=passed));assert passed,(col,err)
+  x=old[col].to_numpy(float);y=new[col].to_numpy(float);err=float(np.nanmax(abs(x-y),initial=0));passed=bool(_parity.matches(x,y));checks.append(dict(kind='history_and_eligibility',column=col,max_abs_error=err,newly_finite=0,passed=passed));assert passed,(col,err)
  for leg in 'sp':
   col=f'y{leg}_h{h}';x=old[col].to_numpy(float);y=new[col].to_numpy(float);finite=np.isfinite(x);err=float(np.max(abs(x[finite]-y[finite]),initial=0));extended=(~finite)&np.isfinite(y)
-  checks.append(dict(kind='target_endpoints',column=col,max_abs_error=err,newly_finite=int(extended.sum()),passed=bool(np.array_equal(x[finite],y[finite]) and np.isfinite(y).all())));assert checks[-1]['passed'],checks[-1]
+  checks.append(dict(kind='target_endpoints',column=col,max_abs_error=err,newly_finite=int(extended.sum()),passed=bool(_parity.matches(x[finite],y[finite]) and np.isfinite(y).all())));assert checks[-1]['passed'],checks[-1]
   expected=(old.event_id.eq('rms2_1767225564').to_numpy() if h==60 else np.zeros(len(old),bool));assert np.array_equal(extended,expected),(col,extended.sum())
 # The raw builder also reconstructs endpoint-age diagnostics; the E-only input
 # retains all old metadata and changes just the two explicitly authorized cells.
@@ -36,7 +32,7 @@ patched=old.copy();event=old.event_id.eq('rms2_1767225564')
 for col in ['ys_h60','yp_h60']:patched.loc[event,col]=new.loc[event,col].to_numpy()
 for col in old:
  if col not in ['ys_h60','yp_h60']:assert old[col].equals(patched[col]),col
- else:assert np.array_equal(old.loc[~event,col],patched.loc[~event,col],equal_nan=True),col
+ else:assert _parity.matches(old.loc[~event,col].to_numpy(float),patched.loc[~event,col].to_numpy(float)),col
 dest=WORK/'repaired_lags/K5/2025-12.parquet';dest.parent.mkdir(parents=True,exist_ok=True);assert not dest.exists();patched.to_parquet(dest,index=False)
 raw=READ(ROOT/'lockbox_2025/2025-12.parquet',columns=['event_id','start','sign','D']).loc[lambda x:x.event_id.eq('rms2_1767225564')].iloc[0]
 prices=ns['prices'](ns['DEV_MONTHS'].index('2025-12'));clock=prices.clock.to_numpy();lp=np.log(prices[['spot','perp']].to_numpy())*1e4

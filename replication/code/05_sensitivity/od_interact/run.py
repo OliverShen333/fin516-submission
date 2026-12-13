@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from pathlib import Path
 import os, sys, json, time, resource, importlib.util, hashlib, ast
 import numpy as np
@@ -61,7 +62,7 @@ def fit(k):
     tg=f.targets(e,5);checks=[];audits=[];out={}
     mask=test.driver.isin(['spot_dominant','perp_dominant']).to_numpy();days,di=np.unique(test.day.astype(str).to_numpy()[mask],return_inverse=True);out['days']=days.astype('U10')
     for leg in ['cs','cp']:
-        target=f'Y_{leg}_norm';y=tg[target];assert np.array_equal(y[te],ref[target+'_actual']);cy=f.clipy(y[tr]);pred={}
+        target=f'Y_{leg}_norm';y=tg[target];assert _parity.matches(ref[target+'_actual'].to_numpy(),y[te]);cy=f.clipy(y[tr]);pred={}
         for model,a,b in [('O23',A,B),('O23_A',AA,BB)]:pred[model]=solve(a,cy,b,audits,model=model,leg=leg,driver='all')
         err=float(abs(pred['O23']-ref[target+'__frozen__O23']).max());assert err<1e-9,(tm,leg,err)
         checks.append(dict(month=tm,leg=leg,max_prediction_error=err,passed=err<1e-9))

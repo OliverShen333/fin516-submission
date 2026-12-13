@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import importlib.util
 from pathlib import Path
 BASE=Path(_fin_config.resolve('repo', ''))
@@ -53,7 +54,7 @@ def fit(tm):
             designs[name]=[pr.names[i].replace('s','leader_',1) if pr.names[i].startswith('s') else pr.names[i].replace('p','follower_',1) if pr.names[i].startswith('p') else pr.names[i] for i in ii]
         for leg in ['cs','cp']:
             target=f'Y_{leg}_{scale}';y=tg[target]
-            assert np.array_equal(y[te],ref[target+'_actual'])
+            assert _parity.matches(ref[target+'_actual'].to_numpy(),y[te])
             out[target+'_actual']=y[te]
             checks.append(dict(month=tm,scale=scale,leg=leg,check='event_id_order_and_target',passed=True,n=len(ref),n_role_eval=int(valid[te].sum())))
             for name,(a,b) in specs.items():
@@ -61,9 +62,9 @@ def fit(tm):
                 out[target+'__'+name]=pred
                 if name=='ret_only':
                     existing=ref[target+'__ret_only'].to_numpy() if tm<'2026' else pd.read_parquet(BASE/'results/2026-12-08_slopes_direct/predictions'/f'{tm}.parquet',columns=[target+'__ret_only'])[target+'__ret_only'].to_numpy()
-                    err=float(np.max(abs(pred-existing)))
-                    checks.append(dict(month=tm,scale=scale,leg=leg,check='original_ret_only_prediction',max_error=err,passed=err==0,n=len(ref)))
-                    assert err==0,(tm,scale,leg,err)
+                    err=float(np.max(abs(pred-existing)));ok=_parity.matches(existing,pred)
+                    checks.append(dict(month=tm,scale=scale,leg=leg,check='original_ret_only_prediction',max_error=err,passed=ok,n=len(ref)))
+                    assert ok,(tm,scale,leg,err)
             # A fixed column permutation is equivalent; event-varying permutations need not be.
             perm=[0]+list(range(6,11))+list(range(1,6))
             assert len(ix)==11

@@ -13,9 +13,9 @@ def a(k):
  b=finalbase('final23_eval');ev=evaluation(b)
  names=[s[0] for s in MODELS]
  # Preserve the registered metric and paired bootstrap, replacing only model labels.
- evsrc=(HOME/'code/models_v13/evaluate.py').read_text()
- evsrc=evsrc.replace('from common import *','from rrbase import *').replace("models=['M'+str(i) for i in range(8)]+(['H0','H1','H6','H7'] if h==5 else [])",'models='+repr(names)).replace("for scheme in ['frozen','rolling']:","for scheme in ['frozen']:").replace("role,scale,'M0'","role,scale,'O23'")
- exec(compile(evsrc,'final23_metric_reuse','exec'),ev.__dict__)
+ ev.EVALUATION_MODELS=names
+ ev.EVALUATION_SCHEMES=['frozen']
+ ev.EVALUATION_BASE='O23'
  oldroles=ev.role_arrays
  def roles(df,role,scale,model=None,scheme='frozen'):
   if role not in ['cs','cp']:return oldroles(df,role,scale,model,scheme)
@@ -45,8 +45,8 @@ def a(k):
   for role in ['cs','cp']:
    for scale in ['norm','bps']:lr+=ev.evaluate_cell(dd,h,period,'ALL',driver,role,scale,7)
   ld=pd.DataFrame(lr);ld['model']=ld.model.map({n:f'M{i}' for i,n in enumerate(names)});ld.insert(0,'feature_set','legacy');frame=pd.concat([frame,ld],ignore_index=True)
- frame.to_csv(OUT/'eval'/f'A_{k}.csv',index=False)
- pd.DataFrame(deltas).to_csv(OUT/'eval'/f'A_feature_delta_{k}.csv',index=False)
+ write_csv(frame,OUT/'eval'/f'A_{k}.csv',index=False)
+ write_csv(pd.DataFrame(deltas),OUT/'eval'/f'A_feature_delta_{k}.csv',index=False)
 
 def b(legacy=False):
  base=reuse(False,'legacy_Baggregate') if legacy else finalbase('final23_Baggregate');S=OUT/('legacy/B/sel' if legacy else 'final23/B/sel');sel=pickle.load(open(S/'sel2020.pkl','rb'));pc=[];cv=[];en=[];rolling=[];ev=[];selected=[]

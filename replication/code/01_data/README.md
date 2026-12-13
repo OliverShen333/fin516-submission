@@ -1,20 +1,25 @@
-# Public archives and descriptive inputs
+# Raw archives and data producers
 
-Inputs: Public Binance monthly ZIPs and CHECKSUM files, 2020-01 through 2026-11.
+Inputs are read-only Binance BTCUSDT aggregate-trade and funding ZIPs. Set
+`FIN516_RAW_DIR` (or `FIN516_RAW_ROOT`) to the directory containing `binance/`;
+set data, result and work roots to this run's writable locations. The
+reproduction adapter does not download archives or read historical caches.
 
-Outputs: Verified raw archives; one-second VWAP and descriptive summaries.
+The [data stage stage contract](../../pipeline/data_events_features.md) gives exact commands, schemas,
+dependencies, resource requests and bounded validation evidence. The launcher
+adapter is `run_stage.py`. All numerical commands run inside Slurm.
 
-Runtime: Minutes to hours per market-month; storage/I/O dependent.
+The stage includes raw inventory/checksums, daily raw-record counts,
+one-second prices, independent settled funding and summary statistics,
+unique catalogue summaries, raw-derived overview tables, fee scenarios from
+versioned documentary inputs, and the complete data-summary producers. Event
+and signal computation is under `../02_events/legacy`.
 
-Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+November 2026 spot can use a complete set of daily ZIPs when its monthly ZIP
+is absent. The supplied 2026 receipts distinguish physical archives from
+logical market-month inputs. Fee inputs are versioned exchange evidence and
+explicit scenario assumptions; raw trades cannot identify historical fees.
 
-Copied scripts:
-
-- `code/01_data/data_summary/compute.py`
-- `code/01_data/data_summary/compute_2026.py`
-- `code/01_data/data_summary/compute_dataset.py`
-- `code/01_data/legacy/acquire.py`
-- `code/01_data/legacy/all_month_prices.py`
-- `code/01_data/legacy/audit_2026_spot_feb.py`
-- `code/01_data/legacy/ext2026_prices.py`
-- `code/01_data/p81_funding_stats.py`
+The bounded raw-to-signal prefix, generated boundary fixtures and funding/fee
+arithmetic have been tested. A complete 83-month rebuild, real 2026 extension,
+and independent blank-environment acceptance remain integration requirements.

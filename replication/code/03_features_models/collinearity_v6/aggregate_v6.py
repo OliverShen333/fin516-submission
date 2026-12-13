@@ -5,6 +5,9 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 import os,sys,json,time
 from pathlib import Path
 import numpy as np
@@ -41,8 +44,8 @@ def part(h):
             ar,al,au=gain('B1s','ADD_'+g) if g!='RECENT1S' else [np.nan]*3
             verdict='This group contributes independently' if dr>=.10 and dl>0 else 'Other features cover the information in this group'
             rows.append(dict(h=h,target=target,scale=scale,group=g,drop_dR2_pp=dr,drop_ci_lo_pp=dl,drop_ci_hi_pp=du,add_to_B1s_dR2_pp=ar,add_ci_lo_pp=al,add_ci_hi_pp=au,judgement=verdict))
-    pd.DataFrame(rows).to_csv(TABLE/f'group_importance_h{h}.csv',index=False)
-    pd.DataFrame(pooled).to_csv(TABLE/f'pooled_r2_h{h}.csv',index=False)
+    atomic_csv(pd.DataFrame(rows), TABLE/f'group_importance_h{h}.csv',index=False)
+    atomic_csv(pd.DataFrame(pooled), TABLE/f'pooled_r2_h{h}.csv',index=False)
     (TABLE/f'aggregate_timing_h{h}.json').write_text(json.dumps({'wall_s':time.perf_counter()-t0,'months':MONTHS}))
 
 def merge():
@@ -70,7 +73,7 @@ def merge():
                 vm=np.nanmedian(vs,0);vmax=np.nanmax(vs,0)
             suffix='' if scale=='norm' else '_bps'
             matrix=pd.DataFrame(med,index=pd.MultiIndex.from_arrays([[scale]*len(ns),ns],names=['scale','feature']),columns=ns)
-            matrix.to_csv(TABLE/f'corr_matrix_median_h{h}{suffix}.csv')
+            atomic_csv(matrix, TABLE/f'corr_matrix_median_h{h}{suffix}.csv')
             for i,n in enumerate(ns):
                 valid=np.isfinite(cs[:,i,i]);vvalid=~np.isnan(vs[:,i]);vn=int(vvalid.sum())
                 vifs.append(dict(h=h,scale=scale,feature=n,vif_median=vm[i],vif_max=vmax[i],share_ge5=float((vs[vvalid,i]>=5).mean()) if vn else np.nan,share_ge10=float((vs[vvalid,i]>=10).mean()) if vn else np.nan,n_windows=vn,n_windows_nonconstant=int(valid.sum())))
@@ -79,12 +82,12 @@ def merge():
     for name,rows in [('corr_pairs',pairs),('vif_by_feature',vifs),('constant_columns',constants),('exact_duplicates',dups),('dependent_columns',deps),('condition_numbers',conds),('vif_lstsq_checks',checks),('group_column_assertions',groupcounts)]:
         frame=pd.DataFrame(rows)
         if frame.empty:frame=pd.DataFrame(columns=['h','scale','month','columns'])
-        frame.to_csv(TABLE/f'{name}.csv',index=False)
-    p=pd.DataFrame(pairs);p['abs_corr_median']=p.corr_median.abs();p.sort_values('abs_corr_median',ascending=False).groupby(['h','scale']).head(40).to_csv(TABLE/'corr_top40.csv',index=False)
-    p[p.share_abs_ge07>0].sort_values(['h','scale','abs_corr_median'],ascending=[True,True,False]).to_csv(TABLE/'corr_pairs_high_any.csv',index=False)
-    pd.DataFrame(countchecks).to_csv(TABLE/'group_count_checks.csv',index=False)
+        atomic_csv(frame, TABLE/f'{name}.csv',index=False)
+    p=pd.DataFrame(pairs);p['abs_corr_median']=p.corr_median.abs();atomic_csv(p.sort_values('abs_corr_median',ascending=False).groupby(['h','scale']).head(40), TABLE/'corr_top40.csv',index=False)
+    atomic_csv(p[p.share_abs_ge07>0].sort_values(['h','scale','abs_corr_median'],ascending=[True,True,False]), TABLE/'corr_pairs_high_any.csv',index=False)
+    atomic_csv(pd.DataFrame(countchecks), TABLE/'group_count_checks.csv',index=False)
     for name in ['group_importance','pooled_r2']:
-        pd.concat([pd.read_csv(TABLE/f'{name}_h{h}.csv') for h in [5,60]],ignore_index=True).to_csv(TABLE/f'{name}.csv',index=False)
+        atomic_csv(pd.concat([pd.read_csv(TABLE/f'{name}_h{h}.csv') for h in [5,60]],ignore_index=True), TABLE/f'{name}.csv',index=False)
     acceptance()
 
 def acceptance():
@@ -97,14 +100,14 @@ def acceptance():
             for _,r in z.iterrows():
                 for metric in ['n_train','n_test']+(['sse','sst','oos_r2'] if m=='2021-01' else []):
                     err=abs(r[metric+'_new']-r[metric+'_old']);tol=1e-9 if metric in ['sse','sst','oos_r2'] else 1
-                    rows.append(dict(check='monthly_'+metric,h=h,month=m,target=r.target,abs_error=err,tolerance=tol,passed=bool(err<tol)))
+                    rows.append(dict(check='monthly_'+metric,h=h,month=m,target=r.target,abs_error=err,tolerance=tol,passed=bool(_parity.matches(r[metric+'_new'],r[metric+'_old'],column=metric))))
     if len(MONTHS)==60:
         old=pd.read_csv(ROOT/'wf_v4_K5'/'summary'/'pooled_r2.csv');new=pd.read_csv(TABLE/'pooled_r2.csv')
         z=new[new.layer=='FULL1s'].merge(old[(old.layer=='FULL1s')&(old.rule=='main')],left_on=['h','target','layer'],right_on=['horizon','target','layer'],suffixes=('_new','_old'))
         assert len(z)==8
         for _,r in z.iterrows():
             err=abs(r.pooled_oos_r2_new-r.pooled_oos_r2_old);rows.append(dict(check='pooled_full',h=r.h,target=r.target,abs_error=err,tolerance=1e-6,passed=bool(err<1e-6)))
-    pd.DataFrame(rows).to_csv(TABLE/'acceptance_numeric.csv',index=False)
+    atomic_csv(pd.DataFrame(rows), TABLE/'acceptance_numeric.csv',index=False)
     checks=pd.read_csv(TABLE/'vif_lstsq_checks.csv');groups=pd.read_csv(TABLE/'group_column_assertions.csv');counts=pd.read_csv(TABLE/'group_count_checks.csv')
     report=['# ACCEPTANCE',f'Numerical checks: {len(rows)}, passed {sum(r["passed"] for r in rows)}.',f'Independent VIF checks: {len(checks)}, passed {int(checks["pass"].sum())}, max absolute error {checks.abs_error.max():.12g}.',f'Group drop assertions: {len(groups)}, passed {int(groups["pass"].sum())}.',f'Group feature count checks: {len(counts)}, passed {int(counts.passed.sum())}; full feature counts {sorted(counts.full_feature_count.unique().tolist())}, plus one global intercept.','See tables/acceptance_numeric.csv, vif_lstsq_checks.csv, group_column_assertions.csv, group_count_checks.csv.']
     (RESULT/'ACCEPTANCE.md').write_text('\n\n'.join(report)+'\n')

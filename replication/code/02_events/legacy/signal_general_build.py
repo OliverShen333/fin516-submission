@@ -7,10 +7,12 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import os,sys,json,numpy as np,pandas as pd
 from pathlib import Path
 from signal_io import load_dev,DEV_MONTHS
-R=Path(_fin_config.resolve('data', ''));D=R/'derived';O=D/'stage2_rms_full_v1';PR=D/'all_months_v1/prices';OUT=D/'general_dataset_v1';OUT.mkdir(exist_ok=True)
+R=Path(_fin_config.resolve('data', ''));D=R/'derived';O=D/'stage2_rms_full_v1';PR=D/'all_months_v1/prices';OUT=D/'general_dataset_v1';OUT.mkdir(parents=True,exist_ok=True)
 H=[1,5,10,30,60];EPS=1e-10;PAD=3600
 k=int(sys.argv[1]) if len(sys.argv)>1 else int(os.environ['SLURM_ARRAY_TASK_ID']);mo=DEV_MONTHS[k]
 def rd(path,cols):return pd.read_parquet(path,columns=cols)
@@ -70,5 +72,5 @@ out['funding_valid']=valid;out['funding_bps']=np.where(valid,fd.funding_bps.to_n
 # month label by start-1 (events table convention) and day
 out['day']=pd.to_datetime(out.clock-1,unit='s',utc=True).dt.strftime('%Y-%m-%d')
 ev_ids=dict(zip(ev.start.to_numpy(),ev.event_id.to_numpy()));out['event_id']=out.clock.map(ev_ids)
-out.to_parquet(OUT/f'{mo}.parquet',index=False)
+_atomic_frame(out,'to_parquet',OUT/f'{mo}.parquet', index=False)
 print('GENERAL',mo,len(out),int(out.grid5.sum()),int(out.event.sum()),flush=True)

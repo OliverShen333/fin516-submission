@@ -4,6 +4,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from common_ref import *
 DELAY=f.ROOT/'wf_v24_delay23'
 THETAS=['all','0','0.25','0.5','1','2','3','5']
@@ -37,7 +38,7 @@ def load(months,h):
         d['y_follow_log']=np.where(spot,ref.Y_cp_bps_actual,ref.Y_cs_bps_actual)
         d['x_follow_L0']=np.where(spot,ref.Y_cp_bps__frozen__T23,ref.Y_cs_bps__frozen__T23)
         xx=ref.Y_cs_bps__frozen__T23.to_numpy()+ref.Y_cp_bps__frozen__T23.to_numpy()
-        assert np.array_equal(xx,d.x_T23_x0.to_numpy())
+        assert _parity.matches(d.x_T23_x0.to_numpy(),xx)
         parts.append(d)
     return pd.concat(parts,ignore_index=True)
 

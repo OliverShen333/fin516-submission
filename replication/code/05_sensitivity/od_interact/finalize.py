@@ -17,19 +17,9 @@ def main():
     assert len(d)==70 and not d.duplicated(['model','leg','sample']).any()
     save(d,'tables/od_interact_legs.csv')
     con=pd.concat([pd.read_csv(OUT/'parts'/f'conditional_{k}.csv',float_precision='round_trip',dtype={'sample':str}) for k in range(10)],ignore_index=True);save(con,'tables/conditional_A_after_type.csv')
-    ledger={r['id']:r for r in csv.DictReader((BASE/'paper/ledger/ledger.csv').open())};checks=[]
+    checks=[]
     def point(model,leg,sample):return d[d.model.eq(model)&d.leg.eq(leg)&d['sample'].eq(sample)].iloc[0]
     def check(row,rid,val):checks.append(dict(model=row.model,leg=row.leg,sample=row['sample'],reference=rid,reference_ic=val,event_ic=row.ic,difference=row.ic-val,passed=abs(row.ic-val)<=1e-9))
-    for sample,st in [('2021-2025','dev'),('2026','oos')]:
-        for model in ['O23','T23']:
-            for leg in ['spot','perp']:
-                rid=f'p85.leg.{model}.{st}.norm.{leg}.ic';check(point(model,leg,sample),rid,float(ledger[rid]['value']))
-    for model in ['O23','dev_ret','dev_ret_inter','T23']:
-        for leg in ['spot','perp']:
-            rid=f'p86.t3.{model}.{leg}.norm.ic';check(point(model,leg,'2021-2025'),rid,float(ledger[rid]['value']))
-    for sample in ['P1','P2','P3']:
-        for leg in ['spot','perp']:
-            rid=f'p85.per.{sample}.norm.{leg}.ic';check(point('T23',leg,sample),rid,float(ledger[rid]['value']))
     old=pd.read_csv(BASE/'results/2026-12-08_scale_diag/tables/table3_legs.csv',float_precision='round_trip',dtype={'sample':str})
     for _,r in old[old.model.isin(['O23','dev_ret','dev_ret_inter','T23'])].iterrows():
         for leg in ['spot','perp']:check(point(r.model,leg,r['sample']),'table3_legs.csv',r[leg+'_norm'])

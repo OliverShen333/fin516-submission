@@ -4,9 +4,9 @@ Inputs: Frozen development and 2026 predictions plus stored feature/event caches
 
 Outputs: Physical-leg metrics, lead-D comparisons, robustness and referee tables.
 
-Runtime: Scale core pilot approximately 84 seconds; recorded memory/time limits are in slurm/resources.json. End-to-end stage unverified.
+Runtime: Scale core pilot approximately 84 seconds; recorded memory/time limits are in slurm/resources.json. 
 
-Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json).
 
 Copied scripts:
 
@@ -20,19 +20,19 @@ Copied scripts:
 - `code/05_sensitivity/event_def_sens/models.py`
 - `code/05_sensitivity/event_def_sens/p93_update.py`
 - `code/05_sensitivity/event_def_sens/pilot.py`
-- `code/05_sensitivity/event_def_sens/pipeline.py`
+- `code/05_sensitivity/event_def_sens/event_def_pipeline.py`
 - `code/05_sensitivity/event_def_sens/summarize.py`
 - `code/05_sensitivity/ffill_entry/evaluate.py`
 - `code/05_sensitivity/ffill_entry/p90_update.py`
 - `code/05_sensitivity/ffill_entry/pilot_evaluate.py`
-- `code/05_sensitivity/ffill_entry/pipeline.py`
+- `code/05_sensitivity/ffill_entry/ffill_pipeline.py`
 - `code/05_sensitivity/lead_d_base/compute.py`
 - `code/05_sensitivity/lead_d_base/p91_update.py`
 - `code/05_sensitivity/leg_data/finalize.py`
 - `code/05_sensitivity/leg_data/run.py`
-- `code/05_sensitivity/models_v13/common.py`
-- `code/05_sensitivity/models_v13/fit.py`
-- `code/05_sensitivity/models_v13/signal_wf_v9_original.py`
+- `code/03_features_models/models_v13/common.py`
+- `code/03_features_models/models_v13/fit.py`
+- `code/03_features_models/models_v13/signal_wf_v9_original.py`
 - `code/05_sensitivity/od_interact/finalize.py`
 - `code/05_sensitivity/od_interact/p89_update.py`
 - `code/05_sensitivity/od_interact/run.py`

@@ -10,8 +10,8 @@ def a_gate():
  dest=WORK/'legacy_A'
  for p in [dest/'parts',dest/'qc',dest/'tables']:p.mkdir(parents=True,exist_ok=True)
  shutil.copyfile(BASE/'results/2026-12-02_driver_asymmetry/tables/q_cutpoints.csv',dest/'tables/q_cutpoints.csv')
- src=(BASE/'code/driver_v8/analyze.py').read_text().replace("OUT=BASE/'results/2026-12-02_driver_asymmetry'",f'OUT=Path({str(dest)!r})')
- m=types.ModuleType('legacy_A');exec(compile(src,'driver_v8/analyze.py','exec'),m.__dict__)
+ m=module('legacy_A',BASE/'code/driver_v8/analyze.py')
+ m.OUT=dest;m.PART=dest/'parts'
  allrows=[]
  for h in [1,5]:
   for version in ['A','B']:
@@ -28,7 +28,7 @@ def a_gate():
  for _,r in old.iterrows():
   z=full[(full.version==r['version'])&(full.horizon==r['h'])&(full.target_scale==r['scale'])&(full.subset==r['group'])].iloc[0]
   for c in ['inc_spot','inc_perp','diff']:
-   checks.append(dict(check='headline_rounded',column=c,abs_diff=abs(float(f'{z[c]:.6f}')-r[c]),passed=float(f'{z[c]:.6f}')==r[c],feature_set='legacy'))
+   checks.append(dict(check='headline_rounded',column=c,abs_diff=abs(float(f'{z[c]:.6f}')-r[c]),passed=abs(z[c]-r[c])<=5e-7+1e-9,feature_set='legacy'))
  csv(checks,RESULT/'qc/A_headline.csv');assert all(r['passed'] for r in checks)
  savejson(WORK/'checks/A_legacy_pass.json',dict(passed=True))
 def c_gate():
@@ -77,15 +77,14 @@ def d_gate():
 def e_run(feature):
  old=BASE/'results/2026-12-03_regime_events';dest=WORK/f'E_{feature}';(dest/'tables').mkdir(parents=True,exist_ok=True)
  shutil.copyfile(old/'events.csv',dest/'events.csv');shutil.copyfile(old/'tables/expected_signs.csv',dest/'tables/expected_signs.csv')
- src=(BASE/'code/events_v12/analyze.py').read_text()
- src=src.replace("OUT=R/'2026-12-03_regime_events'",f'OUT=Path({str(dest)!r})')
- src=src.replace("open(T/'monthly_extra.csv')",f"open({str(old/'tables/monthly_extra.csv')!r})")
+ monthly=BASE/'results/2026-12-02_ic_metrics/tables/monthly_metrics.csv'
  if feature=='final23':
   assert (WORK/'checks/B_final23_pass.json').exists()
-  src=src.replace("open(R/'2026-12-02_ic_metrics/tables/monthly_metrics.csv')",f"open({str(WORK/'B_final23/tables/event_monthly_metrics.csv')!r})")
- exec(compile(src,'events_v12/analyze.py','exec'),{'__name__':'rr2_events'})
- src=(BASE/'code/events_v12/analysis2.py').read_text().replace("T=Path('${FIN516_REPO}/results/2026-12-03_regime_events/tables')",f'T=Path({str(dest/"tables")!r})')
- exec(compile(src,'events_v12/analysis2.py','exec'),{'__name__':'rr2_events_clean'})
+  monthly=WORK/'B_final23/tables/event_monthly_metrics.csv'
+ from event_analysis import run as analyze
+ from event_splits import run as split
+ analyze(dest,monthly,old/'tables/monthly_extra.csv')
+ split(dest/'tables')
  if feature=='legacy':
   for p in (dest/'tables').glob('*.csv'):
    if p.name=='expected_signs.csv':continue

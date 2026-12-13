@@ -19,6 +19,7 @@ args = parser.parse_args()
 CJK = re.compile(r'[\u2e80-\u2fff\u3040-\u30ff\u3100-\u312f\u31a0-\u31bf\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002fa1f]')
 PERSONAL = re.compile('/' + r'(?:home|scratch)/')
 errors = []
+subprocess.run([sys.executable, '-B', str(P / 'tests/frozen_sources_and_resume/test_frozen_sources.py')], check=True)
 docs = [ROOT / 'README.md', *sorted(p for p in (ROOT / 'docs').rglob('*') if p.is_file())]
 paths = [p for p in P.rglob('*') if p.is_file() and '_work' not in p.parts and '__pycache__' not in p.parts]
 FORBIDDEN = re.compile('trans' + 'lat|' + 'eng' + 'lish', re.I)
@@ -54,7 +55,7 @@ for p in paths + docs:
         import pyarrow.parquet as pq
         table = pq.read_table(p)
         s = str(table.schema) + str(table.to_pylist()) + str(table.schema.metadata)
-    elif p.suffix in ['.png','.zip']:
+    elif p.suffix in ['.png','.zip','.whl']:
         continue
     else:
         try:

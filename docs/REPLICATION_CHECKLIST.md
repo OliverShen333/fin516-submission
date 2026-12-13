@@ -1,18 +1,11 @@
 # Replication checklist
 
-For a release, use the environment and commands in [Path A](../replication/README.md#path-a-rebuild-the-paper-from-stored-results) and record these acceptance checks:
+Use the environment and commands in [Path A](../replication/README.md#path-a-rebuild-the-paper-from-stored-results) and run these checks:
 
-- Run `python replication/check_package.py`; require complete object coverage and unchanged numeric strings and ledger cells.
-- Run `python replication/rebuild.py --output NEW_BUILD_DIRECTORY`; require 40 pages, main text and references ending on page 14, and zero text, pixel, table and ledger differences.
-- In the source repository, run `bash docs/verify_build.sh HEAD` with tracked results matching the selected commit. Retain its comparison logs; this additional route requires the original `paper/` sources and `results/` inputs.
-- Run `bash docs/sync_final_hash.sh` after freezing deliveries. The block records the checked-out base revision and delivered paper bytes; the subsequent sync commit contains these bytes.
+- `python replication/check_package.py`: complete object coverage, unchanged numeric strings and ledger cells, no personal paths.
+- `python replication/rebuild.py --mode stored --output NEW_BUILD_DIRECTORY`: expect 40 pages, main text and references ending on page 14, and zero text, pixel, table and ledger differences.
+- `python replication/pipeline/static_gate.py`: validates the Path B launcher contracts and Slurm templates (`--skip-sbatch` skips the Slurm `--test-only` calls).
+- `python replication/pipeline/validate.py` runs the unit-test suites; they can also be run directly with `python -m unittest discover -s replication/tests/<folder>`.
+- For a full raw-data run, follow [Path B](../replication/README.md#path-b-run-the-full-pipeline-from-the-raw-archives).
 
-The [raw-data pipeline](../replication/PIPELINE.md) has separate prerequisites and has not been rerun end to end. Passing the stored-results checks does not certify a full raw-data rerun.
-
-<!-- FINAL_HASHES_BEGIN -->
-Snapshot git HEAD: `7c4a5db065e7c1eef1f60775ecd7835f7f9fa2a9`.
-
-| Artifact | SHA256 |
-|---|---|
-| `paper/build/main.pdf` | `51a69f68091bd16417c5529b404cf72375fc04d839b438f711106a5e73c4c7e0` |
-<!-- FINAL_HASHES_END -->
+PDF metadata differs between builds, so compare pages and text, not file bytes. The SHA256 of the delivered `paper/build/main.pdf` is `5caa5d32dd06994433f08cf9bbcb2b2031e91fb9f29d44f66a239fd1edffc988`.

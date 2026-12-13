@@ -8,4 +8,4 @@ import os,sys,subprocess
 from pathlib import Path
 k=sys.argv[1] if len(sys.argv)>1 else os.environ['SLURM_ARRAY_TASK_ID']
 for script,args in [('fit_trees.py',[k]),('fit_window.py',[k]),('eval_mlp.py',['month',k])]:
- subprocess.run([sys.executable,'-u',script]+args,check=True)
+ subprocess.run([sys.executable,'-u',str(Path(__file__).parent/script)]+args,check=True)

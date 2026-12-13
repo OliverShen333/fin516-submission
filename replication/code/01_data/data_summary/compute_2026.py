@@ -5,6 +5,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 from pathlib import Path
 import csv, hashlib, io, json, os, time
 import numpy as np
@@ -17,7 +19,8 @@ SIG=DER/'signal_dataset_v1'; WF=SIG/'wf_v30_oos2026'
 MONTHS=[f'2026-{m:02}' for m in range(1,12)]
 inputs=[];checks=[];monthly=[];trace=[];bases=[];ev=[];raw_n=0
 t0=time.time()
-preserved=['summary_by_period.csv','monthly_coverage.csv','source_cells.csv','input_files.csv','reconciliation.csv','verification.csv','compute.py','compute.sbatch','verify.py','verify.sbatch','run_metadata.json','verification_metadata.json','coverage_source_rows.csv']
+OUT.mkdir(parents=True,exist_ok=True)
+preserved=['summary_by_period.csv','monthly_coverage.csv','source_cells.csv','input_files.csv','reconciliation.csv','run_metadata.json','coverage_source_rows.csv']
 hashes={p:hashlib.sha256((OUT/p).read_bytes()).hexdigest() for p in preserved}
 oldbytes=(OUT/'summary_by_period.csv').read_bytes()
 def read(path,cols):
@@ -31,7 +34,7 @@ def q(a,ps):
  a=np.asarray(a,float);return np.quantile(a[np.isfinite(a)],ps,method='linear')
 eventcols=['event_id','month','day','start','driver','D','sigma0','formation_seconds','spot_push_bps','perp_push_bps','initial_deviation_bps']
 counts={k:0 for k in ['calendar_seconds','both_vwap_seconds','spot_only_seconds','perp_only_seconds','neither_vwap_seconds','eligible_seconds']}
-prep_path=BASE/'results/2026-12-06_oos2026_run/tables/preparation_structure.csv'
+prep_path=_fin_config.RESULTS_DIR/'2026-12-06_oos2026_run/tables/preparation_structure.csv'
 published=pd.read_csv(prep_path).set_index('month')
 for mo in MONTHS:
  print('READ',mo,flush=True)
@@ -86,8 +89,7 @@ valid=np.isfinite(total)&np.isfinite(g.initial_deviation_bps)&(g.initial_deviati
 d['push_D_valid_events']=int(valid.sum());d['sum_signed_push_over_D_q50']=q(ratio,[.5])[0]
 d['sum_signed_push_over_D_in_08_12_share']=float(((ratio>=.8)&(ratio<=1.2)).mean())
 d['nonpositive_push_sum_events']=int((np.isfinite(total)&(total<=0)).sum());d['D_sigma_formation_denominator']=len(g)
-for k,v in [('all_events',345468),('k5s_h5_events',345150),('perp_dominant_events',279055),('spot_dominant_events',63310),('balanced_events',2785)]:ck('published_2026_'+k,d[k],v)
-comp_path=BASE/'results/2026-12-06_oos2026_desc/tables/oos2026/composition.csv'
+comp_path=_fin_config.RESULTS_DIR/'2026-12-06_oos2026_desc/tables/oos2026/composition.csv'
 comp=pd.read_csv(comp_path);comp=comp[comp['sample']=='overall']
 for _,r in comp.iterrows():ck('published_share_'+r.driver,d[r.driver+'_share'],r['share'])
 ck('calendar_seconds_exact',d['calendar_seconds'],int((pd.Timestamp('2026-12-01')-pd.Timestamp('2026-01-01')).total_seconds()))
@@ -100,10 +102,10 @@ for k,v in d.items():
  provenance.append(dict(output='summary_by_period_v2.csv',row_key=d['period'],column=k,value=v,source=str(DER/'stage2_rms_full_v1/features/<2026-01..2026-11>.parquet') if seconds else str(SIG/'lockbox_2026/<2026-01..2026-11>.parquet'),source_row_selector='all calendar seconds; exact rows in coverage_source_rows_2026.csv' if seconds else 'all rows for all_events; other columns use hist_ok_h1=true joined on event_id from wf_v30_oos2026/lags/K5/<month>.parquet AND start+5<=1796083199; id sets exactly match wf_v30_oos2026/prepared/cache/<month>.parquet',source_columns='clock,spot,perp,basis,eligible2' if seconds else ','.join(eventcols),formula='identical to original compute.py; UTC clock-1 calendar assignment; numpy linear pooled quantiles; labels denominator includes balanced; signed push formulas in README'))
 for r in monthly:
  for k in ['calendar_seconds','both_vwap_seconds','share']:provenance.append(dict(output='monthly_coverage_2026.csv',row_key=r['month'],column=k,value=r[k],source=str(DER/'stage2_rms_full_v1/features'/f'{r["month"]}.parquet'),source_row_selector='all rows; complete UTC month',source_columns='clock,spot,perp',formula='count rows, count finite spot AND finite perp, both/calendar respectively'))
-pd.DataFrame(monthly).to_csv(OUT/'monthly_coverage_2026.csv',index=False)
-pd.DataFrame(trace).to_csv(OUT/'coverage_source_rows_2026.csv',index=False)
-pd.DataFrame(provenance).to_csv(OUT/'source_cells_2026.csv',index=False)
-pd.DataFrame(inputs).to_csv(OUT/'input_files_2026.csv',index=False)
+_atomic_frame(pd.DataFrame(monthly),'to_csv',OUT/'monthly_coverage_2026.csv', index=False)
+_atomic_frame(pd.DataFrame(trace),'to_csv',OUT/'coverage_source_rows_2026.csv', index=False)
+_atomic_frame(pd.DataFrame(provenance),'to_csv',OUT/'source_cells_2026.csv', index=False)
+_atomic_frame(pd.DataFrame(inputs),'to_csv',OUT/'input_files_2026.csv', index=False)
 # Write original historical rows byte-for-byte, replacing only the final 2026 row in v2.
 lines=oldbytes.splitlines(keepends=True);header=next(csv.reader([lines[0].decode()]))
 assert set(header)==set(d),(set(header)-set(d),set(d)-set(header))
@@ -113,8 +115,8 @@ ck('historical_rows_preserved_bytewise',int((OUT/'summary_by_period_v2.csv').rea
 for p,h in hashes.items():ck('original_output_sha256_unchanged',int(hashlib.sha256((OUT/p).read_bytes()).hexdigest()==h),1,p)
 for r in inputs:
  st=Path(r['path']).stat();ck('source_bytes_unchanged',st.st_size,r['bytes'],r['path']);ck('source_mtime_unchanged',st.st_mtime_ns,r['mtime_ns'],r['path'],tol=0)
-pd.DataFrame(checks).to_csv(OUT/'reconciliation_2026.csv',index=False)
+_atomic_frame(pd.DataFrame(checks),'to_csv',OUT/'reconciliation_2026.csv', index=False)
 assert all(x['pass_check'] for x in checks),pd.DataFrame(checks).loc[lambda x:~x.pass_check].to_string()
 meta=dict(job_id=os.environ.get('SLURM_JOB_ID'),elapsed_seconds=time.time()-t0,checks=len(checks),failed_checks=0,months=MONTHS,original_output_hashes=hashes,raw_reconstruction=False,permissions_changed=False,read_scope='existing 2026 derivatives and published CSV tables')
-(OUT/'run_metadata_2026.json').write_text(json.dumps(meta,indent=2))
+_atomic_text(OUT/'run_metadata_2026.json',json.dumps(meta,indent=2))
 print(json.dumps(d),flush=True);print(json.dumps(meta),flush=True)

@@ -7,10 +7,12 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import os,sys,json,numpy as np,pandas as pd
 from pathlib import Path
 from signal_io import load_dev,DEV_MONTHS,ROOT
-R=Path(_fin_config.resolve('data', ''));O=R/'derived/stage2_rms_full_v1';OUT=ROOT/'lags_v3';OUT.mkdir(exist_ok=True)
+R=Path(_fin_config.resolve('data', ''));O=R/'derived/stage2_rms_full_v1';OUT=ROOT/'lags_v3';OUT.mkdir(parents=True,exist_ok=True)
 H=[1,5,10,30,60]
 k=int(sys.argv[1]) if len(sys.argv)>1 else int(os.environ['SLURM_ARRAY_TASK_ID']);mo=DEV_MONTHS[k]
 ev=load_dev(None,months=[mo]);cols=['clock','spot','perp']
@@ -33,4 +35,4 @@ for h in H:
     for c in [f's{l}_h{h}' for l in range(1,6)]+[f'p{l}_h{h}' for l in range(1,6)]+[f'ys_h{h}',f'yp_h{h}']:
         a=out[c].to_numpy()[stored];b=ev[c].to_numpy()[stored];assert np.allclose(a,b,atol=1e-8),(mo,h,c)
     qc[h]=dict(events=len(out),strict=int(strict.sum()),fut_ok=int(out[f'fut_ok_h{h}'].sum()),hist_ok=int(out[f'hist_ok_h{h}'].sum()))
-out.to_parquet(OUT/f'{mo}.parquet',index=False);print('LAGS',mo,qc,flush=True)
+_atomic_frame(out,'to_parquet',OUT/f'{mo}.parquet', index=False);print('LAGS',mo,qc,flush=True)

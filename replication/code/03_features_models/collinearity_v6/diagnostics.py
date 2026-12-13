@@ -16,7 +16,7 @@ def condition(C):
     return float(w[-1]/w[0]) if w[0]>1e-12*w[-1] else np.inf
 
 def diagnose(Z,names,full,groups,month,h,scale,out):
-    t=time.perf_counter();d=out/'diagnostics';d.mkdir(exist_ok=True)
+    t=time.perf_counter();d=out/'diagnostics';d.mkdir(parents=True, exist_ok=True)
     ns=[n for c in full for n in (c,'miss_'+c) if n in names]
     assert not any('tage' in n or 'tzero' in n for n in ns)
     X=Z[:,[names.index(n) for n in ns]]

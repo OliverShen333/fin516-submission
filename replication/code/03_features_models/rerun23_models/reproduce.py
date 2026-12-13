@@ -33,7 +33,7 @@ def afit(k=0):
      name,pred,rec,_=fit.model_fit(spec,A,b.clipy(y[tr]),B,C,b.clipy(y[itr]),D,p.owners,keep,target,'frozen',h)
      err=float(abs(pred-ref[f'{target}__frozen__{name}'].to_numpy()).max());rows.append(dict(feature_set='legacy',check='A_refit_pilot',h=h,target=target,model=name,max_abs_error=err,tolerance=1e-9,passed=err<=1e-9))
     print('A_refit',h,target,flush=True)
- df=pd.DataFrame(rows);df.to_csv(OUT/'checks/A_refit_pilot.csv',index=False);return bool(df.passed.all())
+ df=pd.DataFrame(rows);write_csv(df,OUT/'checks/A_refit_pilot.csv',index=False);return bool(df.passed.all())
 
 def bpath(k=0):
  name='sel2020.pkl' if k==0 else f'win{k-1:02d}.pkl'
@@ -54,7 +54,7 @@ def bpath(k=0):
   elif isinstance(x,(float,int,np.number)):
    err=float(abs(x-y));rows.append(dict(feature_set='legacy',check='B_path',field=path,abs_error=err,tolerance=1e-9,passed=err<=1e-9))
   else:assert x==y,(path,x,y)
- rec(a,old,name);df=pd.DataFrame(rows);df.to_csv(OUT/'checks'/f'B_path_{k}.csv',index=False);print('B_path',k,'max',df.abs_error.max(),'pass',df.passed.all(),flush=True)
+ rec(a,old,name);df=pd.DataFrame(rows);write_csv(df,OUT/'checks'/f'B_path_{k}.csv',index=False);print('B_path',k,'max',df.abs_error.max(),'pass',df.passed.all(),flush=True)
  return bool(df.passed.all())
 
 def cfit(k=0):
@@ -69,7 +69,7 @@ def cfit(k=0):
    a=np.load(cc.OUT/'diagnostics'/f'{tm}_h{h}_{scale}.npz');o=np.load(ROOT/'wf_v6_collin_K5/diagnostics'/f'{tm}_h{h}_{scale}.npz');assert np.array_equal(a['names'],o['names'])
    for field in ['corr','vif']:
     x=a[field];y=o[field];err=np.where(np.isnan(x)&np.isnan(y),0,np.where(np.isinf(x)&(x==y),0,abs(x-y)));mx=float(err.max());rows.append(mx<=1e-9)
-    pd.DataFrame([dict(feature_set='legacy',check='C_diag',month=tm,h=h,scale=scale,field=field,abs_error=mx,tolerance=1e-9,passed=mx<=1e-9)]).to_csv(OUT/'checks'/f'C_diag_{tm}_{h}_{scale}_{field}.csv',index=False)
+    write_csv(pd.DataFrame([dict(feature_set='legacy',check='C_diag',month=tm,h=h,scale=scale,field=field,abs_error=mx,tolerance=1e-9,passed=mx<=1e-9)]),OUT/'checks'/f'C_diag_{tm}_{h}_{scale}_{field}.csv',index=False)
  return all(rows)
 
 def dfit(k=0):
@@ -89,11 +89,16 @@ def aeval(k=0,pilot=False):
  df=ev.readmonths(months,h);df=df[(df.day.astype(str)>=a)&(df.day.astype(str)<z)];df=df[df.driver.isin(['spot_dominant','perp_dominant'])] if driver=='combined' else df[df.driver==driver];rows=[]
  for role in ['leading','following']:
   for scale in ['norm','bps']:rows+=ev.evaluate_cell(df,h,period,'2021-01' if pilot else 'ALL',driver,role,scale,3 if pilot else 7)
- new=pd.DataFrame(rows);old=pd.read_csv(HOME/'results/2026-12-03_models_pruning/tables'/('monthly_metrics.csv' if pilot else 'period_metrics.csv'))
+ new=pd.DataFrame(rows)
+ # A one-window pilot has a freshly evaluated month file, before the full
+ # 60-window merge creates the production period tables.
+ reference=(ROOT/'wf_v13_main/eval/month_2021-01.csv' if pilot else
+            HOME/'results/2026-12-03_models_pruning/tables/period_metrics.csv')
+ old=pd.read_csv(reference)
  keys=['horizon','period','month','driver','role','scale','scheme','model'];old=old.merge(new[keys],on=keys,validate='one_to_one')
  cols=[c for c in new if c not in keys and pd.api.types.is_numeric_dtype(new[c])]
  passed=compare_frames(new,old,keys,cols,f'A_metrics_{"pilot" if pilot else k}')
- new.insert(0,'feature_set','legacy');new.to_csv(OUT/'legacy'/f'A_metrics_{"pilot" if pilot else k}.csv',index=False);return passed
+ new.insert(0,'feature_set','legacy');write_csv(new,OUT/'legacy'/f'A_metrics_{"pilot" if pilot else k}.csv',index=False);return passed
 
 if __name__=='__main__':
  mode=sys.argv[1];k=int(sys.argv[2]) if len(sys.argv)>2 else int(os.environ.get('SLURM_ARRAY_TASK_ID',0))
@@ -105,5 +110,6 @@ if __name__=='__main__':
    except Exception as exc:
     import traceback;traceback.print_exc();status[name]=dict(passed=False,error=repr(exc))
    (OUT/'checks'/f'{mode}_status.json').write_text(json.dumps(status,indent=1));print('PILOT_STATUS',name,status[name],flush=True)
+  if not all(item['passed'] for item in status.values()):raise RuntimeError('Replacement pilot failed; inspect its status receipt')
  else:
   f={'A':aeval,'B':bpath,'C':cfit,'D':dfit}[mode];assert f(k)

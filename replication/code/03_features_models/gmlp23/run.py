@@ -94,7 +94,8 @@ def fit(k,tag='',only=None):
    dest=OUT/'weights'/f'{tag}{mo}_{model}_h{h}_{scale}.npz';dest.parent.mkdir(exist_ok=True,parents=True);assert not dest.exists()
    np.savez_compressed(dest,**save,mu=mu,sd=sd,B=B[:1024].numpy(),BM=BM[:1024].numpy() if raw else np.empty(0),pred=P[:1024],hidden=np.array(a['hidden']),prep=json.dumps(p),seeds=np.array(mlp.SEEDS))
    print('NET',mo,logs[-1],flush=True);del X,Y,I,J,V,Z,B,BM;gc.collect()
- dest=OUT/('preds' if not tag else tag)/f'{mo}.parquet';dest.parent.mkdir(exist_ok=True,parents=True);assert not dest.exists();out.to_parquet(dest,index=False,compression='zstd')
+ dest=OUT/('preds' if not tag else tag)/f'{mo}.parquet';dest.parent.mkdir(exist_ok=True,parents=True);assert not dest.exists()
+ temporary=dest.with_suffix('.parquet.tmp');out.to_parquet(temporary,index=False,compression='zstd');temporary.replace(dest)
  js(OUT/'checks'/f'{tag}{mo}.json',dict(audit=audit,networks=logs,wall=time.perf_counter()-t,rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))
 if __name__=='__main__':
  mode=sys.argv[1]

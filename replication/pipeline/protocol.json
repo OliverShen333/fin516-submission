@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "methods": {
+    "train_window_months": 12,
+    "purge_s": 3600,
+    "block_days_month": 3
+  }
+}

@@ -1,14 +1,17 @@
-# Executable allocation source: legacy/sbatch/slurm/stage2_rms_catalogue.sbatch
 #!/usr/bin/env bash
+# Executable allocation source: legacy/sbatch/slurm/stage2_rms_catalogue.sbatch
 # Allocation copied from code/final23_models/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-rms_catalogue
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
 #SBATCH --time=00:20:00
-#SBATCH --output=repl-%x-%A_%a.out
-#SBATCH --error=repl-%x-%A_%a.err
+#SBATCH --output=${FIN516_WORK_DIR:-.}/logs/%x-%A.out
+#SBATCH --error=${FIN516_WORK_DIR:-.}/logs/%x-%A.err
 set -eo pipefail
 module purge
 if [ -n "${FIN516_PYTHON_MODULE:-}" ]; then module load "$FIN516_PYTHON_MODULE"; fi

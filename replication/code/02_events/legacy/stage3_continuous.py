@@ -5,10 +5,12 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import stage3_funding as fund
 from stage3_funding import *
 from scipy.linalg import qr
-J=R/'derived/stage3_continuous_v1';A=P/'continuous';J.mkdir(exist_ok=True);A.mkdir(exist_ok=True);(J/'formation').mkdir(exist_ok=True)
+J=R/'derived/stage3_continuous_v1';A=P/'continuous';J.mkdir(parents=True,exist_ok=True);A.mkdir(parents=True,exist_ok=True);(J/'formation').mkdir(parents=True,exist_ok=True)
 FORM=['event_id','start','anchor_clock','spot_push_bps','perp_push_bps','formation_seconds','formation_has_gap','spot_positive_share','center_push_bps','anchor_residual_bps']
 MODEL=['L','Q','F','FQ','G25']
 YM=['S_norm','P_norm','total_norm','difference_norm','S_bps','P_bps','total_bps','difference_bps']
@@ -22,15 +24,15 @@ def monthly():
    lo=np.searchsorted(clock,e.anchor_clock,side='right');hi=np.searchsorted(clock,e.start,side='right');nq=np.asarray(pq[hi]-pq[lo],float);nb=np.asarray(pb[hi]-pb[lo],float);e[f'form_{market}_qty']=nq;e[f'form_{market}_imbalance']=np.divide(2*nb-nq,nq,out=np.full(len(e),np.nan),where=nq>0)
    for k in np.random.default_rng(802+half+MONTHS.index(mo)).choice(len(e),min(20,len(e)),replace=False):
     assert np.isclose(nq[k],q[lo[k]:hi[k]].sum(),rtol=1e-7,atol=1e-6);assert np.isclose(nb[k],buy[lo[k]:hi[k]].sum(),rtol=1e-7,atol=1e-6);checks+=2
- for half,e in frames.items():e.drop(columns=['start']).to_parquet(J/'formation'/f'{mo}_rms{half}.parquet',index=False)
- (J/'formation'/f'{mo}_validation.json').write_text(json.dumps(dict(month=mo,checks=checks,earliest_anchor=earliest,interval='(anchor,start] clock endpoints;all underlying calendar seconds')));print('FORMATION',mo,checks,flush=True)
+ for half,e in frames.items():_atomic_frame(e.drop(columns=['start']),'to_parquet',J/'formation'/f'{mo}_rms{half}.parquet', index=False)
+ _atomic_text(J/'formation'/f'{mo}_validation.json',json.dumps(dict(month=mo,checks=checks,earliest_anchor=earliest,interval='(anchor,start] clock endpoints;all underlying calendar seconds')));print('FORMATION',mo,checks,flush=True)
 def prepare():
  e=pd.read_parquet(fund.J/'events_rms2.parquet',columns=['D','z']);ref=dict(D_median=float(e.D.median()),z_median=float(e.z.median()),D_p25=float(e.D.quantile(.25)),D_p75=float(e.D.quantile(.75)),z_p25=float(e.z.quantile(.25)),z_p75=float(e.z.quantile(.75)))
  for half in [2,3]:
-  f=pd.concat([pd.read_parquet(J/'formation'/f'{mo}_rms{half}.parquet') for mo in MONTHS],ignore_index=True);assert f.event_id.is_unique;f.to_parquet(J/f'formation_rms{half}.parquet',index=False)
+  f=pd.concat([pd.read_parquet(J/'formation'/f'{mo}_rms{half}.parquet') for mo in MONTHS],ignore_index=True);assert f.event_id.is_unique;_atomic_frame(f,'to_parquet',J/f'formation_rms{half}.parquet', index=False)
   if half==2:
    ref['formation_duration_median']=float(f.formation_seconds.median());ref['formation_duration_p25']=float(f.formation_seconds.quantile(.25));ref['formation_duration_p75']=float(f.formation_seconds.quantile(.75));ref['formation_missing']={c:int(f[c].isna().sum()) for c in f};ref['formation_median']={c:float(f[c].median()) for c in ['spot_push_bps','perp_push_bps','formation_seconds','form_spot_imbalance','form_perp_imbalance']}
- (J/'reference.json').write_text(json.dumps(ref,indent=2));print('REFERENCE',ref,flush=True)
+ _atomic_text(J/'reference.json',json.dumps(ref,indent=2));print('REFERENCE',ref,flush=True)
 def data(half,h):
  e=fund.dataset(half,h);f=pd.read_parquet(J/f'formation_rms{half}.parquet');e=e.merge(f,on='event_id',validate='one_to_one');assert (e.formation_seconds>=1).all();e['form_spot_widen_pressure']=-e.sign*e.form_spot_imbalance;e['form_perp_widen_pressure']=e.sign*e.form_perp_imbalance;return e
 
@@ -84,15 +86,15 @@ def fit(e,half,h,model,out,year='all'):
    for j,m in enumerate(YM):
     val=v@beta[:,j];se=np.sqrt(max(0,v@vcs[(7,m)]@v));contrasts.append(dict(half=half,horizon_s=h,model=model,year=year,driver=driver,feature=feature,low=lo,high=hi,metric=m,estimate=val,se=se,lo=val-1.96*se,hi=val+1.96*se,p=2*norm.sf(abs(val/se)) if se>0 else np.nan))
  sse=(res*res).sum(0);tss=(yd*yd).sum(0);modelrows=[dict(half=half,horizon_s=h,model=model,year=year,metric=m,n=n,within_r2=1-sse[j]/tss[j],sse=sse[j],tss=tss[j],predictors=len(names),condition=float(np.linalg.cond(gram))) for j,m in enumerate(YM)]
- prefix=f'{model}';pd.DataFrame(rows).to_csv(out/f'{prefix}_coefficients.csv',index=False);pd.DataFrame(effects).to_csv(out/f'{prefix}_effects.csv',index=False);pd.DataFrame(contrasts).to_csv(out/f'{prefix}_contrasts.csv',index=False);pd.DataFrame(modelrows).to_csv(out/f'{prefix}_models.csv',index=False)
+ prefix=f'{model}';_atomic_frame(pd.DataFrame(rows),'to_csv',out/f'{prefix}_coefficients.csv', index=False);_atomic_frame(pd.DataFrame(effects),'to_csv',out/f'{prefix}_effects.csv', index=False);_atomic_frame(pd.DataFrame(contrasts),'to_csv',out/f'{prefix}_contrasts.csv', index=False);_atomic_frame(pd.DataFrame(modelrows),'to_csv',out/f'{prefix}_models.csv', index=False)
  return dict(model=model,n=n,qr_max_error=error,rank=rank,predictors=len(names),dropped=dropped,condition=float(np.linalg.cond(gram)))
 
 def tasks():return [(a,h,'all') for a in [2,3] for h in FH]+[(a,5,str(y)) for a in [2,3] for y in range(2020,2026)]
 def estimate():
  half,h,year=tasks()[int(os.environ['SLURM_ARRAY_TASK_ID'])];e=data(half,h)
  if year!='all':e=e[e.year.astype(str)==year].copy()
- out=J/f'rms{half}_h{h}_{year}';out.mkdir(exist_ok=True);qc=[]
+ out=J/f'rms{half}_h{h}_{year}';out.mkdir(parents=True,exist_ok=True);qc=[]
  for model in (MODEL if year=='all' else ['L','F']):
   qc.append(fit(e,half,h,model,out,year));print('FIT',half,h,year,model,len(e),flush=True)
- (out/'validation.json').write_text(json.dumps(qc,indent=2))
+ _atomic_text(out/'validation.json',json.dumps(qc,indent=2))
 if __name__=='__main__':globals()[sys.argv[1]]()

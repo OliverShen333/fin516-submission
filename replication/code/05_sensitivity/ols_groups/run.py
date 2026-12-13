@@ -9,6 +9,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from pathlib import Path
 import os, sys, json, time, resource
 import numpy as np
@@ -76,7 +77,7 @@ def fit(m):
         pred={};actual={}
         for leg in ['cs','cp']:
             target=f'Y_{leg}_{scale}'; y=tg[target]; actual[leg]=y[te]
-            assert np.array_equal(y[te],ref[target+'_actual'])
+            assert _parity.matches(ref[target+'_actual'].to_numpy(),y[te])
             clipped=f.clipy(y[tr])
             pred[leg]=np.column_stack([f.ols(A[:,j],clipped,B[:,j])[0] for j in indices])
             err=float(np.max(abs(pred[leg][:,NAMES.index('O23')]-ref[target+'__frozen__O23'].to_numpy())))

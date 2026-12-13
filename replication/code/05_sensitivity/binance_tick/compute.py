@@ -37,9 +37,9 @@ def run(task, days, pilot):
     tic = time.time()
     market, year = ('spot' if task < 7 else 'perp'), 2020 + task % 7
     month = f'{year}-01'
-    manifest = ROOT / ('manifests/2026.json' if year == 2026 else 'manifests/all.json')
+    manifest = ROOT / ('manifests/through_2026-11.json' if year == 2026 else 'manifests/all.json')
     row = next(r for r in json.loads(manifest.read_text()) if r['dataset'] == f'binance_{market}_aggTrades' and r['date'] == month)
-    path = ROOT / 'raw' / row['path']
+    path = _fin_config.RAW_DIR / row['path']
     before = path.stat()
     assert before.st_size == row['size'], 'archive size mismatch'
     lo = int(pd.Timestamp(month + '-01', tz='UTC').timestamp())

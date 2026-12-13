@@ -45,7 +45,7 @@ def wait(jobs):
         elapsed=time.monotonic()-started
         if elapsed//3600>hour:
             hour=int(elapsed//3600);record('Hourly reassessment: '+str([(j,state(j)) for j in jobs]))
-            r=subprocess.run(['squeue','-u','xs3425','-o','%.18i %.10T %.15j %.30R'],capture_output=True,text=True)
+            r=subprocess.run(['squeue','-u',os.environ.get('USER', ''),'-o','%.18i %.10T %.15j %.30R'],capture_output=True,text=True)
             with (RESULT/'WAIT_LOG.md').open('a') as f:f.write('\n```text\n'+r.stdout+'```\n')
         record('Blocking wait 300 seconds: '+str(jobs));time.sleep(300)
 
@@ -63,7 +63,7 @@ def bounded(commands,limit=6):
         while commands and len(running)<limit:running.append(submit(commands.pop(0)))
         if time.monotonic()-last_review>=3600:
             last_review=time.monotonic();record('Hourly bounded-queue reassessment: '+str([(j,state(j)) for j in running]))
-            r=subprocess.run(['squeue','-u','xs3425','-o','%.18i %.10T %.15j %.30R'],capture_output=True,text=True)
+            r=subprocess.run(['squeue','-u',os.environ.get('USER', ''),'-o','%.18i %.10T %.15j %.30R'],capture_output=True,text=True)
             with (RESULT/'WAIT_LOG.md').open('a') as f:f.write('\n```text\n'+r.stdout+'```\n')
         if running:record('Bounded queue wait 300 seconds: '+str(running));time.sleep(300)
 

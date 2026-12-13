@@ -12,7 +12,7 @@ import os,sys,time,json,resource,numpy as np,pandas as pd
 from pathlib import Path
 sys.path.insert(0,_fin_config.resolve('legacy', 'scripts'))
 from signal_io import DEV_MONTHS
-ROOT=Path(_fin_config.resolve('data', 'derived'));GEN=ROOT/'general_dataset_v1';OUT=ROOT/os.environ.get('GWF_OUT','general_wf_v1');OUT.mkdir(exist_ok=True)
+ROOT=Path(_fin_config.resolve('data', 'derived'));GEN=ROOT/'general_dataset_v1';OUT=ROOT/os.environ.get('GWF_OUT','general_wf_v1')
 H=[1,5,10,30,60];CH=400000
 BASE=['clock','month','grid5','event','event_id','day','sign','sigma','d','z','pre_vol_bps','pair_active','pre_spot_quote_per_second','pre_perp_quote_per_second','pre_spot_imbalance','pre_perp_imbalance','since_anchor_s','ws_push','wp_push','wm_push','active_event','since_trigger_s','funding_valid','funding_bps','to_settlement_s']
 def lagcols(h):return [f'{a}{k}_h{h}' for a in 'sp' for k in range(1,6)]+[f'ys_h{h}',f'yp_h{h}',f'fut_ok_h{h}']

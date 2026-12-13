@@ -57,5 +57,5 @@ def main():
    for scale in ['norm','bps']:rows+=evaluate_cell(df,h,period,'ALL',driver,role,scale,7)
   name=f'period_{h}_{period}_{driver}'
  else:raise ValueError(mode)
- path=OUT/'eval'/f'{name}.csv';assert not path.exists();pd.DataFrame(rows).to_csv(path,index=False);print('EVAL',name,len(rows),'wall_s',time.perf_counter()-t0,flush=True)
+ path=OUT/'eval'/f'{name}.csv';assert not path.exists();write_csv(pd.DataFrame(rows),path,index=False);print('EVAL',name,len(rows),'wall_s',time.perf_counter()-t0,flush=True)
 if __name__=='__main__':main()

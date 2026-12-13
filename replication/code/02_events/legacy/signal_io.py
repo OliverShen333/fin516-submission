@@ -6,10 +6,13 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+import os
 import pandas as pd
 from pathlib import Path
 ROOT=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1'))
 DEV_MONTHS=[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]
+DEV_MONTHS=os.environ.get('FIN516_MONTHS',','.join(DEV_MONTHS)).split(',')
 OOS_MONTHS_SEALED=[f'2026-{m:02d}' for m in range(1,12)]
 def _path(m):return ROOT/('dev' if m<'2025' else 'lockbox_2025')/f'{m}.parquet'
 def load_dev(columns=None,months=None):

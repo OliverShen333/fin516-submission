@@ -8,9 +8,8 @@ from common import *
 import types
 def a():
  assert (WORK/'checks/A_legacy_pass.json').exists() and (WORK/'checks/A_pilot_pass.json').exists()
- src=(BASE/'code/driver_v8/analyze.py').read_text().replace("OUT=BASE/'results/2026-12-02_driver_asymmetry'",f'OUT=Path({str(WORK/"legacy_A")!r})')
- src=src.replace("('diff',bs-bp)","('diff',bs-bp),('ratio',bs/bp)")
- mod=types.ModuleType('rr2_a_eval');exec(compile(src,'RR2_a_eval','exec'),mod.__dict__);rows=[]
+ import lead_metrics as mod
+ rows=[]
  for h in [1,5]:
   for version in ['A','B']:
    for group in ['all','perp_dominant','spot_dominant']:
@@ -80,10 +79,29 @@ def d():
    y=df[t+'_actual'].to_numpy();yr=wf[t+'_actual'].to_numpy();loo=1-rc.squared(y,df[t+'_FULL1s'].to_numpy()).sum()/rc.squared(y,df[t+'_L0'].to_numpy()).sum();wr=1-rc.squared(yr,wf[t+'_FULL1s'].to_numpy()).sum()/rc.squared(yr,wf[t+'_L0'].to_numpy()).sum();ratio,label=rc.r4(wr,loo)
    rows.append(dict(period='P0',horizon=h,target=t,layer='FULL1s',n=len(df),loo_r2=loo,rolling_r2=wr,ratio=ratio,verdict=label,post_hoc=True,feature_set='final23'))
  old=pd.read_csv(WORK/'parts/D_legacy.csv');old=old[old.layer=='FULL1s'];new=pd.DataFrame(rows);csv(pd.concat([old,new],ignore_index=True),RESULT/'tables/D_transfer.csv');diff(old,new,['period','horizon','target','layer'],['loo_r2','rolling_r2','ratio'],'D_transfer_delta')
+def public_event_groups(frame):
+ # The historical comparison uses the original split names. Publish the ledger keys
+ # only at export, after the legacy gate.
+ names = {
+  'A boundary events (E14, E22)': 'A boundary events (E14, E22)',
+  'B event windows containing a boundary month': 'B events whose windows include boundary months',
+  'C clean event windows: other series': 'C events with clean windows, excluding M3',
+  'C clean event windows: M3': 'C events with clean windows, M3',
+  'Clean random months: other series': 'Random months with clean windows, excluding M3',
+  'Clean random months: M3': 'Random months with clean windows, M3',
+  'All random months: all series': 'Random months, all 22 months, all series',
+ }
+ if not frame.group.is_unique or set(frame.group) != set(names):
+  raise ValueError('Unexpected clean event groups')
+ return frame.assign(group=frame.group.map(names))
+
 def e():
  for p in (WORK/'E_legacy/tables').glob('*.csv'):
   if p.name=='expected_signs.csv':continue
-  old=pd.read_csv(p);new=pd.read_csv(WORK/'E_final23/tables'/p.name);csv(pd.concat([old.assign(feature_set='legacy'),new.assign(feature_set='final23')],ignore_index=True),RESULT/'tables'/('E_'+p.name))
+  old=pd.read_csv(p);new=pd.read_csv(WORK/'E_final23/tables'/p.name)
+  if p.stem=='clean_vs_random':
+   old,new=public_event_groups(old),public_event_groups(new)
+  csv(pd.concat([old.assign(feature_set='legacy'),new.assign(feature_set='final23')],ignore_index=True),RESULT/'tables'/('E_'+p.name))
   if p.stem in ['event_set_vs_random','clean_vs_random']:
    keys=['series'] if p.stem=='event_set_vs_random' else ['group'];cols=['event_flag_share','null_flag_share','p_random_ge'] if p.stem=='event_set_vs_random' else ['n_cells','n_flag','share'];diff(old,new,keys,cols,'E_'+p.stem+'_delta')
  # events are unchanged registry metadata, including out-of-sample dates; no corresponding market data is accessed.

@@ -5,6 +5,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 import sys, numpy as np, pandas as pd
 from pathlib import Path
 ROOT=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1'))
@@ -26,5 +28,5 @@ for y in range(2021,2026):
             rows.append(dict(month=m,driver=d,n=len(s),D_median=float(s.D.median()),D_mean=float(s.D.mean()),follower_bp_mean=float(fol.mean()) if d!='all' else np.nan,leader_bp_mean=float(lead.mean()) if d!='all' else np.nan))
 OUT.parent.mkdir(parents=True,exist_ok=True)
 if OUT.exists(): raise FileExistsError(OUT)
-pd.DataFrame(rows).to_csv(OUT,index=False)
+atomic_csv(pd.DataFrame(rows), OUT,index=False)
 print('done',len(rows))

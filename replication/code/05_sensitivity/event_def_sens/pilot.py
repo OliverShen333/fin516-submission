@@ -18,14 +18,17 @@ RES=BASE/'results/2026-12-08_event_def_sens'
 B=ROOT/'derived/all_months_v1/prices'
 EPS=1e-10
 
-def extract(filename,names):
-    tree=ast.parse((BASE/'legacy/scripts'/filename).read_text())
-    for node in tree.body:
-        if isinstance(node,ast.FunctionDef) and node.name in names:
-            exec(compile(ast.Module(body=[node],type_ignores=[]),filename,'exec'),globals())
+def load(month):
+ left=pd.Timestamp(month+'-01',tz='UTC');right=left+pd.offsets.MonthBegin();n=int((right-left).total_seconds());pad=3600;clock=left.value//10**9-pad+1+np.arange(n+pad,dtype=np.int64);grid=clock*1000000-1;prices=[];times=[]
+ for market in ['spot','perp']:
+  frames=[]
+  for mo in sorted(set(pd.to_datetime(grid[[0,-1]],unit='us',utc=True).strftime('%Y-%m'))):
+   path=B/mo/(market+'.parquet')
+   if path.exists():frames.append(pd.read_parquet(path,columns=['grid_us','vwap1','last_us'],filters=[('grid_us','>=',int(grid[0])),('grid_us','<=',int(grid[-1]))]))
+  d=pd.concat(frames).set_index('grid_us').reindex(grid);p=d.vwap1.to_numpy();prices.append(np.where(p>0,p,np.nan));tm=d.last_us.to_numpy();tm=np.where(tm>=0,tm,np.nan);tm=pd.Series(tm).ffill().to_numpy();times.append(tm)
+ b=1e4*np.log(prices[1]/prices[0]);age=np.maximum((grid-times[0])/1e6,(grid-times[1])/1e6);age=np.where(np.isfinite(age),age,np.inf);return clock,b,age,pad,n
 
-extract('ema_missing_revision.py',['load'])
-extract('stage2_rms_full.py',['feature_engine','catalogue_step'])
+from event_kernels import feature_engine, catalogue_step
 
 def main():
     assert os.environ.get('SLURM_JOB_ID')

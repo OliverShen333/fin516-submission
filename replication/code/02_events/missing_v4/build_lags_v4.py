@@ -5,6 +5,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 import os, sys, json, time, resource
 from pathlib import Path
 sys.path.insert(0, _fin_config.resolve('legacy', 'scripts'))
@@ -102,12 +104,12 @@ def main(k):
     for K in [5, 1]:
         dest = OUT / f'K{K}'; dest.mkdir(parents=True, exist_ok=True)
         path = dest / f'{mo}.parquet'
-        assert not path.exists() or (k==12 and os.environ.get('REBUILD_APPROVED_PILOT')=='1'), f'output already exists: {path}'
-        pd.DataFrame(outputs[K]).to_parquet(path, index=False)
+        assert not path.exists(), f'output already exists: {path}; select a fresh run root'
+        atomic_parquet(pd.DataFrame(outputs[K]), path, index=False)
     qc['checks'] = dict(old_strict_equal=True, causal_sources=True, naive_200=True, K1_subset_K5=True, event_clock_alignment=True)
     qc['naive_events'] = len(sample); qc['elapsed_s'] = time.perf_counter()-begin
     qc['peak_rss_mb'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
-    (OUT/'qc').mkdir(exist_ok=True)
+    (OUT/'qc').mkdir(parents=True, exist_ok=True)
     (OUT/'qc'/f'{mo}.json').write_text(json.dumps(qc, indent=2))
     print(json.dumps(qc), flush=True)
 

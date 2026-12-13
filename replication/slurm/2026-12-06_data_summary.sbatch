@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Allocation copied from results/2026-12-06_data_summary/compute.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-2026-12-06_data_summary
-#SBATCH --partition=all
-#SBATCH --qos=short
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=16G

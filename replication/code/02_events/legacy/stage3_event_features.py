@@ -4,9 +4,11 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 from stage3_event_regression import *
 from threadpoolctl import threadpool_limits
-J=R/'derived/stage3_event_features_v1';A=P/'event_features';J.mkdir(exist_ok=True);A.mkdir(exist_ok=True)
+J=R/'derived/stage3_event_features_v1';A=P/'event_features';J.mkdir(parents=True,exist_ok=True);A.mkdir(parents=True,exist_ok=True)
 PC=['event_id','pre_vol_bps','pre_spot_quote_per_second','pre_perp_quote_per_second','pre_spot_imbalance','pre_perp_imbalance']
 CN=['log_pre_vol','log_activity_common','log_activity_ratio','spot_pressure','perp_pressure']
 MODELS=['M0','M1','M2','M3','M4','M2own','M3own','M4own']
@@ -21,8 +23,8 @@ def transform(e):
  s=np.log1p(e.pre_spot_quote_per_second.to_numpy());p=np.log1p(e.pre_perp_quote_per_second.to_numpy())
  return np.column_stack([np.log1p(e.pre_vol_bps),.5*(s+p),p-s,e.pre_spot_imbalance,e.pre_perp_imbalance])
 def prepare():
- e=pd.read_parquet(K/'events_rms2.parquet',columns=PC);x=transform(e);med=np.nanmedian(x,axis=0);bad=~np.isfinite(x);filled=np.where(bad,med[None,:],x);sd=filled.std(0);assert np.all(sd>0)
- meta=dict(continuous=CN,median=med.tolist(),mean=filled.mean(0).tolist(),sd=sd.tolist(),missing_flags=[CN[k] for k in range(5) if bad[:,k].any()],missing_counts=bad.sum(0).tolist(),bounds=json.load(open(P/'scale_z/qc_rms2_h5.json'))['boundaries']);(J/'feature_reference.json').write_text(json.dumps(meta,indent=2));print('PREPARED',meta,flush=True)
+ e=pd.read_parquet(K/'events_rms2.parquet',columns=PC+['initial_deviation_bps','sigma0']);x=transform(e);med=np.nanmedian(x,axis=0);bad=~np.isfinite(x);filled=np.where(bad,med[None,:],x);sd=filled.std(0);assert np.all(sd>0)
+ meta=dict(continuous=CN,median=med.tolist(),mean=filled.mean(0).tolist(),sd=sd.tolist(),missing_flags=[CN[k] for k in range(5) if bad[:,k].any()],missing_counts=bad.sum(0).tolist(),bounds={key:np.quantile(values,np.arange(1,5)/5).tolist() for key,values in [('D',e.initial_deviation_bps),('z',e.initial_deviation_bps/e.sigma0)]});_atomic_text(J/'feature_reference.json',json.dumps(meta,indent=2));print('PREPARED',meta,flush=True)
 def load(half,h):
  e=pd.concat([pd.read_parquet(E/'events'/mo/f'rms{half}_h{h}.parquet') for mo in MONTHS],ignore_index=True);p=pd.read_parquet(K/f'events_rms{half}.parquet',columns=PC);e=e.merge(p,on='event_id',how='left',validate='one_to_one');ref=json.load(open(J/'feature_reference.json'));raw=transform(e);bad=~np.isfinite(raw);c=(np.where(bad,ref['median'],raw)-ref['mean'])/ref['sd'];cell=np.searchsorted(ref['bounds']['D'],e.D,side='right')*5+np.searchsorted(ref['bounds']['z'],e.z,side='right')
  # Cell0 and perp-driver are the reference categories.
@@ -83,7 +85,7 @@ def point():
  for row in rows:
   if row['model'] not in ['M0','M1']:continue
   oldm='D0' if row['model']=='M0' else 'C';z=old[(old.target==row['target'])&(old.month_fe==row['month_fe'])&(old.model==oldm)].iloc[0];assert row['n']==z.n and abs(row['r2']-z.r2)<1e-9;repchecks+=1
- out=J/f'rms{half}_h{h}';out.mkdir(exist_ok=True);pd.DataFrame(rows).to_csv(out/'models.csv',index=False);pd.DataFrame(coeff).to_csv(out/'coefficients.csv',index=False);np.save(out/'day.npy',day);(out/'spec.json').write_text(json.dumps(dict(names=names,spec=spec,half=half,h=h,n=len(e),dropped=dropped,fn=fn),indent=2))
+ out=J/f'rms{half}_h{h}';out.mkdir(parents=True,exist_ok=True);_atomic_frame(pd.DataFrame(rows),'to_csv',out/'models.csv', index=False);_atomic_frame(pd.DataFrame(coeff),'to_csv',out/'coefficients.csv', index=False);np.save(out/'day.npy',day);_atomic_text(out/'spec.json',json.dumps(dict(names=names,spec=spec,half=half,h=h,n=len(e),dropped=dropped,fn=fn),indent=2))
  # Fixed reference profiles: same D/z/activity/pressure distribution, selected driver and fee labels.
  profiles=[];fm=f.mean(0)
  for k,name in enumerate(fn):
@@ -101,7 +103,7 @@ def point():
   ff=fm.copy()
   for k in range(1,25):ff[fn.index('Dz_'+str(k))]=k==c
   addprofile('Dz_'+str(c),ff,feeavg)
- (out/'profiles.json').write_text(json.dumps(profiles));(out/'validation.json').write_text(json.dumps(dict(half=half,horizon=h,n=len(e),missing_counts=bad.sum(0).tolist(),inactive=dropped,full_QR_errors=scoresqc,replication_checks=repchecks),indent=2));print('POINT',half,h,len(e),n,dropped,flush=True)
+ _atomic_text(out/'profiles.json',json.dumps(profiles));_atomic_text(out/'validation.json',json.dumps(dict(half=half,horizon=h,n=len(e),missing_counts=bad.sum(0).tolist(),inactive=dropped,full_QR_errors=scoresqc,replication_checks=repchecks),indent=2));print('POINT',half,h,len(e),n,dropped,flush=True)
 
 def bootspecs():return [(a,h,b) for a in [2,3] for h in EH for b in ([1,7,14] if a==2 else [7])]
 def bootstrap():
@@ -115,5 +117,5 @@ def bootstrap():
    y=n+(sp['target']=='P');ix=sp['x'];b,sse=fitG(g,ix,y);tss=raw[:,y,y]-raw[:,0,y]**2/raw[:,0,0];vals.append(1-sse/tss)
    if sp['model']=='M4':slopes.append(b@pv[:,ix].T)
   metrics.append(np.array(vals).T);gammas.append(np.stack(slopes,axis=1))
- rr=np.vstack(metrics);gg=np.concatenate(gammas);assert np.isfinite(rr).all() and np.isfinite(gg).all();np.savez_compressed(out/f'bootstrap_b{block}.npz',r2=rr,gamma=gg);(out/f'solver_b{block}.json').write_text(json.dumps(RANK_STATS,indent=2));print('BOOT',half,h,block,rr.shape,gg.shape,flush=True)
+ rr=np.vstack(metrics);gg=np.concatenate(gammas);assert np.isfinite(rr).all() and np.isfinite(gg).all();np.savez_compressed(out/f'bootstrap_b{block}.npz',r2=rr,gamma=gg);_atomic_text(out/f'solver_b{block}.json',json.dumps(RANK_STATS,indent=2));print('BOOT',half,h,block,rr.shape,gg.shape,flush=True)
 if __name__=='__main__':{'prepare':prepare,'point':point,'bootstrap':bootstrap}[sys.argv[1]]()

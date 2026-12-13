@@ -1,0 +1,26 @@
+{
+  "schedule_20191211.txt": {
+    "source_text_sha256": "db6e4bc8b1e99e7d0723ba68f039e58c30571a0a9661a2f1fbc99fec0d243494",
+    "extraction": "Navigation language selector omitted; rate and announcement content retained."
+  },
+  "schedule_20200104.txt": {
+    "source_text_sha256": "0417ae3e4f2f65f125b8b9a08a2de75f76cda4c177c38ce6da88acd922d8eecd",
+    "extraction": "Navigation language selector omitted; rate and announcement content retained."
+  },
+  "spot_20201106.txt": {
+    "source_text_sha256": "96c07b1057f462fa8bbde1cd29da46cb0992f2f6f7f8ba8cbe45990b55aa86aa",
+    "extraction": "Navigation language selector omitted; rate and announcement content retained."
+  },
+  "spot_20211103.txt": {
+    "source_text_sha256": "ed71bd3d5856475f416040334ee915c5ad2ebee2c8722c04649888ee085a6e4a",
+    "extraction": "Navigation language selector omitted; rate and announcement content retained."
+  },
+  "futures_20201003.txt": {
+    "source_text_sha256": "698c73dc29734907e9a1f3af04bb60a1da1b98420fa435c3fb2caef6797b072f",
+    "extraction": "Navigation language selector omitted; rate and announcement content retained."
+  },
+  "funding_faq_2020.txt": {
+    "source_text_sha256": "00651a4a348e500223fa559c3683e190eea65ed3af0d6da6c5e4b541cd12517f",
+    "extraction": "Navigation language selector omitted; rate and announcement content retained."
+  }
+}

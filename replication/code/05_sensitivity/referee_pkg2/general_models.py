@@ -20,12 +20,9 @@ pd.read_parquet=rd
 if kind=='tree':
  os.environ.update(GWF_OUT='wf_v34_referee_pkg2/import_guard',V18_IMPORTANCE='0',G23_SCALES='bps',G23_WORKERS='2')
  sys.path.insert(0,str(BASE/'code/general23'))
- import fit23 as f
+ import general_fit as f
  f.OUT=WORK/'general_tree';f.MONTHS=months
  f.ev.load_dev=lambda cols,ms:pd.concat([read(eventpath(mo),columns=cols) for mo in ms],ignore_index=True)
- src=__import__('inspect').getsource(f.main)
- src=src.replace("assert all('2020-01'<=m<='2025-12' for m in read)","assert all('2025-01'<=m<='2026-11' for m in read)")
- exec(compile(src,'frozen_general23_main','exec'),f.__dict__)
  f.main(0,{'T1','T3'},[5])
 else:
  os.environ.update(GWF_OUT='wf_v34_referee_pkg2/import_guard',MLP_THREADS=os.environ.get('SLURM_CPUS_PER_TASK','4'))

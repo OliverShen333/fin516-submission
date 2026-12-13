@@ -12,7 +12,19 @@ import time
 PACKAGE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output', required=True, type=Path, help='New, empty build directory')
+parser.add_argument('--mode', choices=['rerun', 'stored'], default='rerun')
+parser.add_argument('--results', type=Path, help='Results root produced by this run (required in rerun mode)')
+parser.add_argument('--protocol', type=Path, default=Path(os.environ.get('FIN516_PROTOCOL', PACKAGE / 'pipeline/protocol.json')))
+parser.add_argument('--reference-pdf', type=Path, help='Optional delivered PDF; its hash and page differences are recorded')
 args = parser.parse_args()
+if args.mode == 'rerun':
+    if args.results is None:
+        parser.error('--results is required in rerun mode')
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location('build_new_results', PACKAGE / 'code/06_paper_assets/build_new_results.py')
+    builder = module_from_spec(spec); spec.loader.exec_module(builder)
+    builder.build(args.results, args.output, args.protocol, args.reference_pdf)
+    raise SystemExit(0)
 output = args.output.expanduser().resolve()
 if output.exists() and any(output.iterdir()):
     parser.error('The output directory must be new or empty.')
@@ -24,9 +36,11 @@ os.environ.setdefault('FIN516_RESULTS_DIR', str(PACKAGE / 'stored_results'))
 os.environ['MPLBACKEND'] = 'Agg'
 os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 import config
+sys.path.insert(0, str(PACKAGE))
+from pipeline.writable_copy import copytree_writable
 
 for name in ['reference_paper', 'paper']:
-    shutil.copytree(PACKAGE / 'paper', output / name)
+    copytree_writable(PACKAGE / 'paper', output / name)
 from rebuild_ledger import regenerate
 macro_count = regenerate(output / 'paper')
 # Compile the reference from the committed artifacts before regenerating them.

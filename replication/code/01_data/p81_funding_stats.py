@@ -1,8 +1,8 @@
 """Read small Binance funding ZIPs; write descriptive source cells, never the ledger.
 
-FIN516_DATA_ROOT must name the full-replication data root. No downloads, training,
+FIN516_RAW_ROOT names the read-only archive root; FIN516_DATA_DIR is writable. No downloads, training,
 event joins or large reads. The existing derived funding file is an independent
-cross-check. Lightweight paper builds use the committed summary instead.
+cross-check. Writes funding_stats.csv and its source audit under FIN516_RESULTS_DIR.
 """
 # Load the single package configuration before resolving research paths.
 import sys as _fin_sys
@@ -10,6 +10,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import hashlib
 import json
 import math
@@ -21,7 +23,9 @@ import statistics
 import numpy as np
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent
+from raw_inputs import raw_path
+HERE = _fin_config.RESULTS_DIR / '2026-12-06_data_summary'
+HERE.mkdir(parents=True,exist_ok=True)
 PERIODS = {'P1': ('2021-01-01', '2022-07-08'),
            'P2': ('2022-07-08', '2023-03-22'),
            'P3': ('2023-03-22', '2026-01-01'),
@@ -29,7 +33,7 @@ PERIODS = {'P1': ('2021-01-01', '2022-07-08'),
 
 
 def main():
-    root = Path(os.environ['FIN516_DATA_ROOT']).expanduser().resolve()
+    root = _fin_config.DATA_DIR
     manifest = root / 'manifests/through_2026-11.json'
     records = [r for r in json.loads(manifest.read_text())
                if r['dataset'] == 'binance_funding' and '2021-01' <= r['date'] <= '2026-11']
@@ -37,7 +41,7 @@ def main():
     assert sorted(r['date'] for r in records) == expected_months
     frames, sources = [], []
     for r in sorted(records, key=lambda r: r['date']):
-        path = root / 'raw' / r['path']
+        path = raw_path(r)
         with zipfile.ZipFile(path) as z:
             assert z.testzip() is None, path
             names = [n for n in z.namelist() if n.endswith('.csv')]
@@ -61,7 +65,7 @@ def main():
     derived = derived[derived.calc_time.isin(data.calc_time)].sort_values('calc_time')
     assert np.array_equal(derived.calc_time.to_numpy(), data.calc_time.to_numpy())
     error = float(np.max(np.abs(derived.funding_bps.to_numpy() - data.last_funding_rate.to_numpy() * 1e4)))
-    assert error < 1e-10
+    assert error <= 1e-12
     output, summary_errors = [], []
     for period, (lo, hi) in PERIODS.items():
         mask = (times >= pd.Timestamp(lo, tz='UTC')) & (times < pd.Timestamp(hi, tz='UTC'))
@@ -82,12 +86,12 @@ def main():
         independent = [math.fsum(ref) / len(ref), statistics.median(ref), quantile(.1), quantile(.9)]
         assert len(ref) == len(values)
         delta = max(abs(a - b) for a, b in zip(independent, [np.mean(values), median, q10, q90]))
-        assert delta < 1e-10
+        assert delta <= 1e-12
         summary_errors.append(delta)
         output.append(dict(period=period, start_utc=lo, end_exclusive_utc=hi,
                            n=len(values), days=days, mean=float(np.mean(values)),
                            median=median, q10=q10, q90=q90))
-    pd.DataFrame(output).to_csv(HERE / 'funding_stats.csv', index=False, float_format='%.17g')
+    _atomic_frame(pd.DataFrame(output),'to_csv',HERE / 'funding_stats.csv', index=False, float_format='%.17g')
     audit = dict(manifest='manifests/through_2026-11.json',
                  manifest_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest(),
                  grain='one settled funding rate per eight hours; equal settlement weights',
@@ -98,7 +102,7 @@ def main():
                  derived_crosscheck=derived_path, max_abs_bp_difference=error, sources=sources)
     audit['independent_summary_check'] = 'derived funding series; stdlib fsum, median and explicit linear order-statistic interpolation'
     audit['max_abs_summary_difference_bp'] = max(summary_errors)
-    (HERE / 'funding_stats_check.json').write_text(json.dumps(audit, indent=2) + '\n')
+    _atomic_text(HERE / 'funding_stats_check.json',json.dumps(audit, indent=2) + '\n')
     print(pd.DataFrame(output).to_string(index=False))
 
 

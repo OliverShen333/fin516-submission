@@ -4,13 +4,14 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from common import *
 PRICE=Path(_fin_config.resolve('data', 'derived/stage2_rms_full_v1/features'))
 rows=[];manifest=[]
 for k,mo in enumerate(DEV_MONTHS):
  e=load([mo],'causal_'+mo);x=build(e,False,1)[FULL]
  q=pd.read_parquet(OUT/'cache'/f'{mo}.parquet');assert q.event_id.to_list()==e.event_id.to_list()
- for c in FULL:assert np.array_equal(x[c].to_numpy(float),q[c].to_numpy(float),equal_nan=True),c
+ for c in FULL:assert _parity.matches(q[c].to_numpy(float),x[c].to_numpy(float)),c
  path=PRICE/f'{mo}.parquet';f=pd.read_parquet(path,columns=['clock','spot','perp']);manifest.append(str(path))
  if k:
   prev=PRICE/f'{DEV_MONTHS[k-1]}.parquet';manifest.append(str(prev));p=pd.read_parquet(prev,columns=['clock','spot','perp'],filters=[('clock','>=',int(f.clock.iloc[0])-10)]);f=pd.concat([p,f],ignore_index=True)

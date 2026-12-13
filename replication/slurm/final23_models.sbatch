@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Allocation copied from code/final23_models/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-final23_models
-#SBATCH --partition=all
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
-#SBATCH --qos=short
 #SBATCH --output=repl-%x-%A_%a.out
 #SBATCH --error=repl-%x-%A_%a.err
 set -eo pipefail

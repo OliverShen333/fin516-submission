@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Allocation copied from code/rerun23_lead/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-rerun23_lead
-#SBATCH --partition=all
-#SBATCH --qos=short
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8G

@@ -6,4 +6,4 @@ The main forecasting comparison uses the final 23-feature specification, with fi
 
 Trading results are event-level diagnostics. They do not simulate an overlapping-position portfolio or maker execution, and they omit measured bid-ask spreads, slippage and market impact because the data contain trades rather than order-book quotes. Fee-regime interpretations are observational.
 
-The verified replication scope is the stored-results build and its numerical reconciliation. The full raw-data rerun and historical holdout access order have the limits described in the [pipeline guide](../replication/PIPELINE.md#known-unverified-dependencies). Historical working notes do not override these current scope statements.
+The replication scope is the stored-results build with its numerical reconciliation and the raw-data pipeline. A rerun cannot recreate the untouched historical holdout; see the [2026 protocol summary](OOS_PROTOCOL_2026.md).

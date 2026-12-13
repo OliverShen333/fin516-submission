@@ -15,6 +15,6 @@ def main():
    if vp is None:vp=np.full((len(B),1),float(a._baseline_prediction[0,0]),order='F')
    a._predict_iterations(B,a._predictors[count:],vp,False,4);count=len(a._predictors)
    err=float(max(abs(a.predict(B)-b.predict(B)).max(),abs(vp[:,0]-b.predict(B)).max()));rows.append(dict(lr=c[0],leaves=c[1],depth=c[2],iteration=n,max_abs_diff=err,passed=err<1e-9))
- pd.DataFrame(rows).to_csv(RESULT/'tables/cache_equivalence.csv',index=False);assert all(r['passed'] for r in rows)
+ write_csv(pd.DataFrame(rows),RESULT/'tables/cache_equivalence.csv',index=False);assert all(r['passed'] for r in rows)
  print('CACHE_EQUIVALENCE_PASS',max(r['max_abs_diff'] for r in rows),flush=True)
 if __name__=='__main__':main()

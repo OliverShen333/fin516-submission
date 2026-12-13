@@ -35,7 +35,7 @@ def period(idx):
  for db in DBINS:
   a=data.loc[data.D_bin.eq(db)].sort_values('day');assert not a.day.duplicated().any()
   rows.append(summarize(a,h,7,dict(period=p,horizon=h,driver=drv,D_bin=db)))
- dest=PART/'periods';dest.mkdir(exist_ok=True);put(rows,dest/f'{p}_h{h}_{drv}.csv');print(p,h,drv,time.perf_counter()-t,flush=True)
+ dest=PART/'periods';dest.mkdir(parents=True, exist_ok=True);put(rows,dest/f'{p}_h{h}_{drv}.csv');print(p,h,drv,time.perf_counter()-t,flush=True)
 if __name__=='__main__':
  pa.set_cpu_count(2);idx=int(os.environ['SLURM_ARRAY_TASK_ID']) if sys.argv[2]=='%a' else int(sys.argv[2])
  if sys.argv[1]=='month':month(idx)

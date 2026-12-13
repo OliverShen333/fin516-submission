@@ -4,15 +4,18 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
+from raw_inputs import manifest, raw_path
 from pathlib import Path
 import json,zipfile,hashlib,gc,time,os,sys
 import numpy as np,pandas as pd
-H=Path(_fin_config.resolve('legacy', ''));R=Path(_fin_config.resolve('data', ''));month=sys.argv[1];O=R/'derived/all_months_v1/prices'/month;O.mkdir(parents=True,exist_ok=True);M=json.loads((R/'manifests/all.json').read_text());left=pd.Timestamp(month+'-01',tz='UTC');right=left+pd.offsets.MonthBegin();start=left.value//1000;N=int((right-left).total_seconds());grid=start+(np.arange(N,dtype=np.int64)+1)*1000000-1;checks=[];scans=[]
+H=Path(_fin_config.resolve('legacy', ''));R=Path(_fin_config.resolve('data', ''));month=sys.argv[1];O=R/'derived/all_months_v1/prices'/month;O.mkdir(parents=True,exist_ok=True);M=manifest(month);left=pd.Timestamp(month+'-01',tz='UTC');right=left+pd.offsets.MonthBegin();start=left.value//1000;N=int((right-left).total_seconds());grid=start+(np.arange(N,dtype=np.int64)+1)*1000000-1;checks=[];scans=[]
 def ck(n,v):
  assert bool(v),n
  checks.append(n)
 for market in ['spot','perp']:
- row=next(v for v in M if v['dataset']==f'binance_{market}_aggTrades' and v['date']==month);source=R/'raw'/row['path'];P=np.full((N,3),np.nan);T=np.full((N,3),-1,dtype=np.int64);qty=np.zeros(N);notional=np.zeros(N);buyqty=np.zeros(N);counts=np.zeros(N,dtype=np.int64);switches=np.zeros(N,dtype=np.int64);lastsign=np.zeros(N,dtype=np.int8);med1=np.full(N,np.nan);med5=med1.copy();carry_t=np.empty(0,dtype=np.int64);carry_p=np.empty(0);prev_t=-1;prev_id=-1;prev_sign=0;total=0;next_grid=0;tic=time.time()
+ row=next(v for v in M if v['dataset']==f'binance_{market}_aggTrades' and v['date']==month);source=raw_path(row);P=np.full((N,3),np.nan);T=np.full((N,3),-1,dtype=np.int64);qty=np.zeros(N);notional=np.zeros(N);buyqty=np.zeros(N);counts=np.zeros(N,dtype=np.int64);switches=np.zeros(N,dtype=np.int64);lastsign=np.zeros(N,dtype=np.int8);med1=np.full(N,np.nan);med5=med1.copy();carry_t=np.empty(0,dtype=np.int64);carry_p=np.empty(0);prev_t=-1;prev_id=-1;prev_sign=0;total=0;next_grid=0;tic=time.time()
  def medians(t,p,final=False):
   global carry_t,carry_p,next_grid
   tt=np.r_[carry_t,t];pp=np.r_[carry_p,p]
@@ -28,7 +31,7 @@ for market in ['spot','perp']:
   member=next(name for name in z.namelist() if name==f'BTCUSDT-aggTrades-{month}.csv')
   with z.open(member) as f:header=not f.readline().decode().split(',')[0].isdigit()
   with z.open(member) as f:
-   for d in pd.read_csv(f,header=None,skiprows=int(header),usecols=list(range(7)),names=['id','price','qty','first','last','time','maker'],dtype={'maker':bool},true_values=['True','true'],false_values=['False','false'],chunksize=500000):
+   for d in pd.read_csv(f,header=None,skiprows=int(header),usecols=list(range(7)),names=['id','price','qty','first','last','time','maker'],dtype={'maker':bool},true_values=['True','true'],false_values=['False','false'],chunksize=int(os.environ.get("FIN516_CHUNK_ROWS","500000"))):
     # Audit proved equal IDs are full exact copies in Sept2022; assert exact fields before exclusion.
     raw_count=len(d)
     equal=d.id.eq(d.id.shift())
@@ -57,5 +60,5 @@ for market in ['spot','perp']:
  def rolling_sum(v):return np.convolve(v,np.ones(5),mode='full')[:N]
  def ratio(a,b):return np.divide(a,b,out=np.full(N,np.nan),where=b>0)
  data={'grid_us':grid,'last':P[:,0],'last_us':T[:,0],'buy':P[:,1],'buy_us':T[:,1],'sell':P[:,2],'sell_us':T[:,2],'balanced':np.sqrt(P[:,1]*P[:,2]),'median1':med1,'median5':med5,'vwap1':ratio(notional,qty),'vwap5':ratio(rolling_sum(notional),rolling_sum(qty)),'quantity':qty,'buy_quantity':buyqty,'agg_count':counts,'switch_count':switches,'last_sign':lastsign}
- ck(market+' all query seconds completed',next_grid==N);ck(market+' all price timestamps backward',all((T[:,j]<=grid).all() for j in range(3)));ck(market+' quantity accounting',bool((buyqty>=0).all() and (buyqty<=qty+1e-8).all()));ck(market+' switch count bounded',bool((switches<=counts).all()));audit=pd.read_parquet(R/f'derived/full_trade_audit_v1/{market}_{month}_minutes.parquet');ck(market+' minute-end cache agrees independent full audit',np.allclose(P[59::60,0],audit.agg_close,equal_nan=True,rtol=0,atol=1e-9));pd.DataFrame(data).to_parquet(O/f'{market}.parquet',index=False);scans.append({'market':market,'records':total,'source':str(source),'source_bytes':source.stat().st_size,'elapsed_seconds':round(time.time()-tic,2),'median_note':'exact unweighted aggregate-print median at second-end queries, no forward fill of empty windows','missing':{k:int(np.isnan(data[k]).sum()) for k in ['last','buy','sell','balanced','median1','median5','vwap1','vwap5']}});print('MARKET_COMPLETE',scans[-1],flush=True);del data,P,T,audit;gc.collect()
-(O/'manifest.json').write_text(json.dumps({'scans':scans,'code_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'protocol_sha256':hashlib.sha256((H/'research/all_months_v1.json').read_bytes()).hexdigest(),'checks_passed':len(checks),'checks':checks},indent=2));print('PRICE_CACHE_COMPLETE',len(checks),flush=True)
+ ck(market+' all query seconds completed',next_grid==N);ck(market+' all price timestamps backward',all((T[:,j]<=grid).all() for j in range(3)));ck(market+' quantity accounting',bool((buyqty>=0).all() and (buyqty<=qty+1e-8).all()));ck(market+' switch count bounded',bool((switches<=counts).all()));_atomic_frame(pd.DataFrame(data),'to_parquet',O/f'{market}.parquet', index=False);scans.append({'market':market,'records':total,'source':str(source),'source_bytes':source.stat().st_size,'elapsed_seconds':round(time.time()-tic,2),'median_note':'exact unweighted aggregate-print median at second-end queries, no forward fill of empty windows','missing':{k:int(np.isnan(data[k]).sum()) for k in ['last','buy','sell','balanced','median1','median5','vwap1','vwap5']}});print('MARKET_COMPLETE',scans[-1],flush=True);del data,P,T;gc.collect()
+_atomic_text(O/'manifest.json',json.dumps({'scans':scans,'code_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'protocol_sha256':hashlib.sha256((_fin_package/'code/01_data/inputs/price_protocol_v1.json').read_bytes()).hexdigest(),'checks_passed':len(checks),'checks':checks},indent=2));print('PRICE_CACHE_COMPLETE',len(checks),flush=True)

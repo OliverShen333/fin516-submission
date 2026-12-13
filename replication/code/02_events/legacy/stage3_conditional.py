@@ -4,14 +4,16 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 from stage3_formation import *
 from scipy import sparse
-C=R/'derived/stage3_conditional_v1';T=P/'conditional';C.mkdir(exist_ok=True);T.mkdir(exist_ok=True)
+C=R/'derived/stage3_conditional_v1';T=P/'conditional';C.mkdir(parents=True,exist_ok=True);T.mkdir(parents=True,exist_ok=True)
 DATES=pd.date_range('2020-01-01','2025-12-31');ND=len(DATES);GROUPS=['spot_dominant','perp_dominant','balanced'];CUTS=['main','cut60','cut75','formation_continuous','response_continuous','both_continuous'];SPECS=[(2,1),(2,7),(2,14),(3,7)]
 M=['spot_normalized','perp_normalized','total_normalized','absolute_distance_reduction','terminal_inside','follower_normalized','initiator_normalized','follower_minus_initiator','follower_only_repair','initiator_only_repair','joint_repair','net_widen','flat','unresolved','spot_only_repair','perp_only_repair','spot_exceeds_perp','follower_exceeds_initiator','closer']
 def driver(q,cut):return np.where(q>=cut,'spot_dominant',np.where(q<=1-cut,'perp_dominant','balanced'))
 def monthly():
- mo=MONTHS[int(os.environ['SLURM_ARRAY_TASK_ID'])];j=MONTHS.index(mo);out=C/mo;out.mkdir(exist_ok=True);daily=[];survival=[];summary=[];checks=0;old_continuity_differences=0
+ mo=MONTHS[int(os.environ['SLURM_ARRAY_TASK_ID'])];j=MONTHS.index(mo);out=C/mo;out.mkdir(parents=True,exist_ok=True);daily=[];survival=[];summary=[];checks=0;old_continuity_differences=0
  d=pd.read_parquet(O/'features'/(mo+'.parquet'),columns=['clock','basis'])
  if j+1<len(MONTHS):d=pd.concat([d,pd.read_parquet(O/'features'/(MONTHS[j+1]+'.parquet'),columns=['clock','basis']).iloc[:3600]],ignore_index=True)
  clock=d.clock.to_numpy();valid=np.isfinite(d.basis.to_numpy());nextbad=np.minimum.accumulate(np.where(~valid,np.arange(len(d)),len(d))[::-1])[::-1];del d
@@ -44,10 +46,10 @@ def monthly():
      for m in M:row[m]=float(np.mean(v[m][a])) if a.any() else np.nan
      summary.append(row)
   print('CONDITIONAL',mo,half,len(e),flush=True)
- pd.concat(daily,ignore_index=True).to_parquet(out/'daily.parquet',index=False);pd.concat(survival,ignore_index=True).to_parquet(out/'survival.parquet',index=False);pd.DataFrame(summary).to_csv(out/'summary.csv',index=False);(out/'validation.json').write_text(json.dumps(dict(month=mo,checks=checks,whole_response_interval_continuity_recomputed=True,previous_active_event_only_flags_differ=old_continuity_differences),indent=2))
+ _atomic_frame(pd.concat(daily,ignore_index=True),'to_parquet',out/'daily.parquet', index=False);_atomic_frame(pd.concat(survival,ignore_index=True),'to_parquet',out/'survival.parquet', index=False);_atomic_frame(pd.DataFrame(summary),'to_csv',out/'summary.csv', index=False);_atomic_text(out/'validation.json',json.dumps(dict(month=mo,checks=checks,whole_response_interval_continuity_recomputed=True,previous_active_event_only_flags_differ=old_continuity_differences),indent=2))
 
 def aggregate():
- daily=pd.concat([pd.read_parquet(C/mo/'daily.parquet') for mo in MONTHS],ignore_index=True);daily.to_parquet(C/'daily.parquet',index=False);surv=pd.concat([pd.read_parquet(C/mo/'survival.parquet') for mo in MONTHS],ignore_index=True);surv.to_parquet(C/'survival.parquet',index=False)
+ daily=pd.concat([pd.read_parquet(C/mo/'daily.parquet') for mo in MONTHS],ignore_index=True);_atomic_frame(daily,'to_parquet',C/'daily.parquet', index=False);surv=pd.concat([pd.read_parquet(C/mo/'survival.parquet') for mo in MONTHS],ignore_index=True);_atomic_frame(surv,'to_parquet',C/'survival.parquet', index=False)
  for freq in ['all','annual','monthly']:
   z=daily.copy();keys=['half','cut','group','horizon_s']
   if freq=='annual':z['year']=z.day.str[:4];keys.insert(0,'year')
@@ -55,14 +57,14 @@ def aggregate():
   sums=z.groupby(keys).sum(numeric_only=True).reset_index()
   for m in M:sums[m]/=sums.available
   for m in ['follower_normalized','initiator_normalized','follower_minus_initiator','follower_only_repair','initiator_only_repair','follower_exceeds_initiator']:sums.loc[sums.group=='balanced',m]=np.nan
-  sums['endpoint_coverage_pct']=100*sums.available/sums.catalogue;sums.to_csv(T/f'{freq}_responses.csv',index=False)
+  sums['endpoint_coverage_pct']=100*sums.available/sums.catalogue;_atomic_frame(sums,'to_csv',T/f'{freq}_responses.csv', index=False)
  # Main-cut sum of all groups must reproduce the original all-event estimates.
  checks=0
  for half in [2,3]:
   z=daily[(daily.half==half)&(daily.cut=='main')].groupby('horizon_s').sum(numeric_only=True);ref=pd.concat([pd.read_parquet(O/'outcomes'/mo/'daily_sums.parquet') for mo in MONTHS]);ref=ref[(ref.half==half)&(ref.group=='all')].groupby('horizon_s').sum(numeric_only=True)
   assert np.array_equal(z.available.to_numpy(),ref.available.to_numpy());checks+=1
   for m in ['spot_normalized','perp_normalized','total_normalized','absolute_distance_reduction','terminal_inside','closer']:assert np.allclose(z[m],ref[m],atol=1e-6);checks+=1
- v=[json.loads((C/mo/'validation.json').read_text()) for mo in MONTHS];(T/'validation.json').write_text(json.dumps(dict(status='computed; inference pending',months=72,monthly_qc_checks=sum(x['checks'] for x in v),overall_reconciliations=checks,old_continuity_flags_differ=sum(x['previous_active_event_only_flags_differ'] for x in v)),indent=2));print('AGGREGATED',len(daily),len(surv),checks,flush=True)
+ v=[json.loads((C/mo/'validation.json').read_text()) for mo in MONTHS];_atomic_text(T/'validation.json',json.dumps(dict(status='computed; inference pending',months=72,monthly_qc_checks=sum(x['checks'] for x in v),overall_reconciliations=checks,old_continuity_flags_differ=sum(x['previous_active_event_only_flags_differ'] for x in v)),indent=2));print('AGGREGATED',len(daily),len(surv),checks,flush=True)
 
 def km(c,f):
  risk=np.cumsum(c[:,::-1],axis=1)[:,::-1];haz=np.divide(f,risk,out=np.zeros_like(f,dtype=float),where=risk>0);return 1-np.cumprod(1-haz,axis=1)
@@ -91,8 +93,8 @@ def infer():
   print('INFER GROUP',half,block,group,flush=True)
  for j,h in enumerate(HORIZONS):
   vals=contrast['perp_dominant']['spot'][:,j]-contrast['spot_dominant']['spot'][:,j];point=contrast['perp_dominant']['spot_point'][j]-contrast['spot_dominant']['spot_point'][j];lo,hi=np.quantile(vals,[.025,.975]);p=(1+sum(abs(vals-point)>=abs(point)))/(1+len(vals));rows.append(dict(half=half,block_days=block,group='perp_vs_spot_driver',horizon_s=int(h),metric='spot_contribution_group_difference',point=point,low95=lo,high95=hi,p_centered=p,available=np.nan,valid_draws=len(W)))
- result=pd.DataFrame(rows);mask=result.metric=='follower_minus_initiator';result.loc[mask,'p_holm24']=holm(result.loc[mask,'p_centered'].to_numpy());mask=result.metric=='spot_contribution_group_difference';result.loc[mask,'p_holm12']=holm(result.loc[mask,'p_centered'].to_numpy());result.to_csv(T/f'inference_rms{half}_b{block}.csv',index=False)
- if block==7:pd.DataFrame(kmrows).to_csv(T/f'km_rms{half}.csv',index=False);pd.DataFrame(summaries).to_csv(T/f'survival_rms{half}.csv',index=False)
+ result=pd.DataFrame(rows);mask=result.metric=='follower_minus_initiator';result.loc[mask,'p_holm24']=holm(result.loc[mask,'p_centered'].to_numpy());mask=result.metric=='spot_contribution_group_difference';result.loc[mask,'p_holm12']=holm(result.loc[mask,'p_centered'].to_numpy());_atomic_frame(result,'to_csv',T/f'inference_rms{half}_b{block}.csv', index=False)
+ if block==7:_atomic_frame(pd.DataFrame(kmrows),'to_csv',T/f'km_rms{half}.csv', index=False);_atomic_frame(pd.DataFrame(summaries),'to_csv',T/f'survival_rms{half}.csv', index=False)
  print('INFERENCE COMPLETE',half,block,flush=True)
 
 if __name__=='__main__':{'monthly':monthly,'aggregate':aggregate,'infer':infer}[sys.argv[1]]()

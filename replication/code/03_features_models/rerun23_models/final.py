@@ -71,7 +71,7 @@ def collin_predictions(b,e,months,tm,h,protocol,prep=None,A=None,B=None):
  if protocol=='K5_legacy_protocol':
   for col in out:
    if col.startswith('Y_'):out[col]=out[col].astype('float32')
- out.to_parquet(OUT/'final23'/f'C_{protocol}_{tm}_h{h}.parquet',index=False,compression='zstd')
+ write_parquet(out,OUT/'final23'/f'C_{protocol}_{tm}_h{h}.parquet',index=False,compression='zstd')
 
 def rolling_path(b,e,months,k):
  obj=json.loads((RESULT/'features_pruned.json').read_text());b.OUT=OUT/'final23/B';(b.OUT/'sel').mkdir(parents=True,exist_ok=True)
@@ -113,9 +113,9 @@ def month(k):
       err=float(abs(pred-ref[f'{target}__frozen__O23'].to_numpy()).max());checks.append(dict(feature_set='final23',month=tm,h=h,target=target,max_abs_error=err,tolerance=1e-9,passed=err<=1e-9));assert err<=1e-9
   for leg in 'sp':
    for stem in ['tage','tzero']:out[f'{stem}_{leg}']=e.loc[te,f'{stem}_{leg}_h{h}'].to_numpy()
-  out.to_parquet(OUT/'final23'/f'A_{tm}_h{h}.parquet',index=False,compression='zstd')
+  write_parquet(out,OUT/'final23'/f'A_{tm}_h{h}.parquet',index=False,compression='zstd')
  if 'A' in components:
-  pd.DataFrame(checks).to_csv(OUT/'checks'/f'final23_O23_{tm}.csv',index=False);pd.DataFrame(trials).to_csv(OUT/'final23'/f'trials_{tm}.csv',index=False)
+  write_csv(pd.DataFrame(checks),OUT/'checks'/f'final23_O23_{tm}.csv',index=False);write_csv(pd.DataFrame(trials),OUT/'final23'/f'trials_{tm}.csv',index=False)
  if 'C' in components:
   for h in [1,5]:collin_predictions(b,e,months,tm,h,'K5S')
  # Path sees only the twelve training months.
@@ -133,7 +133,7 @@ def month(k):
     y=b.targets(e1,h)[target];yr=b.clipy(y[tr1]);pred,_=b.ols(A[:,ix],yr,B[:,ix]);out[target+'_actual']=y[te1];out[target+'_L0']=yr.mean();out[target+'__frozen__O23']=pred
   for leg in 'sp':
    for stem in ['tage','tzero']:out[f'{stem}_{leg}']=e1.loc[te1,f'{stem}_{leg}_h{h}'].to_numpy()
-  out.to_parquet(OUT/'final23'/f'D_K1_{tm}_h{h}.parquet',index=False,compression='zstd')
+  write_parquet(out,OUT/'final23'/f'D_K1_{tm}_h{h}.parquet',index=False,compression='zstd')
  # Direct C comparison retains the old per-horizon qualification.
  for h in ([5,60] if 'C' in components else []):
   ee=e.loc[e[f'hist_ok_h{h}']&(e.start+h<=int(pd.Timestamp('2025-12-31 23:59:59',tz='UTC').timestamp()))].reset_index(drop=True);ee.attrs=e.attrs.copy();collin_predictions(b,ee,months,tm,h,'K5_legacy_protocol')

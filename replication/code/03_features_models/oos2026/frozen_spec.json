@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "historical_protocol_commit": "dbb40b511d7b6e2f20d45a2e90a2fe0320791a4a",
+  "rules": {
+    "train_months": 12,
+    "inner_train_months": 10,
+    "inner_validation_months": 2,
+    "purge_seconds": 3600,
+    "horizons": [
+      1,
+      5
+    ],
+    "delays_seconds": [
+      0,
+      1,
+      2
+    ],
+    "thresholds": [
+      "all",
+      0,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      5
+    ],
+    "bootstrap_reps": 9999,
+    "entry": "exact second, both positive finite prices",
+    "exit": "last observed price at or before endpoint, source no earlier than entry",
+    "fee_window": "2022-07-08T14:00:00Z/2023-03-22T00:00:00Z",
+    "fee_round_trip_bps": {
+      "retail_outside": 28,
+      "retail_zero": 8,
+      "VIP9_outside": 11.4,
+      "VIP9_zero": 3.4
+    }
+  },
+  "sha256": {
+    "code/03_features_models/oos2026/fit.py": "15087f70c232cfb5864fb9b5b9ba1ec4c1aee54bd056591edec0c90c30372287",
+    "code/03_features_models/oos2026/prepare.py": "4178404d2f0139b2b65967a91b24c18d55741f445754f383321baf894a11b1e7",
+    "code/03_features_models/oos2026/metrics.py": "89cdab70f51b2a5bad4365aff1b0b1efac8f8ac1203d8afe9e3a276798b568bd",
+    "code/03_features_models/oos2026/trading.py": "f1229021797fd8b9ad375245f13f48f8467cb38935f51b40ec517d626c8295e8",
+    "code/04_trading/delay23/build.py": "7372a248fc9990bc830fee5605a332eb436c89e6b8c211b76ef1b55196cfc651",
+    "code/04_trading/delay23/fit.py": "02922249290813e5b092435f169cea87e6eb8c524a42597534fc2421efacdca2",
+    "code/04_trading/delay23/common.py": "782f987cf0f7f6fed4eeecce8085885e5bfdff3ab62cb6c182830dc0fac355aa",
+    "code/05_sensitivity/oos_adapted/build_lags_2026.py": "6c83f55497d808d72b7359b90f28e17e17cfe3f8d44b36dee29849f5a04e1f88",
+    "code/03_features_models/oos2026/descriptive.py": "37c137211a787cda357a8c208be6948515c312996bd3e6ace3f5c2bc7819e7ea",
+    "pipeline/model_kernel.py": "fe9edbb8adc749925cef8cd75a6dedbce598d2b7a83b23f811ba8e8c9416676d",
+    "pipeline/protocol.py": "ae885c87bb75e677000552b6515ea7927630183825d38230e63da701421e4150",
+    "pipeline/protocol.json": "ffe6b8f49849037dd507fdaa4f43dc33db1da47348f75245b2cc44e0bfc1e673",
+    "code/03_features_models/oos2026/descriptive_ic.py": "6461686bee1de9a272699e7d02e4de40e61d3ff3ad3aa0395da57ee48b9b3204",
+    "code/03_features_models/oos2026/safety.py": "5e4b39509ce188cfa8d29dc87cabbdf9eaa1f8c59b35bc0d2161a0f2b04f9d93"
+  },
+  "amendments": [
+    {
+      "date": "2026-12-13",
+      "file": "code/03_features_models/oos2026/descriptive.py",
+      "previous_sha256": "87d193f7118a5291486436512e23ebc366234c1b235611b025b73655a3e240b8",
+      "new_sha256": "37c137211a787cda357a8c208be6948515c312996bd3e6ace3f5c2bc7819e7ea",
+      "reason": "The within-run descriptive comparison uses the shared mixed analytic tolerance instead of an absolute-only tolerance, because sums near 1e7 differ by one ulp.",
+      "scope": "Comparison only. No estimator, fit, split, selection rule, sample, seed or analytical output changed.",
+      "approved_by": "project owner"
+    }
+  ],
+  "integration_revision": 1,
+  "integration_note": "Normal imports and explicit builder arguments replace runtime source extraction; numerical kernels and rules are unchanged."
+}

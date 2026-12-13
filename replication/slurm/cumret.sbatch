@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Allocation copied from code/cumret/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-cumret
-#SBATCH --partition=all
-#SBATCH --qos=short
 #SBATCH --time=00:30:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1

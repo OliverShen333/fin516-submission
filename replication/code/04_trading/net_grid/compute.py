@@ -162,6 +162,10 @@ def main():
     assert all(r['unchanged'] for r in manifest);write(manifest,'input_hashes.csv',out)
     (out/'input_manifest.txt').write_text('\n'.join(r['path'] for r in manifest)+'\n')
     positive=allrows[allrows.mean_net>0]
+    if not args.pilot and months==MONTHS:
+        delayed=positive[positive.L>0]
+        assert len(delayed) and int(delayed.n.max())==85, 'Full delayed positive-net grid must have maximum count 85'
+        assert not ((allrows.L>0)&(allrows.n>=1000)&(allrows.mean_net>0)).any()
     totals=dict(months=len(months),events_h1=int((df.h==1).sum()),grid_rows=len(grid),window_rows=len(win),segment_rows=len(seg),year_rows=len(year),positive_all_rows=len(positive),positive_main_rows=int((grid.mean_net>0).sum()),positive_window_rows=int((win.mean_net>0).sum()),negative_upper_main_rows=int(grid.net_upper_below_zero.sum()),identity_max_error=float(allrows.identity_error.abs().max()),elapsed_seconds=time.time()-start,job=os.environ.get('SLURM_JOB_ID'))
     write([totals],'acceptance_totals.csv',out);(out/'runtime.json').write_text(json.dumps(totals,indent=2));print(json.dumps(totals),flush=True)
 

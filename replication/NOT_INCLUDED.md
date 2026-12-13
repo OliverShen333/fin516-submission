@@ -1,60 +1,60 @@
 # Scope and exclusions
 
-The package is built by copying. Original files, results and data remain in their original locations. source_map.json lists every copied computation source. This inventory covers all 51 code directories present during assembly, including partially selected directories. The source map, ledger and Appendix H take precedence over historical directory names.
+The package is built by copying. Original files, results and data remain in their original locations. source_map.json lists every copied computation source. The executable source map is the current computation inventory; the table below reflects the integrated source ports. The source map, ledger and Appendix H take precedence over historical directory names.
 
 | Original directory | Treatment and reason |
 |---|---|
 | `code/attrib_v20/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/binance_tick/` | 3 computational files copied; presentation and operational files omitted. |
-| `code/block_sens/` | 2 computational files copied; presentation and operational files omitted. |
-| `code/collinearity_v6/` | 6 computational files copied; presentation and operational files omitted. |
-| `code/convergence_v12/` | 8 computational files copied; presentation and operational files omitted. |
-| `code/cumret/` | 1 computational files copied; presentation and operational files omitted. |
+| `code/binance_tick/` | 3 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/block_sens/` | 3 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/collinearity_v6/` | 6 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/convergence_v12/` | 9 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/cumret/` | 1 computation sources registered; historical reports and operational helpers remain excluded. |
 | `code/decile_diag/` | Historical, superseded or exploratory; no current paper dependency traced. |
 | `code/decile_z/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/delay23/` | 13 computational files copied; presentation and operational files omitted. |
-| `code/delay23_monthly/` | 2 computational files copied; presentation and operational files omitted. |
-| `code/driver_v8/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/event_def_sens/` | 7 computational files copied; presentation and operational files omitted. |
-| `code/events_v12/` | 3 computational files copied; presentation and operational files omitted. |
-| `code/ffill_entry/` | 4 computational files copied; presentation and operational files omitted. |
-| `code/final23_diag/` | 19 computational files copied; presentation and operational files omitted. |
-| `code/final23_models/` | 17 computational files copied; presentation and operational files omitted. |
-| `code/general23/` | 28 computational files copied; presentation and operational files omitted. |
-| `code/general_v14/` | 1 computational files copied; presentation and operational files omitted. |
-| `code/general_v18/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/gmlp23/` | 15 computational files copied; presentation and operational files omitted. |
+| `code/delay23/` | 15 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/delay23_monthly/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/driver_v8/` | 5 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/event_def_sens/` | 9 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/events_v12/` | 4 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/ffill_entry/` | 5 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/final23_diag/` | 20 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/final23_models/` | 23 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/general23/` | 28 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/general_v14/` | 1 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/general_v18/` | 12 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/gmlp23/` | 18 computation sources registered; historical reports and operational helpers remain excluded. |
 | `code/gross_cost_v19/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/ic2124/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/ic_v11/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/lasso_v16/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/lead_d_base/` | 2 computational files copied; presentation and operational files omitted. |
-| `code/lead_ic2026/` | Historical, superseded or exploratory; no current paper dependency traced. |
+| `code/ic2124/` | 1 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/ic_v11/` | 3 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/lasso_v16/` | 12 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/lead_d_base/` | 3 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/lead_ic2026/` | 3 computation sources registered; historical reports and operational helpers remain excluded. |
 | `code/lead_norm/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/leg_data/` | 2 computational files copied; presentation and operational files omitted. |
-| `code/missing_v4/` | 6 computational files copied; presentation and operational files omitted. |
-| `code/mlp_v17/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/models_v13/` | 3 computational files copied; presentation and operational files omitted. |
-| `code/monthly_v10/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/net_grid/` | 1 computational files copied; presentation and operational files omitted. |
-| `code/od_interact/` | 3 computational files copied; presentation and operational files omitted. |
-| `code/ols_groups/` | 1 computational files copied; presentation and operational files omitted. |
-| `code/oos2026/` | 17 computational files copied; presentation and operational files omitted. |
-| `code/p2_spotled/` | 1 computational files copied; presentation and operational files omitted. |
-| `code/pred_fall/` | 3 computational files copied; presentation and operational files omitted. |
-| `code/ratio_robust/` | 1 computational files copied; presentation and operational files omitted. |
+| `code/leg_data/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/missing_v4/` | 8 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/mlp_v17/` | 9 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/models_v13/` | 9 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/monthly_v10/` | 7 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/net_grid/` | 1 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/od_interact/` | 3 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/ols_groups/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/oos2026/` | 21 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/p2_spotled/` | 1 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/pred_fall/` | 5 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/ratio_robust/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
 | `code/reconcile_v7/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/referee_pkg1/` | 8 computational files copied; presentation and operational files omitted. |
-| `code/referee_pkg2/` | 22 computational files copied; presentation and operational files omitted. |
-| `code/regime_v9/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/rerun23_lead/` | 8 computational files copied; presentation and operational files omitted. |
-| `code/rerun23_models/` | 12 computational files copied; presentation and operational files omitted. |
-| `code/role_lags/` | 1 computational files copied; presentation and operational files omitted. |
-| `code/scale_diag/` | 6 computational files copied; presentation and operational files omitted. |
-| `code/slopes_direct/` | 1 computational files copied; presentation and operational files omitted. |
-| `code/supp23/` | 4 computational files copied; presentation and operational files omitted. |
+| `code/referee_pkg1/` | 9 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/referee_pkg2/` | 33 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/regime_v9/` | 5 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/rerun23_lead/` | 11 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/rerun23_models/` | 14 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/role_lags/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/scale_diag/` | 6 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/slopes_direct/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
+| `code/supp23/` | 5 computation sources registered; historical reports and operational helpers remain excluded. |
 | `code/tree_groups/` | Historical, superseded or exploratory; no current paper dependency traced. |
-| `code/zero_share/` | 2 computational files copied; presentation and operational files omitted. |
+| `code/zero_share/` | 2 computation sources registered; historical reports and operational helpers remain excluded. |
 
 Other exclusions:
 
@@ -113,9 +113,7 @@ Other exclusions:
 - `legacy/scripts/diagnose_state_path_rounding.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
 - `legacy/scripts/driver_vs_size_diag.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
 - `legacy/scripts/event_definition_audit.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
-- `legacy/scripts/ext2026_formation_aggregate.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
 - `legacy/scripts/ext2026_signal_audit.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
-- `legacy/scripts/ext2026_stage.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
 - `legacy/scripts/extract_event_trades.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
 - `legacy/scripts/finalize_2026.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.
 - `legacy/scripts/finalize_all_months.py`: historical analysis, publishing or validation outside the selected numerical dependency chain.

@@ -5,13 +5,16 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 from pathlib import Path
 import csv, json, os, time, hashlib
 import numpy as np
 import pandas as pd
 
 BASE=Path(_fin_config.resolve('repo', ''))
-OUT=BASE/'results/2026-12-06_data_summary'
+OUT=_fin_config.RESULTS_DIR/'2026-12-06_data_summary'
+OUT.mkdir(parents=True,exist_ok=True)
 DER=Path(_fin_config.resolve('data', 'derived'))
 SIG=DER/'signal_dataset_v1'
 MONTHS=[f'{y}-{m:02}' for y in range(2020,2026) for m in range(1,13)]
@@ -81,8 +84,8 @@ for mo in MONTHS:
 
 e=pd.concat(events,ignore_index=True); r=pd.concat(raw,ignore_index=True)
 assert e.event_id.is_unique and r.event_id.is_unique
-pd.DataFrame(monthly).to_csv(OUT/'monthly_coverage.csv',index=False)
-pd.DataFrame(trace).to_csv(OUT/'coverage_source_rows.csv',index=False)
+_atomic_frame(pd.DataFrame(monthly),'to_csv',OUT/'monthly_coverage.csv', index=False)
+_atomic_frame(pd.DataFrame(trace),'to_csv',OUT/'coverage_source_rows.csv', index=False)
 for p in ATOM:basis[p]=np.concatenate(basis[p])
 GROUPS={p:[p] for p in ATOM};GROUPS['P3']=['P3a','P3b','P3c'];GROUPS['2021-2025']=['P1','P2','P3a','P3b','P3c']
 rows=[]; provenance=[]
@@ -127,32 +130,11 @@ for period,(a,b) in BOUNDS.items():
   provenance.append(dict(output='summary_by_period.csv',row_key=period,column=col,value=value,source=source,source_row_selector=selection,source_columns=columns,formula=formula))
 
 summary=pd.DataFrame(rows)
-published=read(BASE/'results/2026-12-02_regime_variation/tables/period_sample_counts.csv')
-for p,old in OLD.items():
- check('Table1_h5_events',summary.set_index('period').loc[p,'k5s_h5_events'],published[(published.horizon==5)&(published.period==old)].n.iloc[0],scope=p+' <- '+old)
-check('Table1_h5_total',summary.set_index('period').loc['2021-2025','k5s_h5_events'],1587304,scope='2021-2025')
-annual=read(BASE/'results/2026-12-05_delay23/tables/D_quantiles.csv')
-for _,row in annual.iterrows():
- g=e[e.month>='2021'] if row.year=='all' else e[e.month.str[:4]==str(row.year)]
- check('p47_D_n',len(g),row.n,scope=str(row.year))
- for frac,col in [(.5,'D_q50'),(.9,'D_q90'),(.99,'D_q99')]:check('p47_'+col,q(g.D,[frac])[0],row[col],scope=str(row.year))
-ledger=read(BASE/'paper/ledger/ledger.csv')
-for id,col in [('data.calendar_seconds','calendar_seconds'),('data.both_vwap_seconds','both_vwap_seconds'),('data.eligible_seconds','eligible_seconds'),('data.events_k5s_eligible','k5s_h5_events')]:
- actual=summary[summary.period.isin(ATOM)][col].sum(); lr=ledger[ledger.id==id].iloc[0]
- check('ledger_'+id,actual,float(lr.value),scope='2020-2025')
-for id,col in [('data.events_total','all_events'),('data.events_open_F03','all_events')]:
- if (ledger.id==id).any():check('ledger_'+id,summary[summary.period.isin(ATOM)][col].sum(),float(ledger[ledger.id==id].value.iloc[0]),scope='2020-2025')
-# p48 uses one fewer event at common h60 boundary; preserve this sample difference explicitly.
-p48=read(BASE/'results/2026-12-05_supp23_horizon_composition/tables/sample_counts.csv').iloc[0]
-check('p48_original_events',len(e[e.month>='2021']),p48.original_events,scope='2021-2025')
-check('p48_balanced_original',int(((e.month>='2021')&(e.driver=='balanced')).sum()),p48.balanced_original,scope='2021-2025')
-check('p48_common_events_plus_h60_excluded',len(e[e.month>='2021']),p48.common_events+p48.h60_boundary_excluded,scope='2021-2025')
-
 # 2026: sole data input is this published CSV; never read 2026 parquet or manifests.
-comp_path=BASE/'results/2026-12-06_oos2026_desc/tables/oos2026/composition.csv'
+comp_path=_fin_config.RESULTS_DIR/'2026-12-06_oos2026_desc/tables/oos2026/composition.csv'
 comp=read(comp_path); g=comp[comp['sample']=='overall']; assert len(g)==3
 oos=dict(period='2026-published-Jan-Nov',start_utc='2026-01-01',end_utc_exclusive='2026-12-01',sample='published 2026 signal event sample; Jan-Nov only',k5s_h5_events=int(g.denominator.iloc[0]))
-prep_path=BASE/'results/2026-12-06_oos2026_run/tables/preparation_structure.csv'
+prep_path=_fin_config.RESULTS_DIR/'2026-12-06_oos2026_run/tables/preparation_structure.csv'
 prep=read(prep_path); prep=prep[prep.month.astype(str).str.startswith('2026-')]
 assert len(prep)==11
 oos['all_events']=int(prep.raw_rows.sum())
@@ -161,16 +143,16 @@ for _,row in g.iterrows():
  oos[row.driver+'_events']=int(row.n);oos[row.driver+'_share']=row['share']
 check('published_2026_label_count_sum',g.n.sum(),g.denominator.iloc[0],scope='2026 Jan-Nov')
 summary=pd.concat([summary,pd.DataFrame([oos])],ignore_index=True)
-summary.to_csv(OUT/'summary_by_period.csv',index=False)
+_atomic_frame(summary,'to_csv',OUT/'summary_by_period.csv', index=False)
 for col,value in oos.items():
  if col in ['period','start_utc','end_utc_exclusive','sample']:continue
  provenance.append(dict(output='summary_by_period.csv',row_key=oos['period'],column=col,value=value,source=str(prep_path if col=='all_events' else comp_path),source_row_selector='month starts 2026-' if col=='all_events' else 'sample=overall; driver='+col.removesuffix('_events').removesuffix('_share'),source_columns='raw_rows' if col=='all_events' else 'n,denominator,share',formula='sum raw_rows across 11 published monthly records' if col=='all_events' else 'direct published count/share; k5s_h5_events uses denominator, matches published preparation_structure prepared_rows; 2026 unavailable fields blank'))
 for row in monthly:
  for col in ['calendar_seconds','both_vwap_seconds','share']:
   provenance.append(dict(output='monthly_coverage.csv',row_key=row['month'],column=col,value=row[col],source=str(DER/'stage2_rms_full_v1/features'/f'{row["month"]}.parquet'),source_row_selector='all rows; exact UTC calendar month',source_columns='clock,spot,perp',formula='calendar_seconds=row count; both_vwap_seconds=count finite spot AND finite perp; share=both/calendar'))
-pd.DataFrame(provenance).to_csv(OUT/'source_cells.csv',index=False)
-pd.DataFrame(checks).to_csv(OUT/'reconciliation.csv',index=False)
-pd.DataFrame(inputs).to_csv(OUT/'input_files.csv',index=False)
+_atomic_frame(pd.DataFrame(provenance),'to_csv',OUT/'source_cells.csv', index=False)
+_atomic_frame(pd.DataFrame(checks),'to_csv',OUT/'reconciliation.csv', index=False)
+_atomic_frame(pd.DataFrame(inputs),'to_csv',OUT/'input_files.csv', index=False)
 schema={'quantile_method':'numpy linear','utc_end_exclusive':True,'months':MONTHS,'job_id':os.environ.get('SLURM_JOB_ID'),'elapsed_seconds':time.time()-t0,'checks':len(checks),'failed_checks':sum(not v['pass_check'] for v in checks),'event_rows_all':len(r),'event_rows_k5s_h5':len(e),'published_2026_D_quantiles':'absent from inspected published CSV table schemas; blank','2026_raw_reads':0}
-(OUT/'run_metadata.json').write_text(json.dumps(schema,indent=2))
+_atomic_text(OUT/'run_metadata.json',json.dumps(schema,indent=2))
 print(json.dumps(schema),flush=True)

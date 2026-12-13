@@ -7,6 +7,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import sys,json,numpy as np,pandas as pd
 from pathlib import Path
 R=Path(_fin_config.resolve('data', ''));D=R/'derived';OUT=D/'signal_dataset_v1'
@@ -21,7 +23,8 @@ def main():
     f=pd.read_parquet(D/'stage3_formation_v1/formation_rms2.parquet',columns=FORM)
     c=pd.read_parquet(D/'stage3_continuous_v1/formation_rms2.parquet',columns=CONT)
     u=pd.read_parquet(D/'stage3_funding_v1/events_rms2.parquet',columns=list(dict.fromkeys(FUND+LAB)))
-    n=len(f);assert n==1908426 and f.event_id.is_unique
+    n=len(f);assert f.event_id.is_unique
+    if len(f.month.unique())==72:assert n==1908426
     e=f.merge(c,on='event_id',how='left',validate='one_to_one').merge(u,on='event_id',how='left',validate='one_to_one');assert len(e)==n
     e['d']=e.basis0-e.mu0;e['D']=e.d.abs();e['log_D']=np.log(e.D);e['log_sigma0']=np.log(e.sigma0);e['z']=e.D/e.sigma0
     e['direction']=np.where(e.d>0,'up','down')
@@ -40,8 +43,8 @@ def main():
             m=m.join(lg,on='event_id',how='left')
             m[f'valid_h{h}']=m[f'ys_h{h}'].notna()
         sub='test' if test else ('lockbox_2025' if mo[:4]=='2025' else 'dev')
-        (OUT/sub).mkdir(parents=True,exist_ok=True);m.to_parquet(OUT/sub/f'{mo}.parquet',index=False);tot+=len(m)
+        (OUT/sub).mkdir(parents=True,exist_ok=True);_atomic_frame(m,'to_parquet',OUT/sub/f'{mo}.parquet', index=False);tot+=len(m)
         print('MONTH',mo,sub,len(m),flush=True)
     if not test:assert tot==n
-    (OUT/('test_manifest.json' if test else 'manifest.json')).write_text(json.dumps(dict(rows=tot,months=len(months),horizons=H,columns=list(m.columns)),indent=1))
+    _atomic_text(OUT/('test_manifest.json' if test else 'manifest.json'),json.dumps(dict(rows=tot,months=len(months),horizons=H,columns=list(m.columns)),indent=1))
 main()

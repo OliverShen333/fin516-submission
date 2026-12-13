@@ -10,14 +10,14 @@ def legacy():
  rows=[]
  for k in range(36):
   q=pd.read_csv(OUT/'checks'/f'A_metrics_{k}.csv');assert q.passed.all();rows.append(dict(feature_set='legacy',task='A',part=k,checks=len(q),max_abs_error=q.abs_error.max(),passed=bool(q.passed.all())))
- a=pd.concat([pd.read_csv(OUT/'legacy'/f'A_metrics_{k}.csv') for k in range(36)],ignore_index=True);a.to_csv(RESULT/'tables/legacy_period_metrics.csv',index=False)
+ a=pd.concat([pd.read_csv(OUT/'legacy'/f'A_metrics_{k}.csv') for k in range(36)],ignore_index=True);write_csv(a,RESULT/'tables/legacy_period_metrics.csv',index=False)
  for k in range(61):
   q=pd.read_csv(OUT/'checks'/f'B_path_{k}.csv');assert q.passed.all();rows.append(dict(feature_set='legacy',task='B',part=k,checks=len(q),max_abs_error=q.abs_error.max(),passed=bool(q.passed.all())))
  for k in range(60):
   for h in [5,60]:
    q=pd.read_csv(OUT/'checks'/f'C_metrics_{MONTHS[k]}_{h}.csv');assert q.passed.all();rows.append(dict(feature_set='legacy',task='C',part=f'{k}_{h}',checks=len(q),max_abs_error=q.abs_error.max(),passed=bool(q.passed.all())))
  q=pd.read_csv(RESULT/'tables/D_age_tolerance_supplement_raw.csv');assert q.approved_pass.all();rows.append(dict(feature_set='legacy',task='D',part='age_approved',checks=len(q),max_abs_error=q.abs_error.max(),passed=bool(q.approved_pass.all())))
- pd.DataFrame(rows).to_csv(RESULT/'tables/legacy_gate.csv',index=False)
+ write_csv(pd.DataFrame(rows),RESULT/'tables/legacy_gate.csv',index=False)
  for task in 'ABCD':
   qs=[r for r in rows if r['task']==task];print('LEGACY_GATE',task,sum(r['checks'] for r in qs),max(r['max_abs_error'] for r in qs),flush=True)
 

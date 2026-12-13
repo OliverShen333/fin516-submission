@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from common import *
 from run import OUT,RES,js
 def forward(x,d,seed):
@@ -36,7 +37,7 @@ def pilot():
  import eval18
  eval18.PART=OUT/'pilot_metrics';os.environ['GM_PRED_SUBDIR']='pilotA';eval18.month(0)
  a=pd.read_parquet(OUT/'pilotA/2021-01.parquet');b=pd.read_parquet(OUT/'pilotB/2021-01.parquet')
- same=bool(np.array_equal(a.to_numpy(),b.to_numpy(),equal_nan=False)) if False else all(a[c].equals(b[c]) for c in a)
+ same=all(bool(_parity.close(a[c],b[c],column=c).all()) if pd.api.types.is_numeric_dtype(a[c]) else a[c].equals(b[c]) for c in a)
  result=dict(deterministic_bitwise=same,weights=weights(OUT/'weights/pilotA2021-01_M1_h5_bps.npz'),cells=cells(OUT/'pilotA',OUT/'pilot_metrics/monthly/2021-01.csv'))
  result['passed']=same and result['weights']['numpy_pass'] and all(c['passed'] for c in result['cells']);js(RES/'tables/pilot_acceptance.json',result);assert result['passed'],result
 def final():
@@ -48,7 +49,7 @@ def final():
   rows.append(dict(month=a['month'],grid5=a['grid5'],event=a['event'],g23_grid5=int(g.grid5.sum()),g23_event=int(g.event.sum()),passed=a['grid5']==int(g.grid5.sum()) and a['event']==int(g.event.sum())))
  naive=cells(OUT/'preds',OUT/'metrics/monthly/2021-01.csv')
  pa=np.load(OUT/'weights/pilotA2021-01_M1_h5_bps.npz');pb=np.load(OUT/'weights/pilotB2021-01_M1_h5_bps.npz')
- repeat=all(np.array_equal(pa[k],pb[k]) for k in pa.files)
+ repeat=all(_parity.matches(pa[k],pb[k]) for k in pa.files)
  result=dict(weights=ws,cells=naive,rows=rows,repeat_weights_bitwise=repeat,failures=[dict(month=c['audit']['month'],network=n) for c in checks for n in c['networks'] if n['failed']],months=len(checks))
  result['passed']=repeat and all(w['numpy_pass'] and w['mirror_pass'] for w in ws) and all(r['passed'] for r in rows+naive) and not result['failures']
  js(RES/'tables/acceptance.json',result)

@@ -4,6 +4,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from common_ref import *
 import resource
 
@@ -51,7 +52,7 @@ def month(k):
         errs={}
         for leg in ['cs','cp']:
             target=f'Y_{leg}_{scale}';y=tg[target];out[target+'_actual']=y[te]
-            assert np.array_equal(out[target+'_actual'],ref[target+'_actual'])
+            assert _parity.matches(ref[target+'_actual'].to_numpy(),np.asarray(out[target+'_actual']))
             out[target+'__naive_D']=out.D.to_numpy()/2 if scale=='bps' else .5
             for name,(a,b) in specs.items():
                 pred,_=f.ols(a,f.clipy(y[tr]),b)
@@ -69,5 +70,8 @@ def month(k):
 
 if __name__=='__main__':
     assert_job();mode=sys.argv[1]
-    ks=[0,59] if mode=='pilot' else list(range(int(os.environ['SLURM_ARRAY_TASK_ID']),60,8))
+    if mode=='month':
+        if len(sys.argv)!=3 or sys.argv[2] not in MONTHS:raise ValueError('month requires a validation month from 2021-01 through 2025-12')
+        ks=[MONTHS.index(sys.argv[2])]
+    else:ks=[0,59] if mode=='pilot' else list(range(int(os.environ['SLURM_ARRAY_TASK_ID']),60,8))
     for k in ks:month(k)

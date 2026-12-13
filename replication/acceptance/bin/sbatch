@@ -1,0 +1,34 @@
+#!/usr/bin/python3
+"""sbatch shim: rewrite the final payload line of the job script so it runs
+through job_wrapper.sh (bubblewrap + strace + allowlist), then call real sbatch.
+Slurm option handling is unchanged. Stdlib only."""
+import os
+import re
+import subprocess
+import sys
+
+ACC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+args = sys.argv[1:]
+if not args or args[-1].startswith('-'):
+    os.execv('/usr/bin/sbatch', ['/usr/bin/sbatch'] + args)
+script = args[-1]
+node = ''
+for a in args:
+    m = re.match(r'--job-name=(.*)', a)
+    if m:
+        node = m.group(1)
+stage = node.replace('fin516-', '', 1).split('.')[0] or 'unknown'
+text = open(script).read().rstrip('\n').split('\n')
+for i in range(len(text) - 1, -1, -1):
+    if text[i].startswith('/usr/bin/time -v bash -c '):
+        text[i] = '"%s/job_wrapper.sh" %s -- %s' % (ACC, stage, text[i])
+        break
+else:
+    sys.exit('sbatch shim: payload line not found in ' + script)
+out_dir = os.path.join(os.path.dirname(script), 'sandboxed')
+os.makedirs(out_dir, exist_ok=True)
+target = os.path.join(out_dir, os.path.basename(script))
+with open(target, 'w') as f:
+    f.write('\n'.join(text) + '\n')
+os.chmod(target, 0o644)
+os.execv('/usr/bin/sbatch', ['/usr/bin/sbatch'] + args[:-1] + [target])

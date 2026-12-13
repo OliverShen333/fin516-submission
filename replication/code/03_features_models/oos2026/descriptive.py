@@ -9,7 +9,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
-import ast
+import analytic as _parity
+from importlib import import_module
 import hashlib
 import json
 import os
@@ -44,30 +45,14 @@ def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def functions(path, names, ns):
-    tree = ast.parse(path.read_text())
-    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
-    assert len(nodes) == len(names)
-    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), ns)
-
-
 def primitives():
     global np, pd, lead, ic, cv
     import numpy as np
     import pandas as pd
-    ns = dict(np=np, pd=pd, TARGETS=TARGETS, LAYERS=['L0','B1s_own','B1s'])
-    functions(BASE/'code/final23_models/common.py', ['daily'], ns)
-    functions(BASE/'code/regime_v9/common.py', ['corr'], ns)
-    functions(BASE/'code/rerun23_lead/common.py', ['samples'], ns)
-    ns.update(f23=SimpleNamespace(daily=ns['daily']), rc=SimpleNamespace(corr=ns['corr']))
-    functions(BASE/'code/rerun23_lead/ic_increment.py', ['evaluate'], ns)
-    ic = ns['evaluate']
-    source = ast.parse((BASE/'code/driver_v8/analyze.py').read_text().replace("('diff',bs-bp)", "('diff',bs-bp),('ratio',bs/bp)"))
-    exec(compile(ast.Module(body=[n for n in source.body if isinstance(n, ast.FunctionDef) and n.name in ['evaluate','verdict']], type_ignores=[]), 'frozen_RR2_lead', 'exec'), ns)
-    lead = ns['evaluate']
-    cv = dict(np=np, pd=pd, COLS=['n','sum_D','sum_L','sum_F','F_pos','L_neg'],
-              METRICS=['L_bps','F_bps','T_bps','L_ratio','F_ratio','T_ratio','F_positive_share','L_negative_share'], REPS=9999, _weights={})
-    functions(BASE/'code/convergence_v12/common.py', ['daily','values','weights','summarize'], cv)
+    sys.path.insert(0,str(_fin_package.parent))
+    ic = import_module('replication.code.03_features_models.oos2026.descriptive_ic').evaluate
+    lead = import_module('replication.code.05_sensitivity.rerun23_lead.lead_metrics').evaluate
+    cv = vars(import_module('replication.code.02_events.convergence_v12.common'))
 
 
 def guarded_io(args):
@@ -110,17 +95,22 @@ def fit(args):
     dest.mkdir(parents=True, exist_ok=True)
     token = dest/'started.json'
     put(dict(sample=args.sample, month=tm, job=os.environ['SLURM_JOB_ID']), token)
-    src = (BASE/'code/missing_v4/signal_wf_v4.py').read_text()
-    src = src.replace("OUTDIR=os.environ.get('WF_OUT','wf_v4_K5');OUT=ROOT/OUTDIR;OUT.mkdir(exist_ok=True)", 'OUT=DESCRIPTIVE_DEST')
-    src = src.replace('HOR=[1,5,10,30,60]', 'HOR=[1,5]')
-    src = src.replace("k=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='task' else int(os.environ['SLURM_ARRAY_TASK_ID'])", 'k=0')
-    src = src.replace("pd.Period(DEV_MONTHS[-1],freq='M')", "pd.Period(DESCRIPTIVE_END,freq='M')")
-    tree = ast.parse(src)
-    tree.body = [n for n in tree.body if not (isinstance(n,ast.Expr) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=='main')]
-    ns = dict(DESCRIPTIVE_DEST=dest, DESCRIPTIVE_END='2025-12' if args.sample=='pseudo2025' else '2026-11')
-    exec(compile(tree, 'frozen_legacy_K5_fit', 'exec'), ns)
-    ns.update(DEV_MONTHS=previous(tm)+[tm], load_dev=lambda columns, months: events(args, months, columns), ONLY={'B1s_own','B1s'})
-    ns['main']()
+    fitter = import_module('replication.code.02_events.missing_v4.signal_wf_v4')
+    fitter.OUT=dest
+    fitter.HOR=[1,5]
+    fitter.DEV_MONTHS=previous(tm)+[tm]
+    fitter.load_dev=lambda columns, months: events(args, months, columns)
+    fitter.ONLY={'B1s_own','B1s'}
+    old_argv=sys.argv
+    old_end=os.environ.get('FIN516_TARGET_END_MONTH')
+    try:
+        sys.argv=['descriptive_fit','0']
+        os.environ['FIN516_TARGET_END_MONTH']='2025-12' if args.sample=='pseudo2025' else '2026-11'
+        fitter.main()
+    finally:
+        sys.argv=old_argv
+        if old_end is None:os.environ.pop('FIN516_TARGET_END_MONTH',None)
+        else:os.environ['FIN516_TARGET_END_MONTH']=old_end
     metadata = events(args,[tm],['event_id','driver','D'])
     checks=[]
     for h in [1,5]:
@@ -141,7 +131,7 @@ def compare(new, old, keys, cols, label):
     for c in cols:
         a=pd.to_numeric(z[c+'_new'],errors='coerce').to_numpy(float); b=pd.to_numeric(z[c+'_old'],errors='coerce').to_numpy(float)
         err=np.abs(a-b)
-        rows.append(dict(check=label,column=c,cells=len(z),max_abs_diff=float(np.nanmax(err)) if np.isfinite(err).any() else 0.,passed=bool(np.isclose(a,b,rtol=0,atol=1e-9,equal_nan=True).all())))
+        rows.append(dict(check=label,column=c,cells=len(z),max_abs_diff=float(np.nanmax(err)) if np.isfinite(err).any() else 0.,passed=bool(_parity.close(z[c+'_new'],z[c+'_old'],column=c).all())))
     return rows
 
 

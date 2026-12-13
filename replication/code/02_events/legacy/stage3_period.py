@@ -4,8 +4,10 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 from stage3_conditional import *
-K=R/'derived/stage3_period_v1';Z=P/'period';K.mkdir(exist_ok=True);Z.mkdir(exist_ok=True);HH=[1,5,60];FG=['spot_dominant','perp_dominant','balanced'];PE=['early','late']
+K=R/'derived/stage3_period_v1';Z=P/'period';K.mkdir(parents=True,exist_ok=True);Z.mkdir(parents=True,exist_ok=True);HH=[1,5,60];FG=['spot_dominant','perp_dominant','balanced'];PE=['early','late']
 RAWCOL=['grid_us','vwap1','quantity','buy_quantity','agg_count','last']
 def rollsum(a,ix,width=120):
  c=np.r_[0.,np.cumsum(np.nan_to_num(a,nan=0.))];return c[ix]-c[np.maximum(0,ix-width)]
@@ -40,8 +42,8 @@ def monthly():
    for name,val in dict(spot_norm=cs,perp_norm=cp,follow_norm=fs,initiator_norm=own,adv_norm=fs-own,total_norm=cs+cp).items():
     e[f'h{h}_{name}']=val;e[f'h{h}_{name.replace("norm","bps")}']=val*D
    e[f'h{h}_available']=ok;assert np.allclose(e[f'h{h}_total_bps'][ok],e[f'h{h}_spot_bps'][ok]+e[f'h{h}_perp_bps'][ok],atol=1e-8);checks+=1
-  cols=['day','month','year','period','half','driver','direction','driver_direction','sign','initial_deviation_bps','sigma0','formation_seconds','basis0','mu0','formation_has_gap','pre_window_s','pre_pair_active_pct','pre_return_pairs','pre_vol_bps','pre_log_activity_ratio']+[c for c in e.columns if c.startswith('pre_spot_') or c.startswith('pre_perp_') or c.startswith('h') and c[1].isdigit()];e[cols].reset_index().to_parquet(K/f'{mo}_rms{half}.parquet',index=False)
- df=pd.DataFrame(activity);df.to_csv(K/f'{mo}_activity.csv',index=False);eligible=pd.read_parquet(O/'features'/(mo+'.parquet'),columns=['clock','eligible2','eligible3']);days=pd.to_datetime(eligible.clock-1,unit='s',utc=True).dt.strftime('%Y-%m-%d');eligible['day']=days;eligible.groupby('day')[['eligible2','eligible3']].sum().reset_index().to_csv(K/f'{mo}_eligibility.csv',index=False);(K/f'{mo}_validation.json').write_text(json.dumps(dict(month=mo,checks=checks,history='strict [t-120,t), all calendar seconds',volatility='RMS adjacent valid pair returns;min20',quantity='BTC;notional USDT;agg_records aggregated records'),indent=2));print('PERIOD',mo,checks,flush=True)
+  cols=['day','month','year','period','half','driver','direction','driver_direction','sign','initial_deviation_bps','sigma0','formation_seconds','basis0','mu0','formation_has_gap','pre_window_s','pre_pair_active_pct','pre_return_pairs','pre_vol_bps','pre_log_activity_ratio']+[c for c in e.columns if c.startswith('pre_spot_') or c.startswith('pre_perp_') or c.startswith('h') and c[1].isdigit()];_atomic_frame(e[cols].reset_index(),'to_parquet',K/f'{mo}_rms{half}.parquet', index=False)
+ df=pd.DataFrame(activity);_atomic_frame(df,'to_csv',K/f'{mo}_activity.csv', index=False);eligible=pd.read_parquet(O/'features'/(mo+'.parquet'),columns=['clock','eligible2','eligible3']);days=pd.to_datetime(eligible.clock-1,unit='s',utc=True).dt.strftime('%Y-%m-%d');eligible['day']=days;_atomic_frame(eligible.groupby('day')[['eligible2','eligible3']].sum().reset_index(),'to_csv',K/f'{mo}_eligibility.csv', index=False);_atomic_text(K/f'{mo}_validation.json',json.dumps(dict(month=mo,checks=checks,history='strict [t-120,t), all calendar seconds',volatility='RMS adjacent valid pair returns;min20',quantity='BTC;notional USDT;agg_records aggregated records'),indent=2));print('PERIOD',mo,checks,flush=True)
 
 def summarize_response(g,h,meta):
  z=g[g[f'h{h}_available']];row=dict(meta,horizon_s=h,events=len(g),available=len(z));D=z.initial_deviation_bps.to_numpy()
@@ -53,15 +55,16 @@ def summarize_response(g,h,meta):
  return row
 
 def aggregate():
- activity=pd.concat([pd.read_csv(K/f'{mo}_activity.csv') for mo in MONTHS],ignore_index=True);elig=pd.concat([pd.read_csv(K/f'{mo}_eligibility.csv') for mo in MONTHS]);activity=activity.merge(elig,on='day',validate='many_to_one');activity.to_csv(Z/'daily_activity.csv',index=False);quantiles=None;dailycells=[];allresponse=[];allprofiles=[];freqcells=[]
+ activity=pd.concat([pd.read_csv(K/f'{mo}_activity.csv') for mo in MONTHS],ignore_index=True);elig=pd.concat([pd.read_csv(K/f'{mo}_eligibility.csv') for mo in MONTHS]);activity=activity.merge(elig,on='day',validate='many_to_one');_atomic_frame(activity,'to_csv',Z/'daily_activity.csv', index=False);quantiles=None;populations={};dailycells=[];allresponse=[];allprofiles=[];freqcells=[]
  # Main-sample quartile boundaries are fixed across all years and applied to RMS3.
  for half in [2,3]:
   e=pd.concat([pd.read_parquet(K/f'{mo}_rms{half}.parquet') for mo in MONTHS],ignore_index=True);assert e.event_id.is_unique
-  if half==2:quantiles={v:np.unique(np.quantile(e[v].dropna(),[.25,.5,.75])).tolist() for v in ['initial_deviation_bps','pre_vol_bps','pre_log_activity_ratio']};(Z/'stratum_boundaries.json').write_text(json.dumps(quantiles,indent=2))
+  populations[str(half)]=len(e)
+  if half==2:quantiles={v:np.unique(np.quantile(e[v].dropna(),[.25,.5,.75])).tolist() for v in ['initial_deviation_bps','pre_vol_bps','pre_log_activity_ratio']};_atomic_text(Z/'stratum_boundaries.json',json.dumps(quantiles,indent=2))
   for v in quantiles:e[v+'_bin']=np.where(e[v].notna(),np.searchsorted(quantiles[v],e[v]),4)
   e['cell']=e.initial_deviation_bps_bin*25+e.pre_vol_bps_bin*5+e.pre_log_activity_ratio_bin
   rolecols=[f'h{h}_{m}_{u}' for h in HH for m in ['follow','initiator','adv'] for u in ['norm','bps']];e.loc[e.driver=='balanced',rolecols]=np.nan
-  e.to_parquet(K/f'events_rms{half}.parquet',index=False)
+  _atomic_frame(e,'to_parquet',K/f'events_rms{half}.parquet', index=False)
   # Distribution profiles: all annual/group/direction combinations, plus periods.
   for timecol in ['year','period']:
    for keys,g in e.groupby([timecol,'driver','direction']):
@@ -78,12 +81,12 @@ def aggregate():
    for h in HH:
     z=g[g[f'h{h}_available']].copy();cols={name:z[f'h{h}_{name}'].to_numpy() for name in ['adv_norm','adv_bps','total_norm','total_bps','follow_norm','follow_bps','initiator_norm','initiator_bps']};df=pd.DataFrame(dict(day=z.day,period=z.period,cell=z.cell,n=np.ones(len(z),int),**cols)).groupby(['day','period','cell']).sum(numeric_only=True).reset_index();df['half']=half;df['group']=group;df['horizon_s']=h;dailycells.append(df)
   # Event frequency daily, independent of future endpoint availability.
-  counts=e.groupby(['day','driver','direction']).size().rename('events').reset_index();counts['half']=half;counts.to_csv(Z/f'daily_event_counts_rms{half}.csv',index=False)
- pd.DataFrame(allprofiles).to_csv(Z/'event_profiles.csv',index=False);pd.DataFrame(allresponse).to_csv(Z/'response_distributions.csv',index=False);pd.concat(dailycells).to_parquet(K/'daily_cells.parquet',index=False);pd.concat(freqcells).to_parquet(K/'formation_cells.parquet',index=False)
+  counts=e.groupby(['day','driver','direction']).size().rename('events').reset_index();counts['half']=half;_atomic_frame(counts,'to_csv',Z/f'daily_event_counts_rms{half}.csv', index=False)
+ _atomic_frame(pd.DataFrame(allprofiles),'to_csv',Z/'event_profiles.csv', index=False);_atomic_frame(pd.DataFrame(allresponse),'to_csv',Z/'response_distributions.csv', index=False);_atomic_frame(pd.concat(dailycells),'to_parquet',K/'daily_cells.parquet', index=False);_atomic_frame(pd.concat(freqcells),'to_parquet',K/'formation_cells.parquet', index=False)
  # Aggregate market activity with correct time coverage denominators.
  for timecol in ['year','month']:
-  d=activity.copy();d['year']=d.day.str[:4];z=d.groupby([timecol,'market']).sum(numeric_only=True).reset_index();z['active_pct']=100*z.active_s/z.calendar_s;z['rms_return_bps']=np.sqrt(z.return_sq_sum/z.return_pairs);z['quote_per_active_second']=z.quote_usdt/z.active_s;z['quote_per_aggregate']=z.quote_usdt/z.agg_records;z['last_on_01_grid_pct']=100*z.last_on_01_grid_active/z.active_s;z.to_csv(Z/f'{timecol}_activity.csv',index=False)
- v=[json.loads((K/f'{mo}_validation.json').read_text()) for mo in MONTHS];(Z/'validation.json').write_text(json.dumps(dict(status='aggregated;standardization pending',months=72,feature_checks=sum(x['checks'] for x in v),populations={'2':1908426,'3':1406455},quartile_reference='RMS2 all years, same boundaries RMS3',all_events_retained=True),indent=2));print('AGGREGATED',flush=True)
+  d=activity.copy();d['year']=d.day.str[:4];z=d.groupby([timecol,'market']).sum(numeric_only=True).reset_index();z['active_pct']=100*z.active_s/z.calendar_s;z['rms_return_bps']=np.sqrt(z.return_sq_sum/z.return_pairs);z['quote_per_active_second']=z.quote_usdt/z.active_s;z['quote_per_aggregate']=z.quote_usdt/z.agg_records;z['last_on_01_grid_pct']=100*z.last_on_01_grid_active/z.active_s;_atomic_frame(z,'to_csv',Z/f'{timecol}_activity.csv', index=False)
+ v=[json.loads((K/f'{mo}_validation.json').read_text()) for mo in MONTHS];_atomic_text(Z/'validation.json',json.dumps(dict(status='aggregated;standardization pending',months=len(MONTHS),feature_checks=sum(x['checks'] for x in v),populations=populations,quartile_reference='RMS2 all years, same boundaries RMS3',all_events_retained=True),indent=2));print('AGGREGATED',flush=True)
 
 def tasklist():return [('formation',d,0) for d in ['all','up','down']]+[('response',g,h) for g in ['spot_dominant','perp_dominant']+[b+'__'+d for b in ['spot_dominant','perp_dominant'] for d in ['up','down']] for h in HH]
 
@@ -108,6 +111,6 @@ def standardize():
      samples[a:a+len(w)]=stats[1]-stats[0];rawdraw[a:a+len(w)]=rawstats[1]-rawstats[0]
    for k,m in enumerate(metrics):
     good=np.isfinite(samples[:,k]);lo,hi=np.quantile(samples[good,k],[.025,.975]) if good.any() else (np.nan,np.nan);rrlo,rrhi=np.quantile(rawdraw[good,k],[.025,.975]) if good.any() else (np.nan,np.nan);p=(1+sum(abs(samples[good,k]-diff[k])>=abs(diff[k])))/(1+good.sum()) if good.any() else np.nan;rows.append(dict(half=half,type=typ,group=group,horizon_s=h,min_cell_n=minimum,metric=m,early_raw=raw[0,k],late_raw=raw[1,k],raw_difference=raw[1,k]-raw[0,k],raw_low95=rrlo,raw_high95=rrhi,early_standardized=point[0,k],late_standardized=point[1,k],standardized_difference=diff[k],low95=lo,high95=hi,p_centered=p,early_coverage_pct=100*coverage[0],late_coverage_pct=100*coverage[1],early_n=int(totaln[0]),late_n=int(totaln[1]),common_cells=int(support.sum()),valid_draws=int(good.sum())))
- out=K/'standardization';out.mkdir(exist_ok=True);pd.DataFrame(rows).to_csv(out/f'{typ}_{group}_{h}.csv',index=False);print('STANDARDIZED',typ,group,h,flush=True)
+ out=K/'standardization';out.mkdir(parents=True,exist_ok=True);_atomic_frame(pd.DataFrame(rows),'to_csv',out/f'{typ}_{group}_{h}.csv', index=False);print('STANDARDIZED',typ,group,h,flush=True)
 
 if __name__=='__main__':{'monthly':monthly,'aggregate':aggregate,'standardize':standardize}[sys.argv[1]]()

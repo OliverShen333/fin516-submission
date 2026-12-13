@@ -12,7 +12,7 @@ def main():
  period=pd.concat([pd.read_csv(p) for p in sorted(ev.glob('period_*.csv'))],ignore_index=True);dbin=pd.concat([pd.read_csv(p) for p in sorted(ev.glob('dbin_*.csv'))],ignore_index=True);legs=pd.concat([pd.read_csv(p) for p in sorted(ev.glob('legs_*.csv'))],ignore_index=True)
  assert month.month.nunique()==60 and period.period.nunique()==6
  for name,df in [('monthly_metrics_mlp',month),('period_metrics_mlp',period),('dbin_mlp',dbin),('legs_mlp',legs)]:
-  p=tb/(name+'.csv');assert not p.exists();df.to_csv(p,index=False)
+  p=tb/(name+'.csv');assert not p.exists();write_csv(df,p,index=False)
  # reconciliation with existing tables (M0, M6, M1, M7; frozen)
  rec=[]
  for nm,new,oldf,keys in [('period',period,OLD/'tables/period_metrics.csv',['horizon','period','month','driver','role','scale']),('monthly',month,OLD/'tables/monthly_metrics.csv',['horizon','period','month','driver','role','scale'])]:
@@ -21,7 +21,7 @@ def main():
    j=new[new.model==m].merge(old[old.model==m],on=keys,suffixes=('_new','_old'),validate='one_to_one')
    for met in ['ic','rank_ic','r2_centered']:
     d=(j[met+'_new']-j[met+'_old']).abs();rec.append(dict(table=nm,model=m,metric=met,cells=len(j),max_abs_diff=float(d.max()),n_over_1e6=int((d>1e-6).sum())))
- pd.DataFrame(rec).to_csv(tb/'reconciliation_vs_existing.csv',index=False)
+ write_csv(pd.DataFrame(rec),tb/'reconciliation_vs_existing.csv',index=False)
  # failed-window list and per-net log
  logs=[];leaks=[]
  for m in MONTHS:
@@ -29,7 +29,7 @@ def main():
  rows=[]
  for r in logs:
   s=r['seeds'];rows.append(dict(month=r['month'],h=r['h'],scale=r['scale'],loss=r['loss'],hidden='-'.join(map(str,r['hidden'])),failed=r['failed'],nonfinite=r['nonfinite'],constant=r['constant'],pred_std_cs=r['pred_std_cs'],pred_std_cp=r['pred_std_cp'],epochs_mean=float(np.mean([x['stage2_epochs'] for x in s])),epochs_min=min(x['stage2_epochs'] for x in s),epochs_max=max(x['stage2_epochs'] for x in s),stage1_nonfinite_seeds=sum(x['stage1_nonfinite'] for x in s),stage1_hit_max_epoch_seeds=sum(x['stage1_epochs_run']>=60 and x['stage1_best_epoch']>=56 for x in s),inner_val_best_mean=float(np.mean([x['stage1_best_val'] for x in s])),seconds=r['seconds']))
- d=pd.DataFrame(rows);d.to_csv(tb/'training_log.csv',index=False);d[d.failed].to_csv(tb/'failed_windows.csv',index=False);pd.DataFrame(leaks).to_csv(tb/'leakage_mlp.csv',index=False)
+ d=pd.DataFrame(rows);write_csv(d,tb/'training_log.csv',index=False);write_csv(d[d.failed],tb/'failed_windows.csv',index=False);write_csv(pd.DataFrame(leaks),tb/'leakage_mlp.csv',index=False)
  # stability
  rows=[];curves=[];keys=['horizon','driver','role','scale','model']
  for key,df in month.groupby(keys):
@@ -41,6 +41,6 @@ def main():
     for j,(_,row) in enumerate(dd.iterrows()):
      rolling=float(np.mean(v[j-2:j+1])) if j>=2 and idx[j]-idx[j-2]==2 and np.isfinite(v[j-2:j+1]).all() else np.nan
      curves.append(dict(zip(keys,key),metric=metric,period=p,month=row.month,value=row[metric],eligible=bool(valid[j]),rolling_3month=rolling))
- pd.DataFrame(rows).to_csv(tb/'stability_mlp.csv',index=False);pd.DataFrame(curves).to_csv(tb/'monthly_curves_mlp.csv',index=False)
+ write_csv(pd.DataFrame(rows),tb/'stability_mlp.csv',index=False);write_csv(pd.DataFrame(curves),tb/'monthly_curves_mlp.csv',index=False)
  print('MERGED',len(month),len(period),len(dbin),len(legs),'failed windows',int(d.failed.sum()),flush=True)
 if __name__=='__main__':main()

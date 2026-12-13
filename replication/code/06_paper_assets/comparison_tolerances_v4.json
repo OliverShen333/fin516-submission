@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "policy_version": 4,
+  "status": "SECOND verdict. Policy v3 stays the primary verdict; v4 never replaces it.",
+  "extends": "comparison_tolerances.json",
+  "extends_sha256": "f4ff62bf7101036347a5df53ce7df06f7f6cccafd948d551c271e7bd7daa616e",
+  "source": "Second verdict adopted by the project owner; see TOLERANCE_POLICY.md",
+  "acceptance_rule": "A result passes the project when the v3 verdict passes, or when every v3 failure is passed by a v4 class below that carries a recorded justification (tool option --accept-v4). Every v4 class keeps the v3 rules for sign changes, printed macros and display strings.",
+  "ci_float64_bootstrap": {
+    "atol": 1e-9,
+    "rtol": 1e-8,
+    "acceptance": "abs(new-reference) <= atol + rtol*abs(reference)",
+    "v3_class": "ci_other",
+    "columns": ["ci_lo", "ci_hi"],
+    "gate": {
+      "equal_columns": ["seed", "reps", "block_days", "n"],
+      "reps_column_names": ["bootstrap_reps", "reps"],
+      "identity_columns_equal": true,
+      "row_order_unchanged": true,
+      "otherwise": "exact"
+    },
+    "not_covered": "ci_ratio stays exact; ci_correlation and ci_returns_bp keep their v3 tolerances; float32 predictions keep their v3 rule; a sign change fails",
+    "justification": "Same seed, resampled days and row order make the bootstrap resample identical; the 1e-10 to 1e-9 endpoint differences are floating-point summation noise of the same order as the point-value noise that class analytic already accepts (early check: 2,563 cells, maximum 1.31e-9 absolute, maximum 15.5 percent of the band). Diagnosis, not proof."
+  },
+  "informational_runtime": {
+    "status": "INFO",
+    "name_tokens": ["wall", "elapsed", "runtime", "rss", "mem", "memory"],
+    "seconds_token": "seconds",
+    "seconds_token_requires_unit": "seconds",
+    "excluded_tokens": ["purge"],
+    "files": ["timings.csv", "timing.csv", "training_log.csv"],
+    "justification": "Wall-clock time and memory depend on the machine and the queue and cannot be reproduced; no paper number reads them. They are listed with reference, new and delta, counted separately and never fail."
+  },
+  "provenance_counter": {
+    "status": "INFO",
+    "columns": ["selection_fit_calls_including_pilot"],
+    "explanation": "The value is the sum of fit_count over every selection JSON present in the run directory, so it depends on how many retry or pilot selections the run history contains (one selection costs 248 fits). Early check: delivered 16,368 = 66 x 248, new run 14,880 = 60 x 248; the 1,488 difference is six retry selections in the delivered history. It feeds no paper number except the unused macro methods.selection_fit_calls.",
+    "justification": "A counter of run history, not of science; reported with its explanation instead of failing."
+  },
+  "exact_counter_tokens": ["calls", "fits"],
+  "exact_counter_note": "Counters named *_calls or *_fits (other than the provenance counter above) are class exact under v4.",
+  "rounding_diagnostic": {
+    "atol": 1e-9,
+    "rtol": 1e-8,
+    "columns": ["max_m0_ulp", "max_m0_pre_serialization_abs", "max_m0_pre_serialization_relative", "max_m0_float64_reference_abs", "max_m0_float64_reference_relative"],
+    "acceptance": "new - reference <= atol + rtol*abs(reference) (one-sided: a smaller new value passes); a sign change fails",
+    "justification": "These columns are maxima of rounding error, not estimates. A new run that is closer to the reference is not a disagreement. The boolean m0_parity_pass stays compared exactly and is not hidden."
+  }
+}

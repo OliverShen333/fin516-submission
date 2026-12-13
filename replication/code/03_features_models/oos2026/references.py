@@ -16,7 +16,7 @@ import pandas as pd
 from safety import BASE,ROOT,RESULT,COMMIT,months_between,audit,validate
 from metrics import moments,daily,values,weights,role_arrays
 
-REFERENCE=RESULT/'reference'
+REFERENCE=BASE/'results/2026-12-06_oos2026_run/reference'
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -119,3 +119,11 @@ def cell(meta,period,h):
     if len(d)==0:return None,None
     a=d[[f'v{i}' for i in range(19)]].to_numpy();p=values(a.sum(0));bs=values(weights(len(a),h,7,20261206+h*10+1)@a)
     return p,bs
+
+if __name__ == '__main__':
+    from safety import parser, authorize
+    p=parser(__doc__)
+    p.set_defaults(sample='pseudo2025', months=','.join(months_between('2025-01','2025-12')),
+                   output=ROOT/'wf_v30_oos2026/reference_inputs',
+                   result=BASE/'results/2026-12-06_oos2026_run')
+    ensure(authorize(p.parse_args(),training=False))

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Allocation copied from code/p2_spotled/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-p2_spotled
-#SBATCH --partition=all
-#SBATCH --qos=short
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=12G

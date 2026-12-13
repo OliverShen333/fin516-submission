@@ -9,15 +9,19 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import argparse, concurrent.futures, datetime, gzip, hashlib, json, os, pathlib, time, zipfile
 import requests
-ROOT=pathlib.Path(_fin_config.resolve('data', ''))
+ROOT=pathlib.Path(_fin_config.resolve('data', ''))       # receipts: ROOT/manifests/results
+RAW=pathlib.Path(_fin_config.resolve('raw', ''))          # archives: FIN516_RAW_DIR (default replication/raw)
+DEFAULT_MANIFEST=_fin_package/'raw_data_manifest.json'
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def atomic_json(path,obj):
  path.parent.mkdir(parents=True,exist_ok=True)
- tmp=path.with_suffix(path.suffix+'.tmp');tmp.write_text(json.dumps(obj,indent=2));tmp.replace(path)
+ tmp=path.with_suffix(path.suffix+'.tmp');_atomic_text(tmp,json.dumps(obj,indent=2));tmp.replace(path)
 def fetch(row):
- dest=ROOT/'raw'/row['path'];receipt=ROOT/'manifests'/'results'/(row['path']+'.json')
+ dest=RAW/row['path'];receipt=ROOT/'manifests'/'results'/(row['path']+'.json')
  if receipt.exists() and dest.exists():
   old=json.loads(receipt.read_text())
   if old.get('status')=='verified' and dest.stat().st_size==row['size'] and old.get('size')==row['size']:
@@ -81,7 +85,7 @@ def fetch(row):
  result={**row,'status':'failed','error':error,'at':now()};atomic_json(receipt,result);return result
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--manifest',default=str(ROOT/'manifests/all.json'));p.add_argument('--shard',type=int,default=0);p.add_argument('--shards',type=int,default=1);p.add_argument('--workers',type=int,default=2);p.add_argument('--pilot',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--manifest',default=str(DEFAULT_MANIFEST),help='JSON list with dataset,date,url,size,path (default: shipped raw_data_manifest.json)');p.add_argument('--shard',type=int,default=0);p.add_argument('--shards',type=int,default=1);p.add_argument('--workers',type=int,default=2,help='simultaneous downloads (keep at 8 or fewer)');p.add_argument('--pilot',action='store_true');a=p.parse_args()
  rows=json.loads(pathlib.Path(a.manifest).read_text())
  if a.pilot:
   selected=[]

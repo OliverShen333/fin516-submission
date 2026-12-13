@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import os,sys,time
 from pathlib import Path
 import numpy as np,pandas as pd
@@ -18,7 +19,7 @@ def main(k):
     news=[];olds=[]
     for mo in VAL:
         n=pd.read_parquet(OUT/'preds'/f'{mo}.parquet',columns=cols);o=pd.read_parquet(OLD/'preds'/f'{mo}.parquet',columns=cols)
-        assert np.array_equal(n.clock,o.clock) and np.array_equal(n[key+'_y'],o[key+'_y'])
+        assert np.array_equal(n.clock,o.clock) and _parity.matches(o[key+'_y'].to_numpy(),n[key+'_y'].to_numpy())
         news.append(n);olds.append(o)
     n=pd.concat(news,ignore_index=True);o=pd.concat(olds,ignore_index=True);days=np.sort(n.day.unique());W=mk.weights(len(days),h,7);rows=[]
     for sub,axis,bin_,mask in groups(n):

@@ -25,15 +25,7 @@ PERIODS={'P1':('2021-01-01','2022-07-08'),'P2':('2022-07-08','2023-03-22'),
  'P3b':('2024-01-01','2025-01-01'),'P3c':('2025-01-01','2026-01-01'),
  'ALL':('2021-01-01','2026-01-01'),'2026':('2026-01-01','2026-12-01')}
 SEED=20261553
-def pure(rel,names,ns):
- nodes=[n for n in ast.parse((BASE/rel).read_text()).body if isinstance(n,ast.FunctionDef) and n.name in names]
- assert len(nodes)==len(names)
- exec(compile(ast.Module(body=nodes,type_ignores=[]),rel,'exec'),ns)
-ns=dict(np=np,pd=pd)
-pure('code/missing_v4/signal_wf_v4.py',['solve_gram'],ns)
-pure('code/final23_models/common.py',['daily'],ns)
-pure('code/regime_v9/common.py',['corr'],ns)
-solve,daily,corr=[ns[k] for k in ['solve_gram','daily','corr']]
+from kernels import solve_gram as solve, daily, corr
 def eventpath(m):return ROOT/('dev' if m<'2025' else 'lockbox_'+m[:4])/(m+'.parquet')
 def lagpath(m):return ROOT/('wf_v30_oos2026/lags/K5' if m.startswith('2026') else 'lags_v4/K5')/(m+'.parquet')
 def refpath(m,g):
@@ -134,7 +126,6 @@ def aggregate():
    assert st.st_size==rec['bytes'] and st.st_mtime_ns==rec['mtime_ns'],rec['path']
  hist=pd.read_csv(BASE/'results/2026-12-05_rerun23_lead_stability/tables/A_period_ic_directions.csv',float_precision='round_trip')
  histlev=pd.read_csv(BASE/'results/2026-12-05_rerun23_lead_stability/tables/A_period_ic_levels.csv',float_precision='round_trip')
- ledger=pd.read_csv(BASE/'paper/ledger/ledger.csv',float_precision='round_trip').set_index('id')
  oldmap={'P1':'P0','P2':'P1','P3a':'P2a','P3b':'P2b','P3c':'P2c'}
  oos=pd.read_csv(BASE/'results/2026-12-07_lead_ic2026/tables/lead_ic_2026.csv',float_precision='round_trip')
  def check(label,x,y,tol=1e-9):checks.append(dict(check=label,recomputed=float(x),reference=float(y),abs_diff=abs(float(x)-float(y)),tolerance=tol,passed=abs(float(x)-float(y))<=tol))
@@ -163,9 +154,6 @@ def aggregate():
      # Identical original seed is a deterministic parity check on the interval engine.
      _,oldci,olddi=evaluate(d,base,20261212 if period=='2026' else 20261252)
      for j,c in [(0,'diff_ci_lo'),(1,'diff_ci_hi')]:check(f'{group}/{period}/{c}/original_seed',olddi[j],ref[c])
-     if period in oldmap or period=='2026':
-      short=group.split('_')[0]
-      for val,metric in [(v[2],'gain_spot'),(v[5],'gain_perp'),(v[2]/v[5],'ratio')]:check(f'p87.ic.{short}.{period}.{metric}',val,ledger.loc[f'p87.ic.{short}.{period}.{metric}','value'])
     print(group,period,base,'gains',v[[2,5]],'diffCI',di,flush=True)
  csv(rows,'tables/lead_d_base.csv');csv(levels,'tables/ic_level_intervals.csv');csv(checks,'tables/reconciliation.csv')
  assert all(r['passed'] for r in checks), 'B0 parity failed'

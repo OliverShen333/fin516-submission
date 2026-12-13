@@ -7,7 +7,9 @@ import hashlib, json, re, subprocess, sys
 import numpy as np
 from PIL import Image
 
-ref, new, out = map(lambda x: Path(x).resolve(), sys.argv[1:])
+pdf_only = sys.argv[1:2] == ['--pdf-only']
+arguments = sys.argv[2:] if pdf_only else sys.argv[1:]
+ref, new, out = map(lambda x: Path(x).resolve(), arguments)
 out.mkdir(parents=True, exist_ok=True)
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -26,14 +28,19 @@ def pixel_pair(a, b):
     d = np.abs(x.astype(np.int16)-y.astype(np.int16))
     return {"same_shape":True, "changed_pixels":int(np.count_nonzero(np.any(d!=0,axis=2))), "max_channel_difference":int(d.max())}
 for name, p in [("reference",ref), ("rebuilt",new)]:
-    gs(p/"build/main.pdf",out/name/"text/page-%03d.txt","txtwrite")
-    gs(p/"build/main.pdf",out/name/"pages/page-%03d.png","png16m",144)
+    pdf = p if pdf_only else p/"build/main.pdf"
+    gs(pdf,out/name/"text/page-%03d.txt","txtwrite")
+    gs(pdf,out/name/"pages/page-%03d.png","png16m",144)
 ra, rb = sorted((out/"reference/text").glob("*.txt")), sorted((out/"rebuilt/text").glob("*.txt"))
 pa, pb = sorted((out/"reference/pages").glob("*.png")), sorted((out/"rebuilt/pages").glob("*.png"))
-report = {"dpi":144, "reference_sha256":sha(ref/"build/main.pdf"),"rebuilt_sha256":sha(new/"build/main.pdf"),
-          "pages":[len(pa),len(pb)], "boundary_pages":[boundary(ref),boundary(new)],
+report = {"dpi":144, "reference_sha256":sha(ref if pdf_only else ref/"build/main.pdf"),"rebuilt_sha256":sha(new if pdf_only else new/"build/main.pdf"),
+          "pages":[len(pa),len(pb)], "boundary_pages":None if pdf_only else [boundary(ref),boundary(new)],
           "text_different_pages":[i for i,(a,b) in enumerate(zip(ra,rb),1) if a.read_bytes()!=b.read_bytes()],
           "page_pixels":{str(i):pixel_pair(a,b) for i,(a,b) in enumerate(zip(pa,pb),1)}}
+if pdf_only:
+    (out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+    print(json.dumps(report,indent=2))
+    raise SystemExit(0)
 # Only current includegraphics targets; figures not included are irrelevant to this build.
 includes = sorted(set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", "\n".join(p.read_text() for p in (ref/"sections").glob("*.tex")))))
 report["figures"]={}

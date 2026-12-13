@@ -6,6 +6,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import os,sys,time,json,resource,numpy as np,pandas as pd
 sys.path.insert(0,_fin_config.resolve('legacy', 'scripts'))
 from scipy.stats import rankdata
@@ -185,7 +186,7 @@ def main():
                         a=next(x for x in res if x['target']==target and x['layer']=='FULL1s')
                         b=next(x for x in res if x['target']==target and x['layer']=='B_DEV_FORM_STATE_FUND')
                         for c in ['oos_r2','sse','sst','r2_in','ic_in','ic_rank_in','ic','ic_rank']:
-                            assert np.isclose(a[c],b[c],atol=1e-9,rtol=0,equal_nan=True), ('h1 duplicate metric',target,c,a[c],b[c])
+                            assert (_parity.matches(a[c], b[c]) if c in ("sse", "sst") else np.isclose(a[c],b[c],atol=1e-9,rtol=0,equal_nan=True)), ('h1 duplicate metric',target,c,a[c],b[c])
             for c in preds:
                 if c.startswith('Y_'):preds[c]=preds[c].astype('float32')
             tw=time.perf_counter();preds.to_parquet(d/f'{tm}_h{h}_{rule}_preds.parquet',index=False,compression='zstd');th['write']+=time.perf_counter()-tw

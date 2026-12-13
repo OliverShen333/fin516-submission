@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import os,sys,ast,json
 from pathlib import Path
 import numpy as np,pandas as pd
@@ -13,12 +14,9 @@ from legacy import BASE,ROOT,WORK,RESULT,read,eventpath
 TARGETS=['Y_cs_norm','Y_cp_norm','Y_cs_bps','Y_cp_bps']
 GROUPS=['all','perp_dominant','spot_dominant']
 MONTHS=[f'2026-{i:02d}' for i in range(1,12)]
+from lead_metrics import evaluate as _lead_evaluate
 def leadfn():
- ns=dict(np=np,pd=pd,TARGETS=TARGETS,LAYERS=['L0','B1s_own','B1s'])
- src=(BASE/'code/driver_v8/analyze.py').read_text().replace("('diff',bs-bp)","('diff',bs-bp),('ratio',bs/bp)")
- nodes=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in ['evaluate','verdict']]
- exec(compile(ast.Module(body=nodes,type_ignores=[]),'frozen_lead_evaluate','exec'),ns)
- return ns['evaluate']
+ return _lead_evaluate
 def apred(m,h,g='all',old=False):
  if old:
   folder='wf_v4_K5' if g=='all' else 'wf_v8_'+('perp' if g=='perp_dominant' else 'spot')+'_dom'
@@ -52,7 +50,7 @@ def compare(a,b,keys,cols,name,tol=1e-9):
  z=a.merge(b,on=keys,suffixes=('_new','_old'),validate='one_to_one');assert len(z)==len(a)==len(b),(name,len(z),len(a),len(b))
  checks=[]
  for c in cols:
-  x=z[c+'_new'].to_numpy(float);y=z[c+'_old'].to_numpy(float);err=float(np.nanmax(abs(x-y),initial=0));checks.append(dict(check=name,column=c,max_abs_error=err,tolerance=tol,passed=bool(np.isclose(x,y,rtol=0,atol=tol,equal_nan=True).all())))
+  x=z[c+'_new'].to_numpy(float);y=z[c+'_old'].to_numpy(float);err=float(np.nanmax(abs(x-y),initial=0));checks.append(dict(check=name,column=c,max_abs_error=err,tolerance=tol,passed=bool(_parity.close(z[c+'_new'],z[c+'_old'],column=c,atol=tol,rtol=0 if tol<1e-9 else 1e-8).all())))
  pd.DataFrame(checks).to_csv(RESULT/'tables'/f'check_{name}.csv',index=False)
  assert all(r['passed'] for r in checks),checks
 def Ahistorical(h):

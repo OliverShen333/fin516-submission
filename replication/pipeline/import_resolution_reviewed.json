@@ -1,0 +1,82 @@
+{
+ "description": "Import findings of pipeline/import_resolution.py that a person read and decided are harmless. A new collision is never listed automatically; every entry needs a reason and must still match a finding.",
+ "reviewed": [
+  {
+   "importer": "code/03_features_models/oos2026/safety.py",
+   "module": "pipeline.protocol",
+   "status": "ambiguous",
+   "resolved": "pipeline/__init__.py",
+   "reason": "Stage O, O_post and O_descriptive are finished in run2. The line `from pipeline.protocol import ...` was added when the package was made (the private original defined the constants itself); every oos2026 entry script inserts the package root first, so the repository package wins, and the file oos2026/pipeline.py next to it is that stage's own entry file, never imported by this name. Not renamed, because a rename would change the numerical source of finished stages."
+  },
+  {
+   "importer": "code/03_features_models/oos2026/metrics.py",
+   "module": "pipeline.protocol",
+   "status": "ambiguous",
+   "resolved": "pipeline/__init__.py",
+   "reason": "Stage O, O_post and O_descriptive are finished in run2. The line `from pipeline.protocol import ...` was added when the package was made (the private original defined the constants itself); every oos2026 entry script inserts the package root first, so the repository package wins, and the file oos2026/pipeline.py next to it is that stage's own entry file, never imported by this name. Not renamed, because a rename would change the numerical source of finished stages."
+  },
+  {
+   "importer": "pipeline/aside.py",
+   "module": "pipeline.receipt_outputs",
+   "status": "ambiguous",
+   "resolved": "pipeline/__init__.py",
+   "reason": "Launcher helper: try the package name, fall back to the plain module name when pipeline/ is the script directory. The competing file only appears when holdout.py has put the oos2026 directory on the path of the same process, after the import has happened."
+  },
+  {
+   "importer": "code/03_features_models/oos2026/metrics.py",
+   "module": "evaluate",
+   "status": "ambiguous",
+   "resolved": "code/03_features_models/final23_models/evaluate.py",
+   "reason": "The module inserts code/final23_models at the front of sys.path on purpose and takes the legacy evaluate from there; the oos2026/evaluate.py next to it is the stage entry. Same lines as the private original; stage O is finished."
+  },
+  {
+   "importer": "code/03_features_models/rerun23_models/final.py",
+   "module": "common",
+   "status": "conflict",
+   "resolved": "code/03_features_models/rerun23_models/common.py",
+   "reason": "Same import lines and same path order as the private original (checked line by line against the original); the package root has no file of this name, so the root-first path of the public layout does not change the result. Finished stage; not changed. The cached module of an earlier import in the same process is the one used, as in the original."
+  },
+  {
+   "importer": "code/05_sensitivity/ratio_robust/compute.py",
+   "module": "compute",
+   "status": "ambiguous",
+   "resolved": "code/05_sensitivity/sensitivity/compute.py",
+   "reason": "The script inserts the shipped code/sensitivity directory first on purpose and loads the upstream sensitivity.compute under the name compute while it runs as __main__ itself (the private original inserted the results directory that held the same frozen module). Same structure as the private original; the S2 tasks are finished."
+  },
+  {
+   "importer": "code/05_sensitivity/ratio_robust/finalize.py",
+   "module": "compute",
+   "status": "ambiguous",
+   "resolved": "code/05_sensitivity/sensitivity/compute.py",
+   "reason": "The script inserts the shipped code/sensitivity directory first on purpose and loads the upstream sensitivity.compute under the name compute while it runs as __main__ itself (the private original inserted the results directory that held the same frozen module). Same structure as the private original; the S2 tasks are finished."
+  },
+  {
+   "importer": "code/03_features_models/gmlp23/run.py",
+   "module": "fit14",
+   "status": "conflict",
+   "resolved": "code/03_features_models/general23/fit14.py",
+   "reason": "Same import lines and same path order as the private original (checked line by line against the original); the package root has no file of this name, so the root-first path of the public layout does not change the result. Finished stage; not changed. general23 modules are imported first by referee_pkg2/general_models.py and stay cached."
+  },
+  {
+   "importer": "code/03_features_models/gmlp23/run.py",
+   "module": "general_template",
+   "status": "conflict",
+   "resolved": "code/03_features_models/general23/general_template.py",
+   "reason": "Same import lines and same path order as the private original (checked line by line against the original); the package root has no file of this name, so the root-first path of the public layout does not change the result. Finished stage; not changed. general23 modules are imported first by referee_pkg2/general_models.py and stay cached."
+  },
+  {
+   "importer": "code/05_sensitivity/scale_diag/table.py",
+   "module": "run",
+   "status": "conflict",
+   "resolved": "code/05_sensitivity/scale_diag/run.py",
+   "reason": "Same import lines and same path order as the private original (checked line by line against the original); the package root has no file of this name, so the root-first path of the public layout does not change the result. Finished stage; not changed. The comment in the script says the upstream slopes_direct run is loaded by explicit path because scale_diag.run is already imported."
+  },
+  {
+   "importer": "code/05_sensitivity/supp23/composition.py",
+   "module": "common",
+   "status": "conflict",
+   "resolved": "code/05_sensitivity/supp23/common.py",
+   "reason": "Same import lines and same path order as the private original (checked line by line against the original); the package root has no file of this name, so the root-first path of the public layout does not change the result. Finished stage; not changed."
+  }
+ ]
+}

@@ -1061,7 +1061,7 @@
   },
   {
     "original": "code/ffill_entry/pipeline.py",
-    "copy": "code/05_sensitivity/ffill_entry/pipeline.py",
+    "copy": "code/05_sensitivity/ffill_entry/ffill_pipeline.py",
     "kind": "Configured copied Python source"
   },
   {
@@ -1091,7 +1091,7 @@
   },
   {
     "original": "code/event_def_sens/pipeline.py",
-    "copy": "code/05_sensitivity/event_def_sens/pipeline.py",
+    "copy": "code/05_sensitivity/event_def_sens/event_def_pipeline.py",
     "kind": "Configured copied Python source"
   },
   {
@@ -1122,6 +1122,16 @@
   {
     "original": "results/2026-12-06_sensitivity/leader_P1.py",
     "copy": "code/05_sensitivity/sensitivity/leader_P1.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_sensitivity/finish.py",
+    "copy": "code/05_sensitivity/sensitivity/finish.py",
+    "kind": "Configured copied Python source"
+  },
+  {
+    "original": "results/2026-12-06_sensitivity/closeout.py",
+    "copy": "code/05_sensitivity/sensitivity/closeout.py",
     "kind": "Configured copied Python source"
   },
   {

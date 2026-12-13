@@ -1,7 +1,10 @@
-# Executable allocation source: legacy/sbatch/slurm/stage3_formation.sbatch
 #!/usr/bin/env bash
+# Executable allocation source: legacy/sbatch/slurm/stage3_formation.sbatch
 # Allocation copied from code/final23_models/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-formation
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1

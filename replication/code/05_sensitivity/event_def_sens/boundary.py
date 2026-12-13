@@ -8,7 +8,7 @@ import config as _fin_config
 import os
 import numpy as np
 import pandas as pd
-from pipeline import VARIANTS,variant_root,RES
+from event_def_pipeline import VARIANTS,variant_root,RES
 assert os.environ.get('SLURM_JOB_ID')
 rows=[];details=[]
 for v in VARIANTS:

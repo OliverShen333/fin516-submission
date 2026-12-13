@@ -16,12 +16,8 @@ ROOT=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1'))
 OUT=ROOT/'wf_v22_final23_diag'
 HOME=Path(_fin_config.resolve('repo', ''))
 RESULT=HOME/'results/2026-12-05_final23_diag'
-# Extract original definitions without invoking original main or output mutations.
-source=ast.parse((Path(__file__).parent/'signal_wf_v9_original.py').read_text())
+from feature_kernel import RAW, GRP, build, solve_gram
 PARITY=True
-for node in source.body:
- if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id in ['RAW','GRP'] for t in node.targets):exec(compile(ast.Module(body=[node],type_ignores=[]),'original','exec'))
- if isinstance(node,ast.FunctionDef) and node.name in ['build','solve_gram']:exec(compile(ast.Module(body=[node],type_ignores=[]),'original','exec'))
 GROUPS={'DEV':['log_D','log_sigma0','sign'],'MOMENTUM':[f'{a}{j}_1s' for a in 'sp' for j in range(1,6)],'DRV':['q','drv_spot','drv_perp'],'FORM':['spot_push','perp_push','log_form_s'],'FUND':['fund','fund_x_sign','near30','log_to_settle']}
 FULL=sum(GROUPS.values(),[])
 assert len(FULL)==23 and len(set(FULL))==23

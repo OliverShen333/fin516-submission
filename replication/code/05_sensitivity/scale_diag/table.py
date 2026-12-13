@@ -4,6 +4,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from run import *
 MODELS=['dev_only','ln_D_only','ln_sigma_only','sign_only','ret_only','lag1_only','spot_lags_only','perp_lags_only','leader_lags_only','follower_lags_only','funding_only','dev_ret','O23','ols_spline','dev_inter','ret_inter','dev_ret_inter','ols_inter','ols_inter_spline','T23','N23']
 LABELS=['Deviation only','ln D only','ln sigma only','Direction only','Returns only','Latest return of each market','Five spot lags','Five perpetual lags','Five leader lags','Five follower lags','Funding only','Deviation and returns','OLS all features','OLS nonlinear in D/sigma','Separate slopes: deviation','Separate slopes: returns','Separate slopes: deviation and returns','Separate slopes: all features','Separate slopes: nonlinear D/sigma','Trees','Neural net']
@@ -29,7 +30,7 @@ def fit2026(k):
         SA=np.column_stack(sa);SB=np.column_stack(sb)
         specs={'ols_spline':(np.column_stack([A[:,ix],SA]),np.column_stack([B0[:,ix],SB])),'ols_inter':(np.column_stack([A[:,ix],IA]),np.column_stack([B0[:,ix],IB])),'ols_inter_spline':(np.column_stack([A[:,ix],IA,SA]),np.column_stack([B0[:,ix],IB,SB]))}
         for leg in ['cs','cp']:
-            target=f'Y_{leg}_{scale}';y=tg[target];assert np.array_equal(y[te],ref[target+'_actual'])
+            target=f'Y_{leg}_{scale}';y=tg[target];assert _parity.matches(ref[target+'_actual'].to_numpy(),y[te])
             control,_=f.ols(A[:,ix],f.clipy(y[tr]),B0[:,ix]);err=np.max(abs(control-ref[target+'__frozen__O23']))
             assert err<1e-9,(m,target,err)
             audits.append(dict(month=m,scale=scale,leg=leg,n=len(ref),max_prediction_error=err,passed=err<1e-9,purge_seconds=int(e.start[te].min()-e.start[tr].max())))

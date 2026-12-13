@@ -6,13 +6,16 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 import os,sys,time,json,resource,numpy as np,pandas as pd
 sys.path.insert(0,_fin_config.resolve('legacy', 'scripts'))
 from scipy.stats import rankdata
 from signal_io import load_dev,DEV_MONTHS,ROOT
 PARITY=os.environ.get('WF_PARITY')=='1'
 LAGS=ROOT/os.environ.get('LAGS_DIR','lags_v4/K5')
-OUTDIR=os.environ.get('WF_OUT','wf_v4_K5');OUT=ROOT/OUTDIR;OUT.mkdir(exist_ok=True)
+OUTDIR=os.environ.get('WF_OUT','wf_v4_K5');OUT=ROOT/OUTDIR;OUT.mkdir(parents=True, exist_ok=True)
 REQUIRED=['L0','DEV','DRV','DEV_DRV','B1s_own','B1s_oth','B1s','B1s_DRV','B1s_DEV','B1s_DEV_DRV','B1s_DEV_FORM','B1s_DEV_FORM_STATE','FULL1s','FULL1s_AGE','B_own','B','B_DEV_FORM_STATE_FUND']
 HOR=[int(x) for x in os.environ.get('COLLIN_HORIZONS','5,60').split(',')]
 RAW=['event_id','month','day','start','sign','driver','sigma0','D','log_D','log_sigma0','q','spot_push_bps','perp_push_bps','formation_seconds','formation_has_gap','form_spot_imbalance','form_perp_imbalance','pre_vol_bps','pre_spot_quote_per_second','pre_perp_quote_per_second','pre_spot_imbalance','pre_perp_imbalance','pre_pair_active_pct','overlaps_prior_event','same_second_reversal','same_second_reentry','funding_valid','funding_bps','to_settlement_s']
@@ -88,7 +91,7 @@ def main():
     k=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='task' else int(os.environ['SLURM_ARRAY_TASK_ID'])
     T={};overall=time.perf_counter();t0=overall;tm=DEV_MONTHS[12+k];tr=DEV_MONTHS[k:k+12];assert tr[-1]==DEV_MONTHS[11+k]
     assert all(m in DEV_MONTHS and m<'2026-01' for m in tr+[tm])
-    manifest=OUT/'input_manifests';manifest.mkdir(exist_ok=True)
+    manifest=OUT/'input_manifests';manifest.mkdir(parents=True, exist_ok=True)
     (manifest/f'{tm}.json').write_text(json.dumps({'months':tr+[tm],'events':[str(ROOT/('dev' if m<'2025' else 'lockbox_2025')/f'{m}.parquet') for m in tr+[tm]],'lags':[str(LAGS/f'{m}.parquet') for m in tr+[tm]]},indent=1))
     e=load_dev(RAW,tr+[tm]);T['read_events']=time.perf_counter()-t0;t0=time.perf_counter()
     extra=['fut_ok'] if PARITY else ['age_max_s','age_max_p','tage_s','tage_p','tzero_s','tzero_p']
@@ -97,7 +100,7 @@ def main():
     T['read_lags']=time.perf_counter()-t0;t0=time.perf_counter()
     e=e.merge(lag,on='event_id',how='left',validate='one_to_one');T['merge']=time.perf_counter()-t0
     train_end=e.start[e.month.isin(tr).to_numpy()].max();intr=e.month.isin(tr).to_numpy()&(e.start<=train_end-3600).to_numpy();inte=(e.month==tm).to_numpy()
-    d=OUT/'tasks';d.mkdir(exist_ok=True);(OUT/'timing').mkdir(exist_ok=True);sg=e.sign.to_numpy();Dv=e.D.to_numpy();T['per_horizon']={};fallbacks=0;rankdef=0
+    d=OUT/'tasks';d.mkdir(parents=True, exist_ok=True);(OUT/'timing').mkdir(parents=True, exist_ok=True);sg=e.sign.to_numpy();Dv=e.D.to_numpy();T['per_horizon']={};fallbacks=0;rankdef=0
     for h in HOR:
         th={'preprocess':0.,'gram':0.,'solve':0.,'evaluate':0.,'se':0.,'write':0.};res=[];coef=[]
         CS=sg*e[f'ys_h{h}'].to_numpy();CP=-sg*e[f'yp_h{h}'].to_numpy()
@@ -107,7 +110,7 @@ def main():
             else:
                 elig=(e[f'hist_ok_h{h}']&e['hist_ok_h1']).to_numpy(bool)
                 # Calendar boundary is known at t; never condition eligibility on target VWAP/age.
-                end_second=int(pd.Period(DEV_MONTHS[-1],freq='M').end_time.value//1_000_000_000)
+                end_second=int(pd.Period(os.environ.get('FIN516_TARGET_END_MONTH', DEV_MONTHS[-1]),freq='M').end_time.value//1_000_000_000)
                 elig &= e.start.to_numpy()+h<=end_second
             istr=intr&elig;iste=inte&elig;assert not (istr&iste).any() and e.start[istr].max()<e.start[iste].min()
             preds=pd.DataFrame({'event_id':e.event_id[iste].to_numpy(),'month':tm,'day':e.day[iste].to_numpy(),'sign':e.sign[iste].to_numpy()})
@@ -172,14 +175,15 @@ def main():
                         a=next(x for x in res if x['target']==target and x['layer']=='FULL1s')
                         b=next(x for x in res if x['target']==target and x['layer']=='B_DEV_FORM_STATE_FUND')
                         for c in ['oos_r2','sse','sst','r2_in','ic_in','ic_rank_in','ic','ic_rank']:
-                            assert np.isclose(a[c],b[c],atol=1e-9,rtol=0,equal_nan=True), ('h1 duplicate metric',target,c,a[c],b[c])
+                            assert (_parity.matches(a[c], b[c]) if c in ("sse", "sst") else np.isclose(a[c],b[c],atol=1e-9,rtol=0,equal_nan=True)), ('h1 duplicate metric',target,c,a[c],b[c])
             preds=preds.drop(columns=[c for c in preds if c.startswith('Y_diff_norm')])
             for c in preds:
                 if c.startswith('Y_'):preds[c]=preds[c].astype('float32')
-            tw=time.perf_counter();preds.to_parquet(d/f'{tm}_h{h}_{rule}_preds.parquet',index=False);th['write']+=time.perf_counter()-tw
-        tw=time.perf_counter();pd.DataFrame([r for r in res if r['target']!='Y_diff_norm']).assign(test_month=tm,train_start=tr[0],train_end=tr[-1]).to_csv(d/f'{tm}_h{h}_metrics.csv',index=False);pd.DataFrame([r for r in coef if r['target']!='Y_diff_norm']).to_csv(d/f'{tm}_h{h}_coef.csv',index=False);th['write']+=time.perf_counter()-tw
+            tw=time.perf_counter();atomic_parquet(preds, d/f'{tm}_h{h}_{rule}_preds.parquet',index=False);th['write']+=time.perf_counter()-tw
+        tw=time.perf_counter();atomic_csv(pd.DataFrame([r for r in res if r['target']!='Y_diff_norm']).assign(test_month=tm,train_start=tr[0],train_end=tr[-1]), d/f'{tm}_h{h}_metrics.csv',index=False);atomic_csv(pd.DataFrame([r for r in coef if r['target']!='Y_diff_norm']), d/f'{tm}_h{h}_coef.csv',index=False);th['write']+=time.perf_counter()-tw
         T['per_horizon'][h]={a:round(b,2) for a,b in th.items()}
     T['solve_fallbacks_lstsq']=fallbacks;T['rank_deficient_min_norm_solves']=rankdef;T['peak_rss_mb']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024;T['total_s']=sum(v for kk,v in T.items() if kk in ('read_events','read_lags','merge'))+sum(sum(x.values()) for x in T['per_horizon'].values())
     T['wall_s']=time.perf_counter()-overall;T['feature_columns']=ALLCOLS;T['no_target_age_features']=True;T['cpus']=os.environ.get('SLURM_CPUS_PER_TASK')
     (OUT/'timing'/f'{tm}.json').write_text(json.dumps(T,indent=1,default=float));print('WF4',tm,round(T['total_s'],1),'s rss',round(T['peak_rss_mb']),'MB',flush=True)
-main()
+if __name__ == "__main__":
+    main()

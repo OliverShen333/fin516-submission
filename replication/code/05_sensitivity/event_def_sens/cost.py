@@ -6,7 +6,7 @@ _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "con
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
 import json
-from pipeline import OUT,RES
+from event_def_pipeline import OUT,RES
 
 def main():
     timings=[json.loads(p.read_text()) for p in (OUT/'base/model_checks').glob('*_timing.json')]

@@ -28,18 +28,7 @@ OLD = dict(zip(['P1','P2','P3a','P3b','P3c'], ['P0','P1','P2a','P2b','P2c']))
 manifest = []
 checks = []
 
-def pure(rel, names, ns, replace=None):
-    src = (BASE/rel).read_text()
-    for a,b in (replace or {}).items(): src = src.replace(a,b)
-    nodes = [n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name in names]
-    assert len(nodes)==len(names)
-    exec(compile(ast.Module(body=nodes,type_ignores=[]),rel,'exec'),ns)
-
-ns = dict(np=np,pd=pd)
-pure('code/final23_models/common.py',['daily'],ns)
-pure('code/regime_v9/common.py',['corr'],ns)
-pure('code/rerun23_lead/common.py',['samples'],ns)
-daily, corr, samples = ns['daily'], ns['corr'], ns['samples']
+from kernels import daily, corr, samples, evaluate
 
 def read(path, cols):
     st=path.stat()
@@ -76,7 +65,7 @@ def leg_values(s):
 def main():
     assert os.environ.get('SLURM_JOB_ID'),'Slurm required'
     start=time.time(); legs=[]; leads=[]; gains=[]
-    ledger=pd.read_csv(BASE/'paper/ledger/ledger.csv',float_precision='round_trip').set_index('id')
+    legref=pd.read_csv(BASE/'results/2026-12-08_leg_data/tables/table2_legs_wide.csv',float_precision='round_trip',dtype={'sample':str})
     for sample,months in [('2021-2025',pd.period_range('2021-01','2025-12',freq='M')),('2026',pd.period_range('2026-01','2026-11',freq='M'))]:
         frames=[]
         cols=['event_id','day','driver']+[f'Y_{leg}_bps{s}' for leg in ['cs','cp'] for s in ['_actual','__frozen__T23','__frozen__O23']]
@@ -89,16 +78,16 @@ def main():
         d['day']=d.day.astype(str)
         sm='dev' if sample=='2021-2025' else 'oos'
         for leg,lg in [('cs','spot'),('cp','perp')]:
-            a=leg_moments(d,leg);v=leg_values(a.sum(0));ref=ledger.loc[f'p85.leg.T23.{sm}.bp.{lg}.ic']
+            a=leg_moments(d,leg);v=leg_values(a.sum(0));ref=legref[legref.model.eq('T23')&legref.scale.eq('bps')&legref['sample'].eq(sample)].iloc[0];olsref=legref[legref.model.eq('O23')&legref.scale.eq('bps')&legref['sample'].eq(sample)].iloc[0]
             for b in BLOCKS:
                 bs=np.concatenate([leg_values(z) for z in samples(a,5,b)])
                 ci=np.quantile(bs[:,0],[.025,.975]);di=np.quantile(bs[:,0]-bs[:,1],[.025,.975])
                 legs.extend([row(lg+'_tree_ic',sample,'ALL' if sm=='dev' else 'OOS2026',b,v[0],*ci,d),
                              row(lg+'_tree_minus_ols_ic',sample,'ALL' if sm=='dev' else 'OOS2026',b,v[0]-v[1],*di,d)])
                 if b==7:
-                    check(f'{lg}/{sample}/tree',v[0],ref.value)
-                    check(f'{lg}/{sample}/diff',v[0]-v[1],ref.value-ledger.loc[f'p85.leg.O23.{sm}.bp.{lg}.ic'].value)
-                    for q,new,key in [('lo',ci[0],'ci_lo'),('hi',ci[1],'ci_hi')]:check(f'{lg}/{sample}/{q}',new,ref[key],'interval',False)
+                    check(f'{lg}/{sample}/tree',v[0],ref[lg+'_leg_ic'])
+                    check(f'{lg}/{sample}/diff',v[0]-v[1],ref[lg+'_leg_ic']-olsref[lg+'_leg_ic'])
+                    for q,new,key in [('lo',ci[0],'ci_lo'),('hi',ci[1],'ci_hi')]:check(f'{lg}/{sample}/{q}',new,ref[lg+'_leg_ic_'+('lo' if key=='ci_lo' else 'hi')],'interval',False)
         print('legs',sample,len(d),flush=True)
     del d,frames
     historical=pd.read_csv(BASE/'results/2026-12-05_rerun23_lead_stability/tables/A_period_ic_directions.csv',float_precision='round_trip')
@@ -119,15 +108,12 @@ def main():
             ref=(newref[newref.subset.eq(group)].iloc[0] if period=='2026' else historical.query("feature_set=='legacy' and version=='B' and horizon==5 and target_scale=='bps' and period_scheme=='paper5' and subset==@group and period==@oldperiod").iloc[0])
             assert len(d)==int(ref['n'])
             for b in BLOCKS:
-                engine=dict(np=np,pd=pd,f23=SimpleNamespace(daily=daily),rc=SimpleNamespace(corr=corr),samples=samples)
-                pure('code/rerun23_lead/ic_increment.py',['evaluate'],engine,{"['norm','bps']":"['bps']",'samples(a,h,7)':f'samples(a,h,{b})'})
-                li,di=engine['evaluate'](d,5,{})
+                li,di=evaluate(d,5,{},block=b,scales=('bps',))
                 r=di[0]
                 leads.append(row(short+'_led_ic_gain_ratio','2026' if period=='2026' else '2021-2025',period,b,r['ratio'],r['ratio_ci_lo'],r['ratio_ci_hi'],d,
                                  subset=group,delta_ic_spot=r['delta_ic_spot'],delta_ic_perp=r['delta_ic_perp'],denominator_ci_contains_zero=r['ratio_denominator_ci_contains_zero'],small_sample=bool(period=='P2' and short=='perp')))
                 for x in li:gains.append(dict(subset=group,period=period,block_days=b,**x))
                 if b==7:
-                    check(f'{short}/{period}/ratio_vs_ledger',r['ratio'],ledger.loc[f'p87.ic.{short}.{period}.ratio'].value)
                     for col in ['delta_ic_spot','delta_ic_perp','ratio']:check(f'{short}/{period}/{col}',r[col],ref[col])
                     for col in ['ratio_ci_lo','ratio_ci_hi']:check(f'{short}/{period}/{col}',r[col],ref[col],'interval',period!='2026')
             print('lead',group,period,len(d),flush=True)

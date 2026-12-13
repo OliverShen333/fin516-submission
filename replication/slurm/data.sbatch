@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Allocation copied from code/final23_models/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-data
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1

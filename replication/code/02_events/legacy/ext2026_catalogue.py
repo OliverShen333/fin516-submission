@@ -7,6 +7,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 import ext2026_common
 import numpy as np,pandas as pd,json
 import stage2_rms_full as s
@@ -30,5 +32,5 @@ last=int(cl[-1])
 for h in [2,3]:
     st=state[h]
     if st[0]:s.write_closed([(st[2],float(last),st[3],st[4],st[5],st[6],st[7],st[8],st[9],3.,0.,0.,float(len(d)-1))],h,'end_of_dataset_2026')
-pd.DataFrame([r for r in stats if r['month']>='2026']).to_csv(O/'catalogue_monthly_state_2026.csv',index=False)
-(O/'catalogue_validation_2026.json').write_text(json.dumps(dict(months_replayed=len(MONTHS),months_checked_against_stored=checked,months_written=11,last_clock=last,continuous_across_months=True),indent=2));print('DONE',checked)
+_atomic_frame(pd.DataFrame([r for r in stats if r['month']>='2026']),'to_csv',O/'catalogue_monthly_state_2026.csv', index=False)
+_atomic_text(O/'catalogue_validation_2026.json',json.dumps(dict(months_replayed=len(MONTHS),months_checked_against_stored=checked,months_written=11,last_clock=last,continuous_across_months=True),indent=2));print('DONE',checked)

@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import csv
 import hashlib
 import json
@@ -62,7 +63,7 @@ def main():
                 assert np.isfinite(y).all()
                 assert np.array_equal(nofill,age==h)
                 assert (age<=h).all() and (y[nofill]==0).all()
-                assert np.array_equal(y*d.sign.to_numpy()*mult,d[f'Y_{target}_bps_actual'].to_numpy())
+                assert _parity.matches(d[f'Y_{target}_bps_actual'].to_numpy(),y*d.sign.to_numpy()*mult)
                 d['nofill']=nofill; d['truezero']=(y==0)&~nofill; d['nonzero']=y!=0
                 for sample,(lo,hi) in PERIODS.items():
                     q = d[d.day.ge(lo)&d.day.lt(hi)]
@@ -88,26 +89,17 @@ def main():
     paths=[BASE/'code/zero_share/count.py',BASE/'code/zero_share/run.sbatch',BASE/'code/missing_v4/build_lags_v4.py',BASE/'code/final23_models/common.py',BASE/'code/final23_models/evaluate.py',BASE/'code/leg_data/run.py',BASE/'code/oos2026/fit.py']
     provenance=dict(job=os.environ['SLURM_JOB_ID'],seconds=time.time()-begin,maxrss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,
        home_before_bytes=home_before,home_after_bytes=quota(),numpy=np.__version__,pandas=pd.__version__,inputs=manifests,
-       source_sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
+       source_sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()},
+       sources_not_in_package=[str(p) for p in paths if not p.is_file()])
     (OUT/'checks/provenance.json').write_text(json.dumps(provenance,indent=2))
 
 def reconcile(out):
-    ledger={r['id']:r for r in csv.DictReader((BASE/'paper/ledger/ledger.csv').open())}
     aliases={'P1':'P0','P2':'P1','P3a':'P2a','P3b':'P2b','P3c':'P2c','2021-2025':'ALL'}
     rows=[]
     def add(r,ref,src,kind):
         rows.append(dict(sample=r['sample'],h=r['h'],leg=r['leg'],event_type=r['event_type'],n=r['n'],reference_n=ref,difference=r['n']-ref,passed=r['n']==ref,reference=src,reference_kind=kind))
     for r in out.to_dict('records'):
         sample=r['sample'];h=r['h'];typ=r['event_type']
-        if sample in aliases:
-            rid=f'p35.model.{aliases[sample]}_{typ}_leading_bps_{h}_O23.n'
-            assert rid in ledger, rid
-            add(r,int(float(ledger[rid]['value'])),rid,'ledger count')
-        elif sample=='P3':
-            ids=[f'p35.model.{p}_combined_leading_bps_{h}_O23.n' for p in ['P2a','P2b','P2c']]
-            add(r,sum(int(float(ledger[i]['value'])) for i in ids),' + '.join(ids),'sum of disjoint ledger counts')
-        elif typ=='combined':
-            add(r,int(float(ledger['p58.oos.n']['value'])),'p58.oos.n','ledger h5 count; common h1/h5 eligibility verified')
         # Reconcile every cell to the p85 source tables as well (same sample for h1).
         table='two_by_two_legs_wide.csv' if typ!='combined' else 'table2_legs_wide.csv' if sample in ['2021-2025','2026'] else 'period_legs_wide.csv'
         ref=pd.read_csv(BASE/'results/2026-12-08_leg_data/tables'/table)

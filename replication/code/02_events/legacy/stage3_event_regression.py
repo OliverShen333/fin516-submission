@@ -4,9 +4,11 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package / "code/01_data"))
+from stage_io import frame as _atomic_frame, text as _atomic_text
 from stage3_period import *
 from scipy.stats import chi2,norm
-E=R/'derived/stage3_event_regression_v1';U=P/'event_regression';E.mkdir(exist_ok=True);U.mkdir(exist_ok=True)
+E=R/'derived/stage3_event_regression_v1';U=P/'event_regression';E.mkdir(parents=True,exist_ok=True);U.mkdir(parents=True,exist_ok=True)
 EH=[1,5,10,30,60];SCOPES=['all','spot_dominant','perp_dominant','pre_promotion','zero_fee','post_promotion'];SX=[f's{k}' for k in range(1,6)];PX=[f'p{k}' for k in range(1,6)];COL=['intercept']+SX+PX+['d','ys','yp'];ZIDX={s:i for i,s in enumerate(COL)}
 def extract():
  mo=MONTHS[int(os.environ['SLURM_ARRAY_TASK_ID'])];j=MONTHS.index(mo);cols=['clock','spot','perp'];d=pd.read_parquet(O/'features'/f'{mo}.parquet',columns=cols)
@@ -21,14 +23,14 @@ def extract():
    positions=ix[:,None]+np.array([-5,-4,-3,-2,-1,0,1])[None,:]*h;inside=(positions>=0)&(positions<len(clock));safe=positions.clip(0,len(clock)-1);values=log[safe];valid=np.isfinite(values).all(2)&inside
    hist=valid[:,:6].all(1);future=valid[:,6];ok=hist&future;allprice=np.isfinite(values).all(1);r=np.diff(values,axis=1);frame=e.loc[ok,['event_id','start','day','driver','regime','sign','d','D','z']].copy()
    for k in range(5):frame[SX[k]]=r[ok,4-k,0];frame[PX[k]]=r[ok,4-k,1]
-   frame['ys']=r[ok,5,0];frame['yp']=r[ok,5,1];frame.to_parquet(out/f'rms{half}_h{h}.parquet',index=False)
+   frame['ys']=r[ok,5,0];frame['yp']=r[ok,5,1];_atomic_frame(frame,'to_parquet',out/f'rms{half}_h{h}.parquet', index=False)
    for endpoint in range(7):rows.append(dict(month=mo,half=half,horizon_s=h,kind='endpoint',endpoint_offset_h=endpoint-5,catalogue=len(e),available=int(valid[:,endpoint].sum())))
    rows.append(dict(month=mo,half=half,horizon_s=h,kind='joint',endpoint_offset_h=99,catalogue=len(e),available=int(ok.sum()),history_available=int(hist.sum()),future_available=int(future.sum()),duplicate_trigger_rows=int(frame.start.duplicated().sum())))
    for k in np.random.default_rng(5531+j+half+h).choice(len(frame),min(10,len(frame)),replace=False):
     rr=frame.iloc[k];ii=int(np.searchsorted(clock,rr.start));assert np.isclose(rr.ys,log[ii+h,0]-log[ii,0],atol=1e-8)
     for lag in range(1,6):assert np.isclose(rr[SX[lag-1]],log[ii-(lag-1)*h,0]-log[ii-lag*h,0],atol=1e-8);checks+=1
     assert np.isclose(rr.d,1e4*np.log(e.set_index('event_id').loc[rr.event_id].perp0/e.set_index('event_id').loc[rr.event_id].spot0)-e.set_index('event_id').loc[rr.event_id].mu0,atol=1e-7);checks+=1
- pd.DataFrame(rows).to_csv(E/f'coverage_{mo}.csv',index=False);(E/f'qc_{mo}.json').write_text(json.dumps(dict(month=mo,checks=checks,cross_month_price_padding=[300,60])));print('EXTRACT',mo,checks,flush=True)
+ _atomic_frame(pd.DataFrame(rows),'to_csv',E/f'coverage_{mo}.csv', index=False);_atomic_text(E/f'qc_{mo}.json',json.dumps(dict(month=mo,checks=checks,cross_month_price_padding=[300,60])));print('EXTRACT',mo,checks,flush=True)
 
 def gram(v,days):
  a=np.zeros((ND,14,14));
@@ -83,11 +85,11 @@ def fit():
  if scope in ['spot_dominant','perp_dominant']:e=e[e.driver==scope]
  elif scope!='all':e=e[e.regime==scope]
  dateix={d.strftime('%Y-%m-%d'):i for i,d in enumerate(DATES)};days=e.day.map(dateix).to_numpy(int);v=np.column_stack([np.ones(len(e)),e[SX+PX+['d','ys','yp']].to_numpy()]);assert np.isfinite(v).all();day,month,total,within=moments(v,days);meta=dict(half=half,horizon_s=h,scope=scope);rows,bmap=pointrows(day,month,total,within,meta);assert all(x['rank']==x['predictors'] for x in rows)
- out=E/'fits'/f'rms{half}_h{h}_{scope}';out.mkdir(parents=True,exist_ok=True);pd.DataFrame(rows).to_csv(out/'models.csv',index=False);np.savez_compressed(out/'daily_moments.npz',day=day)
+ out=E/'fits'/f'rms{half}_h{h}_{scope}';out.mkdir(parents=True,exist_ok=True);_atomic_frame(pd.DataFrame(rows),'to_csv',out/'models.csv', index=False);np.savez_compressed(out/'daily_moments.npz',day=day)
  coeff=[]
  for (fe,target,model),(b,x,vc) in bmap.items():
   for j,k in enumerate(x):coeff.append(dict(meta,month_fe=fe,target=target,model=model,term=COL[k],coef=b[j],hac_se=np.sqrt(max(vc[j,j],0))))
- pd.DataFrame(coeff).to_csv(out/'coefficients.csv',index=False)
+ _atomic_frame(pd.DataFrame(coeff),'to_csv',out/'coefficients.csv', index=False)
  # Exact shared block refits, including weighted month means.
  blocks=[7] if half==3 or scope!='all' else [1,7,14]
  for block in blocks:
@@ -119,7 +121,7 @@ def fit():
    dd,mm,tt,wi=moments(v[sel],days[sel]);rr,bb=pointrows(dd,mm,tt,wi,dict(meta,cell=c,D_bin=c//5+1,z_bin=c%5+1),fe_opts=(True,),model_opts=('C',));g=e.loc[sel]
    for row in rr:
     if row['month_fe'] and row['model']=='C':row.update(D_median=g.D.median(),z_median=g.z.median(),spot_contribution_bps=float(np.mean(g.sign*g.ys)),perp_contribution_bps=float(np.mean(-g.sign*g.yp)));hetero.append(row)
- pd.DataFrame(hetero).to_csv(out/'heterogeneity.csv',index=False)
+ _atomic_frame(pd.DataFrame(hetero),'to_csv',out/'heterogeneity.csv', index=False)
  # Direct residual and fixed-effect fit verification against event-level least squares.
  qc=[]
  for target,y in [('S',12),('P',13)]:
@@ -128,5 +130,5 @@ def fit():
    sel=MI[days]==m
    if sel.any():xx[sel]-=xx[sel].mean(0);yy[sel]-=yy[sel].mean()
   b=np.linalg.lstsq(xx,yy,rcond=None)[0];point=bmap[(True,target,'C')][0];assert np.allclose(b,point,rtol=1e-7,atol=1e-8);qc.append(float(np.max(abs(b-point))))
- (out/'validation.json').write_text(json.dumps(dict(n=len(e),direct_month_FWL_max_errors=qc,blocks=blocks,draws=9999,solve_fallback_batches=SOLVE_FALLBACKS,all_models_full_rank=True)));print('FIT DONE',half,h,scope,len(e),flush=True)
+ _atomic_text(out/'validation.json',json.dumps(dict(n=len(e),direct_month_FWL_max_errors=qc,blocks=blocks,draws=9999,solve_fallback_batches=SOLVE_FALLBACKS,all_models_full_rank=True)));print('FIT DONE',half,h,scope,len(e),flush=True)
 if __name__=='__main__':{'extract':extract,'fit':fit}[sys.argv[1]]()

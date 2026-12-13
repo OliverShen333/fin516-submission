@@ -1,0 +1,312 @@
+{
+ "version": 1,
+ "rule": "A receipt binds a NUMERICAL source hash per stage: the stage's own code roots below, plus 'shared' (everything that can change a number for every stage). Roots are files or directories (recursive; __pycache__, *.md and *.sbatch excluded). The INFRASTRUCTURE hash covers every other *.py file of the package (pipeline/*.py such as task.py, the launcher, adapters, tests) and is recorded but never rejects a receipt. tests/receipts_and_source_binding checks that the import and path-literal closure of every stage's code stays inside its roots.",
+ "shared": [
+  "config.py",
+  "pipeline/protocol.py",
+  "pipeline/protocol.json",
+  "pipeline/model_kernel.py"
+ ],
+ "stages": {
+  "init": [],
+  "environment": [],
+  "R": [
+   "code/01_data/run_stage.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs"
+  ],
+  "D": [
+   "code/01_data/run_stage.py",
+   "code/01_data/legacy/all_month_prices.py",
+   "code/01_data/legacy/ext2026_prices.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs"
+  ],
+  "DA": [
+   "code/01_data/run_stage.py",
+   "code/01_data/archive_daily.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs"
+  ],
+  "funding": [
+   "code/01_data/run_stage.py",
+   "code/01_data/funding_settlements.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs"
+  ],
+  "E_features": [
+   "code/01_data/run_stage.py",
+   "code/02_events/legacy/stage2_rms_full.py",
+   "code/02_events/legacy/ext2026_stage.py",
+   "code/02_events/legacy/ext2026_common.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs",
+   "code/02_events/legacy"
+  ],
+  "E_outcomes": [
+   "code/01_data/run_stage.py",
+   "code/02_events/legacy/stage2_rms_full.py",
+   "code/02_events/legacy/ext2026_stage.py",
+   "code/02_events/legacy/ext2026_common.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs",
+   "code/02_events/legacy"
+  ],
+  "E_catalogue": [
+   "code/01_data/run_stage.py",
+   "code/02_events/legacy/stage2_rms_full.py",
+   "code/02_events/legacy/ext2026_stage.py",
+   "code/02_events/legacy/ext2026_common.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs",
+   "code/02_events/legacy/ext2026_catalogue.py",
+   "code/02_events/legacy"
+  ],
+  "F": [
+   "analytic.py",
+   "pipeline/formation.py",
+   "code/01_data/run_stage.py",
+   "code/02_events/",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs",
+   "code/driver_v8/atomic.py"
+  ],
+  "FE": [
+   "code/01_data/run_stage.py",
+   "code/01_data/fee_inputs.py",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs"
+  ],
+  "DS": [
+   "code/01_data/run_stage.py",
+   "code/01_data/catalogue_summary.py",
+   "code/01_data/overview_from_raw.py",
+   "code/01_data/p81_funding_stats.py",
+   "code/01_data/data_summary",
+   "code/01_data/stage_io.py",
+   "code/01_data/raw_inputs.py",
+   "code/01_data/inputs"
+  ],
+  "H4": [
+   "analytic.py",
+   "code/driver_v8/pipeline.py",
+   "pipeline/historical.py",
+   "code/02_events/missing_v4",
+   "code/driver_v8/atomic.py"
+  ],
+  "H8": [
+   "analytic.py",
+   "code/driver_v8/pipeline.py",
+   "pipeline/historical.py",
+   "code/02_events/missing_v4",
+   "code/driver_v8"
+  ],
+  "H9": [
+   "analytic.py",
+   "code/driver_v8/pipeline.py",
+   "pipeline/historical.py",
+   "code/driver_v8",
+   "code/regime_v9"
+  ],
+  "C": [
+   "analytic.py",
+   "pipeline/convergence_tasks.py",
+   "code/driver_v8/pipeline.py",
+   "pipeline/historical.py",
+   "code/driver_v8",
+   "code/regime_v9",
+   "code/ic_v11",
+   "code/monthly_v10",
+   "code/02_events/convergence_v12",
+   "code/03_features_models/collinearity_v6"
+  ],
+  "H13": [
+   "analytic.py",
+   "code/03_features_models/final23_models/pipeline.py",
+   "code/03_features_models/models_v13"
+  ],
+  "H16": [
+   "analytic.py",
+   "code/03_features_models/final23_models/pipeline.py",
+   "code/03_features_models/lasso_v16"
+  ],
+  "H17": [
+   "analytic.py",
+   "code/03_features_models/final23_models/pipeline.py",
+   "code/03_features_models/mlp_v17"
+  ],
+  "M": [
+   "analytic.py",
+   "code/03_features_models/final23_models"
+  ],
+  "replacement": [
+   "analytic.py",
+   "pipeline/replacement.py",
+   "code/03_features_models/final23_models/pipeline.py",
+   "code/03_features_models/rerun23_models"
+  ],
+  "G": [
+   "analytic.py",
+   "code/03_features_models/general_v18/adapter.py",
+   "code/03_features_models/general_build.py",
+   "code/03_features_models/general_v18"
+  ],
+  "H18": [
+   "analytic.py",
+   "code/03_features_models/general_v18/adapter.py",
+   "code/03_features_models/general_v18"
+  ],
+  "GM": [
+   "analytic.py",
+   "code/03_features_models/general_v18/adapter.py",
+   "code/03_features_models/general23",
+   "code/03_features_models/gmlp23",
+   "code/03_features_models/general_v18"
+  ],
+  "T": [
+   "analytic.py",
+   "pipeline/trading_windows.py",
+   "code/04_trading/run_stage.py",
+   "code/04_trading/delay23",
+   "code/04_trading/delay23_monthly",
+   "code/04_trading/net_grid"
+  ],
+  "O": [
+   "analytic.py",
+   "pipeline/holdout.py",
+   "code/04_trading/run_stage.py",
+   "code/03_features_models/oos2026",
+   "code/05_sensitivity/oos_adapted"
+  ],
+  "O_post": [
+   "analytic.py",
+   "code/04_trading/run_stage.py",
+   "code/03_features_models/oos2026"
+  ],
+  "O_descriptive": [
+   "analytic.py",
+   "code/04_trading/run_stage.py",
+   "code/03_features_models/oos2026"
+  ],
+  "cumret": [
+   "code/04_trading/run_stage.py",
+   "code/04_trading/cumret"
+  ],
+  "Q1": [
+   "analytic.py",
+   "code/05_sensitivity/tasks.py",
+   "code/05_sensitivity/referee_pkg1"
+  ],
+  "Q2": [
+   "analytic.py",
+   "code/05_sensitivity/tasks.py",
+   "code/05_sensitivity/referee_pkg2",
+   "code/05_sensitivity/ols_groups",
+   "code/05_sensitivity/referee_pkg1",
+   "code/03_features_models/final23_diag",
+   "code/03_features_models/final23_models/pipeline.py",
+   "code/03_features_models/general_v18/adapter.py",
+   "code/04_trading/run_stage.py",
+   "code/01_data/run_stage.py"
+  ],
+  "MD": [
+   "analytic.py",
+   "code/05_sensitivity/tasks.py",
+   "code/03_features_models/final23_diag"
+  ],
+  "S1": [
+   "analytic.py",
+   "code/05_sensitivity/tasks.py",
+   "code/05_sensitivity/supp23",
+   "code/05_sensitivity/rerun23_lead",
+   "code/driver_v8",
+   "code/regime_v9",
+   "code/ic_v11",
+   "code/monthly_v10"
+  ],
+  "S2": [
+   "analytic.py",
+   "code/05_sensitivity/tasks.py",
+   "code/05_sensitivity/lead_ic2026",
+   "code/05_sensitivity/ic2124",
+   "code/05_sensitivity/slopes_direct",
+   "code/05_sensitivity/role_lags",
+   "code/05_sensitivity/pred_fall",
+   "code/05_sensitivity/scale_diag",
+   "code/05_sensitivity/leg_data",
+   "code/05_sensitivity/lead_d_base",
+   "code/05_sensitivity/block_sens",
+   "code/05_sensitivity/sensitivity",
+   "code/05_sensitivity/ratio_robust",
+   "code/05_sensitivity/od_interact",
+   "code/05_sensitivity/p2_spotled",
+   "code/05_sensitivity/zero_share",
+   "code/05_sensitivity/binance_tick",
+   "code/05_sensitivity/event_def_sens",
+   "code/05_sensitivity/ffill_entry",
+   "code/driver_v8",
+   "code/regime_v9",
+   "code/ic_v11",
+   "code/monthly_v10"
+  ],
+  "claims": [
+   "pipeline/claim_checks.py",
+   "ledger_specs.json"
+  ],
+  "L": [
+   "recompute_ledger.py",
+   "code/06_paper_assets/ledger_format.py",
+   "ledger_specs.json",
+   "paper/main.tex",
+   "paper/sections"
+  ],
+  "A": [
+   "rebuild.py",
+   "code/06_paper_assets/build_new_results.py",
+   "code/06_paper_assets/audit_manuscript.py",
+   "code/06_paper_assets/ledger_format.py",
+   "code/06_paper_assets/figures",
+   "pipeline/writable_copy.py",
+   "paper/build.sh",
+   "paper/main.tex",
+   "paper/preamble_numbers.tex",
+   "paper/references.bib",
+   "paper/sections",
+   "ledger_specs.json",
+   "recompute_ledger.py"
+  ],
+  "PDF": [],
+  "comparison": [
+   "compare_results.py",
+   "compare_paper_build.py",
+   "code/06_paper_assets/comparison_tolerances.json",
+   "code/06_paper_assets/comparison_tolerances_v4.json",
+   "code/06_paper_assets/paper_precision.py",
+   "code/06_paper_assets/comparison_known_classes.json",
+   "stored_results"
+  ],
+  "prune": []
+ },
+ "dispatchers": [
+  "pipeline/formation.py",
+  "pipeline/holdout.py",
+  "pipeline/convergence_tasks.py",
+  "pipeline/trading_windows.py",
+  "code/01_data/run_stage.py",
+  "code/driver_v8/pipeline.py",
+   "pipeline/historical.py",
+  "code/03_features_models/final23_models/pipeline.py",
+  "code/04_trading/run_stage.py",
+  "code/03_features_models/general_v18/adapter.py",
+  "code/05_sensitivity/tasks.py"
+ ]
+}

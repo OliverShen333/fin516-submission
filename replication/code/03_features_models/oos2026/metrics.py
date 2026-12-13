@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+from pipeline.protocol import BLOCK_DAYS_MONTH
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
@@ -29,7 +30,7 @@ def values(s):
         slope=(xy-x*y/n)/(xx-x*x/n)
     return np.concatenate([a,slope[...,None]],axis=-1)
 
-def weights(nd,h,block=3,seed=None):
+def weights(nd,h,block=BLOCK_DAYS_MONTH,seed=None):
     rng=np.random.default_rng(20261206+h*10 if seed is None else seed)
     b=min(block,nd);nb=(nd+b-1)//b
     starts=rng.integers(0,nd-b+1,size=(9999,nb))
@@ -42,7 +43,7 @@ def daily(df,arrays):
     days,di=np.unique(df.day.astype(str).to_numpy(),return_inverse=True)
     return days,np.column_stack([np.bincount(di,weights=np.asarray(a,float),minlength=len(days)) for a in arrays])
 
-def estimate(df,y,x,l0,h,block=3,seed=None):
+def estimate(df,y,x,l0,h,block=BLOCK_DAYS_MONTH,seed=None):
     valid=np.isfinite(y)&np.isfinite(x)&np.isfinite(l0)
     df=df.loc[valid]; y=y[valid];x=x[valid];l0=l0[valid]
     if len(y)<2:return {},np.full((9999,7),np.nan)
@@ -52,7 +53,7 @@ def estimate(df,y,x,l0,h,block=3,seed=None):
     for j,name in enumerate(NAMES):out.update({name:v[j],name+'_lo':lo[j],name+'_hi':hi[j]})
     return out,bs
 
-def series(df,h,protocol,month,subsets=None,block=3):
+def series(df,h,protocol,month,subsets=None,block=BLOCK_DAYS_MONTH):
     rows=[];paired=[]
     masks=subsets or [('combined',df.driver.isin(['spot_dominant','perp_dominant']).to_numpy()),('spot_dominant',(df.driver=='spot_dominant').to_numpy()),('perp_dominant',(df.driver=='perp_dominant').to_numpy()),('balanced',(df.driver=='balanced').to_numpy())]
     for group,mask in masks:

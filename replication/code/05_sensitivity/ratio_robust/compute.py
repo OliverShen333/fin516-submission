@@ -15,7 +15,7 @@ BASE=Path(_fin_config.resolve('repo', ''))
 OUT=BASE/'results/2026-12-06_ratio_robust'
 WORK=Path(_fin_config.resolve('data', 'ratio_robust_20261206'))
 CACHE=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1/wf_v32_sensitivity/events.parquet'))
-sys.path.insert(0,str(BASE/'results/2026-12-06_sensitivity'))
+sys.path.insert(0,str(_fin_config.PACKAGE_DIR/'code/05_sensitivity/sensitivity'))
 import compute as legacy
 # This file is run as __main__; import compute resolves the frozen sensitivity module.
 PERIODS={'P1':('2021-01-01','2022-07-08'),'P2':('2022-07-08','2023-03-22'),

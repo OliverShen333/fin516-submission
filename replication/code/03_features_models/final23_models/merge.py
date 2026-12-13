@@ -12,12 +12,12 @@ def main():
  datasets={'monthly_metrics':month}
  for kind in ['period','dbin','legs']:datasets[kind+'_metrics']=pd.concat([pd.read_csv(p) for p in sorted(ev.glob(kind+'_*.csv'))],ignore_index=True)
  for name,df in datasets.items():
-  path=tb/(name+'.csv');assert not path.exists();df.to_csv(path,index=False)
+  path=tb/(name+'.csv');assert not path.exists();write_csv(df,path,index=False)
  head=datasets['period_metrics'];head=head[(head.period=='ALL')&(head.driver=='combined')]
  cols=['horizon','scale','role','model','n','ic','ic_lo','ic_hi','rank_ic','r2_centered','r2_centered_lo','r2_centered_hi','quintile_spread','hit_rate']
  for prefix in ['delta_','vsM6_','vsMLP_','vsT23old_','vsT23_']:
   for metric in ['ic','r2_centered']:cols += [prefix+metric,prefix+metric+'_lo',prefix+metric+'_hi']
- head[cols].to_csv(tb/'headline_summary.csv',index=False)
+ write_csv(head[cols],tb/'headline_summary.csv',index=False)
  loss=[]
  for model,old,prefix in [('O23','M0','delta_'),('T23legacy','M6','vsM6_'),('N23','MLP','vsMLP_')]:
   for _,r in head[head.model==model].iterrows():
@@ -25,7 +25,7 @@ def main():
    for metric in ['ic','r2_centered']:
     for suffix in ['','_lo','_hi']:a['delta_'+metric+suffix]=r[prefix+metric+suffix]
    loss.append(a)
- pd.DataFrame(loss).to_csv(tb/'feature_loss_summary.csv',index=False)
+ write_csv(pd.DataFrame(loss),tb/'feature_loss_summary.csv',index=False)
  relative=[]
  for model,old,prefix in [('MLP','M6','vsM6_'),('N23','T23legacy','vsT23legacy_'),('N23','T23old','vsT23old_'),('N23','T23','vsT23_'),('T23','T23old','vsT23old_')]:
   for _,r in head[head.model==model].iterrows():
@@ -33,7 +33,7 @@ def main():
    for metric in ['ic','r2_centered']:
     for suffix in ['','_lo','_hi']:a['delta_'+metric+suffix]=r[prefix+metric+suffix]
    relative.append(a)
- pd.DataFrame(relative).to_csv(tb/'relative_model_levels.csv',index=False)
+ write_csv(pd.DataFrame(relative),tb/'relative_model_levels.csv',index=False)
  rec=[]
  for kind in ['period','monthly']:
   new=datasets[kind+'_metrics'];keys=['horizon','period','month','driver','role','scale','model']
@@ -45,7 +45,7 @@ def main():
     j=new[new.model==model].merge(old[old.model==model],on=keys,suffixes=('_new','_old'),validate='one_to_one')
     for metric in ['ic','rank_ic','r2_centered']:
      err=float(abs(j[metric+'_new']-j[metric+'_old']).max());rec.append(dict(table=kind,model=model,metric=metric,cells=len(j),max_abs_diff=err,threshold=1e-6,passed=err<1e-6))
- pd.DataFrame(rec).to_csv(tb/'reconciliation.csv',index=False)
+ write_csv(pd.DataFrame(rec),tb/'reconciliation.csv',index=False)
  trials=pd.concat([pd.read_csv(OUT/'tasks'/f'{m}_tree_trials.csv') for m in MONTHS],ignore_index=True)
  final=trials.grid=='final';expanded=trials.model=='T23'
  trials['upper_leaf_boundary']=np.where(final,trials.leaves==np.where(expanded,64,16),False)
@@ -55,7 +55,7 @@ def main():
  trials['depth_fixed']=final&~expanded
  trials['selected_upper_boundary']=trials.upper_leaf_boundary|trials.upper_depth_boundary
  trials['structural_boundary']=trials.selected_upper_boundary|trials.lower_leaf_boundary|trials.lower_depth_boundary
- trials.to_csv(tb/'tree_trials.csv',index=False)
+ write_csv(trials,tb/'tree_trials.csv',index=False)
  logs=[];leaks=[];timings=[]
  for m in MONTHS:
   logs+=json.loads((OUT/'checks'/f'{m}_log.json').read_text())
@@ -63,11 +63,11 @@ def main():
   default_threads=json.loads((OUT/'timing'/f'{m}_mlp.json').read_text())['threads']
   for typ in ['trees','mlp']:
    t=json.loads((OUT/'timing'/f'{m}_{typ}.json').read_text());t.setdefault('threads',default_threads);timings.append(dict(kind=typ,**t))
- pd.DataFrame(leaks).to_csv(tb/'leakage.csv',index=False);pd.DataFrame(timings).to_csv(tb/'timing.csv',index=False)
+ write_csv(pd.DataFrame(leaks),tb/'leakage.csv',index=False);write_csv(pd.DataFrame(timings),tb/'timing.csv',index=False)
  rows=[]
  for r in logs:
   for s in r['seeds']:rows.append(dict(month=r['month'],h=r['h'],scale=r['scale'],failed=r['failed'],**s))
- pd.DataFrame(rows).to_csv(tb/'training_log.csv',index=False)
+ write_csv(pd.DataFrame(rows),tb/'training_log.csv',index=False)
  stability=[];curves=[];keys=['horizon','driver','role','scale','model']
  for key,df in month.groupby(keys):
   for metric in ['ic','rank_ic','delta_ic','vsM6_ic','vsMLP_ic','vsT23_ic']:
@@ -78,7 +78,7 @@ def main():
     for j,(_,r) in enumerate(dd.iterrows()):
      rolling=float(np.mean(v[j-2:j+1])) if j>=2 and idx[j]-idx[j-2]==2 and np.isfinite(v[j-2:j+1]).all() else np.nan
      curves.append(dict(zip(keys,key),metric=metric,period=p,month=r.month,value=r[metric],eligible=bool(valid[j]),rolling_3month=rolling))
- pd.DataFrame(stability).to_csv(tb/'stability.csv',index=False);pd.DataFrame(curves).to_csv(tb/'monthly_curves.csv',index=False)
- for scale in ['norm','bps']:pd.read_csv(OUT/'selection'/f'arch_{scale}.csv').to_csv(tb/f'architecture_{scale}.csv',index=False)
+ write_csv(pd.DataFrame(stability),tb/'stability.csv',index=False);write_csv(pd.DataFrame(curves),tb/'monthly_curves.csv',index=False)
+ for scale in ['norm','bps']:write_csv(pd.read_csv(OUT/'selection'/f'arch_{scale}.csv'),tb/f'architecture_{scale}.csv',index=False)
  print('MERGED',time.perf_counter()-t0,flush=True)
 if __name__=='__main__':main()

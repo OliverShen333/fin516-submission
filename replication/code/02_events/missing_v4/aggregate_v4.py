@@ -8,6 +8,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 import os,sys,json,numpy as np,pandas as pd
 sys.path.insert(0,_fin_config.resolve('legacy', 'scripts'))
 from signal_io import ROOT,DEV_MONTHS
@@ -47,12 +49,12 @@ def part(rule,h):
         for l in ['B','B1s','B_DEV_FORM_STATE_FUND','FULL1s','FULL_role']:
             if l in pred:
                 q=pd.qcut(pd.Series(pred[l]),5,labels=False,duplicates='drop');g=pd.DataFrame({'q':q,'p':pred[l],'a':y}).groupby('q').agg(n=('a','size'),mean_pred=('p','mean'),mean_actual=('a','mean')).reset_index();g['rule']=rule;g['horizon']=h;g['target']=t;g['layer']=l;qrows.append(g)
-    tag=f'{rule}_h{h}';pd.DataFrame(pooled).to_csv(PARTS/f'{tag}_pooled.csv',index=False);pd.DataFrame(rows).to_csv(PARTS/f'{tag}_increments.csv',index=False);pd.DataFrame(yrows).to_csv(PARTS/f'{tag}_yearly.csv',index=False);pd.concat(qrows).to_csv(PARTS/f'{tag}_quintiles.csv',index=False);print('PART',tag,len(pooled),len(rows),flush=True)
+    tag=f'{rule}_h{h}';atomic_csv(pd.DataFrame(pooled), PARTS/f'{tag}_pooled.csv',index=False);atomic_csv(pd.DataFrame(rows), PARTS/f'{tag}_increments.csv',index=False);atomic_csv(pd.DataFrame(yrows), PARTS/f'{tag}_yearly.csv',index=False);atomic_csv(pd.concat(qrows), PARTS/f'{tag}_quintiles.csv',index=False);print('PART',tag,len(pooled),len(rows),flush=True)
 def merge():
     for name,out in [('pooled','pooled_r2.csv'),('increments','increments.csv'),('yearly','yearly_validation.csv'),('quintiles','quintiles.csv')]:
-        pd.concat([pd.read_csv(PARTS/f'{r}_h{h}_{name}.csv') for r in RULES for h in HOR],ignore_index=True).to_csv(SUMM/out,index=False)
-    M=pd.concat([pd.read_csv(ROOT/d/'tasks'/f'{m}_h{h}_metrics.csv') for d in DIRS for m in months for h in HOR],ignore_index=True);M.to_csv(SUMM/'monthly_metrics.csv',index=False)
-    sample=M[(M.layer=='L0')&(M.target=='Y_cs_norm')].assign(year=lambda d:d.test_month.str[:4]).groupby(['rule','horizon','year']).agg(n_test=('n_test','sum'),n_train_mean=('n_train','mean')).reset_index().drop_duplicates(['rule','horizon','year']);sample.to_csv(SUMM/'sample_by_year.csv',index=False);print('MERGED')
+        atomic_csv(pd.concat([pd.read_csv(PARTS/f'{r}_h{h}_{name}.csv') for r in RULES for h in HOR],ignore_index=True), SUMM/out,index=False)
+    M=pd.concat([pd.read_csv(ROOT/d/'tasks'/f'{m}_h{h}_metrics.csv') for d in DIRS for m in months for h in HOR],ignore_index=True);atomic_csv(M, SUMM/'monthly_metrics.csv',index=False)
+    sample=M[(M.layer=='L0')&(M.target=='Y_cs_norm')].assign(year=lambda d:d.test_month.str[:4]).groupby(['rule','horizon','year']).agg(n_test=('n_test','sum'),n_train_mean=('n_train','mean')).reset_index().drop_duplicates(['rule','horizon','year']);atomic_csv(sample, SUMM/'sample_by_year.csv',index=False);print('MERGED')
 if __name__=='__main__':
     if sys.argv[1]=='merge':merge()
     else:

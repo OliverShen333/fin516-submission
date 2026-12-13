@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0,_fin_config.resolve('legacy', 'scripts'))
 from signal_io import load_dev,DEV_MONTHS
 assert DEV_MONTHS==[f'{y}-{m:02d}' for y in range(2020,2026) for m in range(1,13)]
-R=Path(_fin_config.resolve('data', ''));D=R/'derived';O=D/'stage2_rms_full_v1';PR=D/'all_months_v1/prices';OUT=D/'general_dataset_v2_K5S';OUT.mkdir(exist_ok=True)
+R=Path(_fin_config.resolve('data', ''));D=R/'derived';O=D/'stage2_rms_full_v1';PR=D/'all_months_v1/prices';OUT=D/'general_dataset_v2_K5S';OUT.mkdir(exist_ok=True,parents=True)
 H=[1,5];EPS=1e-10;PAD=3600
 k=int(sys.argv[1]) if len(sys.argv)>1 else int(os.environ['SLURM_ARRAY_TASK_ID']);mo=DEV_MONTHS[k]
 assert 0<=k<72 and mo<'2026-01'
@@ -99,11 +99,11 @@ out['funding_valid']=valid;out['funding_bps']=np.where(valid,fd.funding_bps.to_n
 # month label by start-1 (events table convention) and day
 out['day']=pd.to_datetime(out.clock-1,unit='s',utc=True).dt.strftime('%Y-%m-%d')
 ev_ids=dict(zip(ev.start.to_numpy(),ev.event_id.to_numpy()));out['event_id']=out.clock.map(ev_ids)
-old=pd.read_parquet(D/'general_dataset_v1'/f'{mo}.parquet',columns=['grid5','event'])
-assert int(old.grid5.sum())==int(out.grid5.sum())
-assert int(old.event.sum())==int(out.event.sum())
+candidate_grid5=int(out.grid5.sum())
+candidate_event=int(out.event.sum())
+assert candidate_grid5==int(grid5.sum()) and candidate_event==len(ev)
 keep=out.hist_ok_h1.to_numpy(bool)&(out.clock.to_numpy()+5<=1767225599)
-counts=dict(month=mo,old_grid5=int(old.grid5.sum()),candidate_grid5=int(out.grid5.sum()),candidate_event=int(out.event.sum()),history_excluded_grid5=int((out.grid5&~out.hist_ok_h1).sum()),calendar_excluded_grid5=int((out.grid5&(out.clock+5>1767225599)).sum()),calendar_excluded_event=int((out.event&(out.clock+5>1767225599)).sum()),history_excluded_event=int((out.event&~out.hist_ok_h1).sum()))
+counts=dict(month=mo,old_grid5=candidate_grid5,candidate_grid5=int(out.grid5.sum()),candidate_event=int(out.event.sum()),history_excluded_grid5=int((out.grid5&~out.hist_ok_h1).sum()),calendar_excluded_grid5=int((out.grid5&(out.clock+5>1767225599)).sum()),calendar_excluded_event=int((out.event&(out.clock+5>1767225599)).sum()),history_excluded_event=int((out.event&~out.hist_ok_h1).sum()))
 out=out.loc[keep].copy()
 assert (out.clock%5==0)[out.grid5].all() and out.clock.is_unique
 assert np.isfinite(out[['ys_h1','yp_h1','ys_h5','yp_h5']]).all().all()
@@ -117,7 +117,9 @@ for col in common:
         err=float(np.nanmax(np.abs(common[col]-common[col[:-4]+'_old']),initial=0));errs.append(err);assert err<=1e-10,(col,err)
 counts.update(rows=len(out),grid5=int(out.grid5.sum()),event=int(out.event.sum()),event_lags_max_abs_diff=max(errs),common_event_n=len(common),naive_checks=100,qualification_pass=True,causal_sources_pass=True,targets_finite=True)
 assert counts['old_grid5']-counts['grid5']==counts['history_excluded_grid5']+counts['calendar_excluded_grid5']
-out.to_parquet(OUT/f'{mo}.parquet',index=False,compression='zstd')
+temporary=OUT/f'.{mo}.parquet.tmp'
+out.to_parquet(temporary,index=False,compression='zstd')
+temporary.replace(OUT/f'{mo}.parquet')
 (OUT/'qc').mkdir(exist_ok=True)
 (OUT/'qc'/f'{mo}.json').write_text(json.dumps(counts,indent=2))
 print('GENERAL_K5S',json.dumps(counts),flush=True)

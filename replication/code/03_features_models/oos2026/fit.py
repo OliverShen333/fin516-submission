@@ -8,13 +8,15 @@ import config as _fin_config
 import os
 import sys
 from pathlib import Path
-from safety import BASE, ROOT, parser, authorize, previous, audit, validate, months_between
+from safety import BASE, ROOT, parser, authorize, previous, audit, validate, months_between, atomic_parquet
 
-def dependencies():
+def dependencies(include_mlp=True):
     sys.path.insert(0,str(BASE/'code/final23_models'))
     import common as c
     import fit_trees as trees
-    import mlp
+    mlp = None
+    if include_mlp:
+        import mlp
     return c, trees, mlp
 
 def load(c, args, months, label):
@@ -22,7 +24,7 @@ def load(c, args, months, label):
     import numpy as np
     validate(args.sample, months)
     paths = [ROOT/('dev' if m<'2025' else 'lockbox_'+m[:4])/(m+'.parquet') for m in months]
-    lagpaths = [ROOT/'lags_v4/K5'/(m+'.parquet') for m in months]
+    lagpaths = [(ROOT/'lags_v4/K5' if m<'2026-01' else args.output/'lags/K5')/(m+'.parquet') for m in months]
     audit(args.output,label,args.sample,months,paths+lagpaths)
     e = (c.load_dev(c.RAW, months) if args.sample=='pseudo2025' else
          pd.concat([pd.read_parquet(p,columns=c.RAW) for p in paths],ignore_index=True))
@@ -96,7 +98,7 @@ def train(c,t,m,args,trainmonths,testmonths,label):
             print('SIGNAL',label,h,scale,flush=True)
         for tm in testmonths:
             path=args.output/args.protocol/'signal'/f'{tm}_h{h}.parquet'; path.parent.mkdir(parents=True,exist_ok=True)
-            q[q.month==tm].to_parquet(path,index=False)
+            atomic_parquet(q[q.month==tm],path)
     path=args.output/args.protocol/'diagnostics';path.mkdir(parents=True,exist_ok=True)
     pd.DataFrame(trial).to_csv(path/f'{label}_trials.csv',index=False)
     pd.DataFrame(coefs).to_csv(path/f'{label}_coef.csv',index=False)
@@ -137,11 +139,11 @@ def delay(c,t,args,trainmonths,testmonths,label):
         parts.append(q)
     q=pd.concat(parts,ignore_index=True)
     for tm in testmonths:
-        path=args.output/args.protocol/'monthly'/f'{tm}.parquet';path.parent.mkdir(parents=True,exist_ok=True);q[q.month==tm].to_parquet(path,index=False)
+        path=args.output/args.protocol/'monthly'/f'{tm}.parquet';atomic_parquet(q[q.month==tm],path)
 
 def main():
     p=parser(__doc__);p.add_argument('--protocol',choices=['A','B'],default='A');p.add_argument('--kind',choices=['signal','delay','both'],default='both');p.add_argument('--index',type=int)
-    args=authorize(p.parse_args());c,t,m=dependencies()
+    args=authorize(p.parse_args());c,t,m=dependencies(include_mlp=args.kind!='delay')
     tests=[args.months[args.index]] if args.index is not None else args.months
     fixed=months_between('2024-01','2024-12') if args.sample=='pseudo2025' else months_between('2025-01','2025-12')
     validate(args.sample,fixed)

@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import os, sys, json, time, importlib.util, re
 from pathlib import Path
 import numpy as np
@@ -68,7 +69,7 @@ def compare(new,old,keys,cols,label,tol=1e-9):
  rows=[]
  for c in cols:
   a=pd.to_numeric(z[c+'_new'],errors='coerce').to_numpy(float);b=pd.to_numeric(z[c+'_old'],errors='coerce').to_numpy(float)
-  ok=np.isclose(a,b,atol=tol,rtol=0,equal_nan=True);err=np.abs(a-b)
+  ok=_parity.close(z[c+'_new'],z[c+'_old'],column=c,atol=tol);err=np.abs(a-b)
   rows.append(dict(check=label,column=c,cells=len(z),max_abs_diff=float(np.nanmax(err)) if np.isfinite(err).any() else 0.,passed=bool(ok.all()),tolerance=tol,feature_set='legacy'))
  csv(rows,RESULT/'qc'/f'{label}.csv')
  assert all(r['passed'] for r in rows),rows

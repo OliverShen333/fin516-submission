@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 from safety import BASE,ROOT,RESULT,parser,authorize,audit
 import json
 import numpy as np
@@ -21,7 +22,7 @@ def compare(a,b,label,cols=None):
         if pd.api.types.is_numeric_dtype(x):
             xx=x.to_numpy(dtype=float);yy=y.to_numpy(dtype=float);fin=np.isfinite(xx)&np.isfinite(yy)
             err=float(np.max(abs(xx[fin]-yy[fin]),initial=0))
-            passed=np.allclose(xx,yy,atol=1e-9,rtol=0,equal_nan=True)
+            passed=_parity.matches(x,y,column=col)
         else:err=0.;passed=(x.fillna('').astype(str).to_numpy()==y.fillna('').astype(str).to_numpy()).all()
         out.append(dict(check=label,column=col,n=len(j),max_abs_error=err,passed=bool(passed)))
     return out

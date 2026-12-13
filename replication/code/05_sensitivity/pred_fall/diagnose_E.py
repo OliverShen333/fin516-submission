@@ -63,7 +63,7 @@ for layer in ['B1s_own','B1s']:
     names=c.term.tolist();X=np.column_stack([np.ones(len(test)) if t=='intercept' else terms[t] for t in names]);pred=(X@c.coef.to_numpy()).astype('float32')
     reconstructed[layer]=pd.Series(pred,index=test.event_id)
     q=reconstructed[layer].reindex(old.event_id).to_numpy();original=old['Y_cs_bps_'+layer].to_numpy()
-    checks.append(dict(layer=layer,n_existing=len(old),max_abs_reconstructed_diff=float(abs(q.astype(float)-original).max()),bitwise_reconstruction_equal=bool(np.array_equal(q,original))))
+    checks.append(dict(layer=layer,n_existing=len(old),max_abs_reconstructed_diff=float(abs(q.astype(float)-original).max()),bitwise_reconstruction_equal=bool(np.array_equal(q,original)),within_float32_ulp_or_analytic=bool(np.all(np.abs(q.astype(float)-original.astype(float))<=1e-9+1e-8*np.abs(original.astype(float))+np.spacing(np.abs(original).astype(np.float32)).astype(float)))))
 missing=test[test.event_id.eq(event)];assert len(missing)==1
 row=dict(event_id=event,month=m,group=group,day=pd.to_datetime(int(missing.start.iloc[0]),unit='s',utc=True).strftime('%Y-%m-%d'),hist_ok_h1=bool(missing.hist_ok_h1.iloc[0]),hist_ok_h5=bool(missing.hist_ok_h5.iloc[0]),Y_cs_bps_actual=np.float32(missing.sign.iloc[0]*missing.ys_h5.iloc[0]),Y_cs_bps_L0=old.Y_cs_bps_L0.iloc[0])
 for layer in ['B1s_own','B1s']:row['Y_cs_bps_'+layer]=reconstructed[layer].loc[event]

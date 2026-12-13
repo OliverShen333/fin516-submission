@@ -101,7 +101,7 @@ def main():
     (dest/'runtime.json').write_text(json.dumps(summary,indent=2));print(json.dumps(summary));print(yearly.to_string(index=False));print(ids.to_string(index=False))
 
 def plot(events):
-    sys.path.insert(0,str(BASE/'paper/figures'))
+    sys.path.insert(0,str(_fin_config.PACKAGE_DIR/'code/06_paper_assets/figures'))  # the layout's paper/ is the writable run directory and holds no shipped file
     import figstyle
     import matplotlib.pyplot as plt
     import matplotlib.dates as mdates

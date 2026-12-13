@@ -8,7 +8,7 @@ import config as _fin_config
 import sys, os, time, json, resource
 import numpy as np
 import pandas as pd
-from pipeline import BASE, ROOT, OUT, RES, MONTHS, quota, variant_root
+from event_def_pipeline import BASE, ROOT, OUT, RES, MONTHS, quota, variant_root
 sys.path.insert(0,str(BASE/'code/final23_models'))
 import common as c
 import fit_trees as trees
@@ -55,7 +55,7 @@ if __name__=='__main__':
     assert os.environ.get('SLURM_JOB_ID')
     index=int(os.environ['SLURM_ARRAY_TASK_ID'])
     if sys.argv[1]=='variants':
-        from pipeline import VARIANTS
+        from event_def_pipeline import VARIANTS
         variant=list(VARIANTS)[1+index//12]
         for k in range((index%12)*6,min(71,(index%12+1)*6)):main(variant,k)
     else:main(sys.argv[1],index)

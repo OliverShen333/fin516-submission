@@ -5,6 +5,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 import os, sys, json
 from pathlib import Path
 sys.path.insert(0, _fin_config.resolve('legacy', 'scripts'))
@@ -14,14 +16,19 @@ from signal_io import ROOT, DEV_MONTHS, load_dev
 from build_lags_v4 import prices
 RESULT = Path(_fin_config.resolve('repo', 'results/2026-12-01_missing_data_rule'))
 TABLES = RESULT/'tables'; TABLES.mkdir(parents=True, exist_ok=True)
-PART = TABLES/'parts'; PART.mkdir(exist_ok=True)
+PART = TABLES/'parts'; PART.mkdir(parents=True, exist_ok=True)
 H = [1,5,10,30,60]
-END = int(pd.Period(DEV_MONTHS[-1],freq='M').end_time.value//1_000_000_000)
+END = int(pd.Period(os.environ.get('FIN516_TARGET_END_MONTH', DEV_MONTHS[-1]),freq='M').end_time.value//1_000_000_000)
+INPUT_MONTHS = os.environ.get('FIN516_HIST_MONTHS', ','.join(DEV_MONTHS)).split(',')
+VALIDATION_MONTHS = os.environ.get('WF_MONTHS', ','.join(DEV_MONTHS[12:])).split(',')
+SMOKE = os.environ.get('FIN516_SMOKE') == '1'
+assert all(m in DEV_MONTHS for m in INPUT_MONTHS)
+assert all(m in DEV_MONTHS[12:] for m in VALIDATION_MONTHS)
 TARGETS = ['Y_cs_norm','Y_cp_norm','Y_cs_bps','Y_cp_bps']
 
 def part(h):
     funnel=[]; zeros=[]; collection=[]; example=None
-    for m in DEV_MONTHS:
+    for m in INPUT_MONTHS:
         e=load_dev(['event_id','start'],[m]); e['month']=m
         old=pd.read_parquet(ROOT/'lags_v3'/f'{m}.parquet',columns=['event_id',f'hist_ok_h{h}',f'fut_ok_h{h}',f'ys_h{h}',f'yp_h{h}'])
         assert np.array_equal(e.event_id,old.event_id)
@@ -43,23 +50,24 @@ def part(h):
             eligible=old[f'fut_ok_h{h}'].to_numpy()
             zeros.append(dict(variant='old_main',horizon=h,year=int(m[:4]),leg=leg,n=int(eligible.sum()),zero_n=int((old.loc[eligible,f'y{leg}_h{h}']==0).sum()),measure='exact_zero_return'))
         funnel.append(row);collection.append(e)
-        if h==60 and example is None:
+        if h==60 and example is None and not SMOKE:
             example=find_example(m)
     F=pd.DataFrame(funnel).groupby(['horizon','year'],as_index=False).sum(numeric_only=True)
-    F.to_csv(PART/f'funnel_h{h}.csv',index=False)
+    atomic_csv(F, PART/f'funnel_h{h}.csv',index=False)
     Z=pd.DataFrame(zeros).groupby(['variant','horizon','year','leg','measure'],as_index=False)[['n','zero_n']].sum();Z['zero_share']=Z.zero_n/Z.n
-    Z.to_csv(PART/f'zero_h{h}.csv',index=False)
+    atomic_csv(Z, PART/f'zero_h{h}.csv',index=False)
     E=pd.concat(collection,ignore_index=True); checks=[];age_rows=[]
     for K in [5,1]:
         directory=ROOT/f'wf_v4_K{K}'/'tasks'
-        for k,tm in enumerate(DEV_MONTHS[12:]):
+        for tm in VALIDATION_MONTHS:
+            k=DEV_MONTHS.index(tm)-12
             tr=DEV_MONTHS[k:k+12];is_tr=E.month.isin(tr);train_end=E.loc[is_tr,'start'].max()
             ntr=int((is_tr&E[f'K{K}']&(E.start<=train_end-3600)).sum())
             nte=int(((E.month==tm)&E[f'K{K}']).sum())
             M=pd.read_csv(directory/f'{tm}_h{h}_metrics.csv');M=M[(M.layer=='L0')&(M.target=='Y_cs_norm')]
             assert len(M)==1 and M.n_train.iloc[0]==ntr and M.n_test.iloc[0]==nte, (K,h,tm,ntr,nte,M.to_dict())
             checks.append(dict(variant=f'K{K}',horizon=h,test_month=tm,expected_n_train=ntr,actual_n_train=int(M.n_train.iloc[0]),expected_n_test=nte,actual_n_test=int(M.n_test.iloc[0]),passed=True))
-        P=pd.concat([pd.read_parquet(directory/f'{tm}_h{h}_main_preds.parquet') for tm in DEV_MONTHS[12:]],ignore_index=True)
+        P=pd.concat([pd.read_parquet(directory/f'{tm}_h{h}_main_preds.parquet') for tm in VALIDATION_MONTHS],ignore_index=True)
         assert len(P)==sum(x['actual_n_test'] for x in checks if x['variant']==f'K{K}')
         for t in TARGETS:
             leg='s' if '_cs_' in t else 'p';age=P[f'tage_{leg}'];zero=P[f'tzero_{leg}']
@@ -72,9 +80,9 @@ def part(h):
                 for layer in ['FULL1s','B1s']:
                     pred=P.loc[sel,f'{t}_{layer}'].to_numpy(float)
                     age_rows.append(dict(variant=f'K{K}',horizon=h,target=t,leg=leg,layer=layer,target_age_group=group,group_priority='tzero > tage_0 > tage_1_to_5_non_tzero > tage_gt5_non_tzero',n=len(y),sse=np.sum((y-pred)**2),sst=sst,pooled_oos_r2=1-np.sum((y-pred)**2)/sst if sst else np.nan))
-    pd.DataFrame(checks).to_csv(PART/f'reconciliation_h{h}.csv',index=False)
-    pd.DataFrame(age_rows).to_csv(PART/f'age_h{h}.csv',index=False)
-    if h==60:
+    atomic_csv(pd.DataFrame(checks), PART/f'reconciliation_h{h}.csv',index=False)
+    atomic_csv(pd.DataFrame(age_rows), PART/f'age_h{h}.csv',index=False)
+    if h==60 and not SMOKE:
         assert example is not None, 'real example unavailable'
         (TABLES/'example_h60.json').write_text(json.dumps(example,ensure_ascii=False,indent=2))
 
@@ -138,21 +146,21 @@ def conclusions():
                     gains[leg]=z.loc[alias('B1s',h),'pooled_oos_r2']-z.loc[alias('B1s_own',h),'pooled_oos_r2']
                 emit(h,f'Y_cs_vs_cp_{suffix}','cross_leg_gain_ratio_cs_over_cp',gains['cs']/gains['cp'] if gains['cp'] else np.nan)
     R=pd.DataFrame(rows)
-    R.to_csv(TABLES/'conclusions_compare_long.csv',index=False)
-    R.pivot(index=['horizon','target','metric'],columns='variant',values='value').reset_index().to_csv(TABLES/'conclusions_compare.csv',index=False)
+    atomic_csv(R, TABLES/'conclusions_compare_long.csv',index=False)
+    atomic_csv(R.pivot(index=['horizon','target','metric'],columns='variant',values='value').reset_index(), TABLES/'conclusions_compare.csv',index=False)
 
 def merge():
     for tag,name in [('funnel','sample_funnel'),('zero','zero_return_share'),('age','r2_by_target_age'),('reconciliation','sample_reconciliation')]:
-        pd.concat([pd.read_csv(PART/f'{tag}_h{h}.csv') for h in H],ignore_index=True).to_csv(TABLES/f'{name}.csv',index=False)
+        atomic_csv(pd.concat([pd.read_csv(PART/f'{tag}_h{h}.csv') for h in H],ignore_index=True), TABLES/f'{name}.csv',index=False)
     F=pd.read_csv(TABLES/'sample_funnel.csv');R=pd.read_csv(TABLES/'sample_reconciliation.csv')
     for K in [5,1]:
         a=R[R.variant==f'K{K}'].assign(year=lambda d:d.test_month.str[:4].astype(int)).groupby(['horizon','year']).actual_n_test.sum()
         b=F[F.year>=2021].set_index(['horizon','year'])[f'K{K}']
         assert a.sort_index().equals(b.sort_index().rename('actual_n_test'))
     conclusions()
-    qcs=[json.loads((ROOT/'lags_v4'/'qc'/f'{m}.json').read_text()) for m in DEV_MONTHS]
+    qcs=[json.loads((ROOT/'lags_v4'/'qc'/f'{m}.json').read_text()) for m in INPUT_MONTHS]
     assert all(all(q['checks'].values()) for q in qcs)
-    summary=dict(months=DEV_MONTHS,all_five_checks_passed=True,random_events_total=sum(q['naive_events'] for q in qcs),events=sum(q['events'] for q in qcs),max_stored_error=max(x['old_strict_stored_max_abs_error'] for q in qcs for x in q['horizons'].values()),months_qc=qcs)
+    summary=dict(months=INPUT_MONTHS,smoke=SMOKE,all_five_checks_passed=True,random_events_total=sum(q['naive_events'] for q in qcs),events=sum(q['events'] for q in qcs),max_stored_error=max(x['old_strict_stored_max_abs_error'] for q in qcs for x in q['horizons'].values()),months_qc=qcs)
     (RESULT/'qc_lags_v4.json').write_text(json.dumps(summary,indent=2))
     (RESULT/'qc_counts_v4.json').write_text(json.dumps(dict(rows=len(R),all_passed=bool(R.passed.all()),n_test_year_funnel_equal=True),indent=2))
 

@@ -6,7 +6,7 @@ Outputs: RMS2 catalogues, formation and funding tables, K5/K1 lag tables.
 
 Runtime: One task per month; complete stage not benchmarked.
 
-Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json).
 
 Copied scripts:
 

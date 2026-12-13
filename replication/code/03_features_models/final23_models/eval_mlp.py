@@ -85,5 +85,5 @@ def main():
       rr=cell(s,role_arrays(s,role,scale),role_arrays(s,role,scale,'L0'),role_all(s,role,scale,models(h)),h,7,dict(period=period,month='ALL',driver=driver,role=role,scale=scale,dbin=bn,event_share=len(s)/len(df),d_lo=lo,d_hi=hi if hi<1e8 else np.inf));rows+=rr
    name=f'dbin_{h}_{period}'
   else:raise ValueError(kind)
- path=OUT/'eval'/f'{name}.csv';assert not path.exists();pd.DataFrame(rows).to_csv(path,index=False);print('EVAL',name,len(rows),'wall_s',round(time.perf_counter()-t0,1),flush=True)
+ path=OUT/'eval'/f'{name}.csv';assert not path.exists();write_csv(pd.DataFrame(rows),path,index=False);print('EVAL',name,len(rows),'wall_s',round(time.perf_counter()-t0,1),flush=True)
 if __name__=='__main__':main()

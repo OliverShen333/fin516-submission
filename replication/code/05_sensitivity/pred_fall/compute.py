@@ -157,7 +157,7 @@ def main():
         for label in ['P1','P2','P3a']:
             lo,hi=PERIODS[label];z=d[d.day.ge(lo)&d.day.lt(hi)]
             for quartile,q in z.groupby('D_quartile'):rows.append(dict(sample=label,D_quartile=quartile,n=len(q),event_share=len(q)/len(z),ic=np.corrcoef(q.x_spot,q.y_spot)[0,1]))
-        save(pd.DataFrame(rows),'D_size_quartile_ic.csv');decomposition(d);E(d,False)
+        save(pd.DataFrame(rows),'D_size_quartile_ic.csv');decomposition(d)
     manifest=dict(mode='pilot' if pilot else 'full',job_id=os.environ['SLURM_JOB_ID'],n=len(d),reconciliation_checks=len(rec),max_abs_ic_diff=float(rec.ic_diff.abs().max()),elapsed_s=time.perf_counter()-t,peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,sources=SOURCES)
     with (OUT/('pilot_manifest.json' if pilot else 'full_manifest.json')).open('x') as f:json.dump(manifest,f,indent=2)
     print(json.dumps({k:v for k,v in manifest.items() if k!='sources'}),flush=True)

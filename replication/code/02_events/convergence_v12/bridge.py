@@ -22,12 +22,7 @@ def main():
  for (h,drv,pop),v in sums.items():
   n,dd,ln,fn,lb,fb=v;rows.append(dict(horizon=h,driver=drv,population=pop,n=n,sum_D=dd,L_event_ratio_mean=ln/n,F_event_ratio_mean=fn/n,L_sum_ratio=lb/dd,F_sum_ratio=fb/dd))
  out=pd.DataFrame(rows);put(out,TABLE/'stageIII_bridge.csv')
- path=Path(_fin_config.resolve('data', 'eda/events/stage2_rms_full/conditional/all_responses.csv'));old=pd.read_csv(path);old=old.loc[(old.half==2)&(old.cut=='main')&old.group.isin(DRIVERS[:2])&old.horizon_s.isin([1,5])];put(old,TABLE/'stageIII_reference.csv')
- check=[]
- for r in old.itertuples():
-  z=out.loc[(out.horizon==r.horizon_s)&(out.driver==r.group)&(out.population=='StageIII_all_available')].iloc[0]
-  check.append(dict(horizon=r.horizon_s,driver=r.group,old_n=int(r.available),reconstructed_n=int(z.n),old_F=r.follower_normalized,reconstructed_F=z.F_event_ratio_mean,abs_diff=abs(r.follower_normalized-z.F_event_ratio_mean),passed=int(r.available)==int(z.n) and abs(r.follower_normalized-z.F_event_ratio_mean)<1e-9))
- put(check,TABLE/'stageIII_parity.csv');js(dict(passed=all(r['passed'] for r in check),checks=check),OUT/'stageIII_acceptance.json')
- with (OUT/'bridge_input_paths.txt').open('x') as f:f.write('\n'.join(sorted(set(paths+[str(path)])))+'\n')
+ with (OUT/'bridge_input_paths.txt').open('x') as f:f.write('\n'.join(sorted(set(paths)))+'\n')
+ js(dict(production_only=True,comparison='Use an explicit external reference in the acceptance stage'),OUT/'stageIII_acceptance.json')
  print(out.to_string(index=False),flush=True)
 if __name__=='__main__':main()

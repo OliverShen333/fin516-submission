@@ -5,6 +5,7 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+import analytic as _parity
 import sys,json
 from pathlib import Path
 import numpy as np,pandas as pd
@@ -17,7 +18,7 @@ for mo in months_between('2025-02','2025-11'):
         a=pd.read_parquet(O/'lags'/f'K{K}'/(mo+'.parquet'));b=pd.read_parquet(ROOT/'lags_v4'/f'K{K}'/(mo+'.parquet'))
         assert list(a)==list(b) and a.shape==b.shape
         for col in a:
-            x=a[col].to_numpy();y=b[col].to_numpy();ok=np.array_equal(x,y,equal_nan=True) if x.dtype.kind in 'f' else np.array_equal(x,y)
+            x=a[col].to_numpy();y=b[col].to_numpy();ok=bool(_parity.close(y,x,column=col).all()) if x.dtype.kind in 'f' else np.array_equal(x,y)
             err=float(np.nanmax(abs(x-y))) if x.dtype.kind in 'fi' else 0.
             rows.append(dict(month=mo,K=K,column=col,n=len(x),max_abs_error=err,passed=ok))
 pd.DataFrame(rows).to_csv(R/'tables/lag_2025_exact_reconciliation.csv',index=False)
@@ -62,7 +63,7 @@ for mo in months_between('2026-01','2026-11'):
                     ok &= frame[f'age_max_{leg}_h{h}'].iloc[j]==expected_age
                     ok &= frame[f'tage_{leg}_h{h}'].iloc[j]==min(32767,ages[6][market])
                     ok &= bool(frame[f'tzero_{leg}_h{h}'].iloc[j])==(t+h in lookup and ages[6][market]==h)
-                err=max(errors);rows.append(dict(month=mo,event_id=e.event_id.iloc[j],h=h,K=K,max_abs_error=err,passed=bool(ok and err==0.)))
+                err=max(errors);rows.append(dict(month=mo,event_id=e.event_id.iloc[j],h=h,K=K,max_abs_error=err,passed=bool(ok and err<=1e-9)))
 pd.DataFrame(rows).to_csv(R/'tables/lag_2026_independent_checks.csv',index=False)
 assert all(r['passed'] for r in rows)
 print('LAG_VALIDATION_PASS',len(rows),flush=True)

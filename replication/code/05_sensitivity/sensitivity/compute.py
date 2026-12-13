@@ -35,18 +35,11 @@ def read(p,columns=None):
  return pd.read_parquet(p,columns=columns) if p.suffix=='.parquet' else pd.read_csv(p)
 def sources(name,paths):
  SOURCESETS[name]=sorted(set(map(str,paths)));return name
-def extract(path,names,ns):
- tree=ast.parse(path.read_text());nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
- assert len(nodes)==len(names)
- exec(compile(ast.Module(body=nodes,type_ignores=[]),str(path),'exec'),ns)
 def initialize():
  global daily,moments,metrics,role_arrays,cv
- ns=dict(np=np,pd=pd,rankdata=rankdata)
- extract(BASE/'code/final23_models/common.py',['daily'],ns)
- extract(BASE/'code/final23_models/evaluate.py',['moments','corr','metrics','role_arrays'],ns)
- daily,moments,metrics,role_arrays=[ns[k] for k in ['daily','moments','metrics','role_arrays']]
- cv=dict(np=np,pd=pd,COLS=['n','sum_D','sum_L','sum_F','F_pos','L_neg'],METRICS=['L_bps','F_bps','T_bps','L_ratio','F_ratio','T_ratio','F_positive_share','L_negative_share'],REPS=REPS,_weights={})
- extract(BASE/'code/convergence_v12/common.py',['daily','values','weights','summarize'],cv)
+ from metric_kernels import daily,moments,metrics,role_arrays
+ import convergence_kernels
+ cv=vars(convergence_kernels)
 def months(years):return [f'{y}-{m:02d}' for y in years for m in range(1,13) if y!=2026 or m<=11]
 def mask(d,p):
  a,b=PERIODS[p];return d.day.ge(a)&d.day.lt(b)
@@ -230,5 +223,5 @@ if __name__=='__main__':
  finally:
   put(INPUTS.values(),'input_manifest');put([dict(source_set=k,paths=json.dumps(v)) for k,v in SOURCESETS.items()],'source_sets')
   rows=[]
-  for f in [Path(__file__),OUT/'run.sbatch']+[BASE/x for x in ['code/final23_models/common.py','code/final23_models/evaluate.py','code/final23_models/eval_mlp.py','code/convergence_v12/common.py','code/driver_v8/analyze.py','code/rerun23_lead/common.py','code/oos2026/metrics.py']]:rows.append(dict(path=str(f),sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
+  for f in [Path(__file__)]+[BASE/x for x in ['code/final23_models/common.py','code/final23_models/evaluate.py','code/final23_models/eval_mlp.py','code/convergence_v12/common.py','code/driver_v8/analyze.py','code/rerun23_lead/common.py','code/oos2026/metrics.py']]:rows.append(dict(path=str(f),sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
   put(rows,'code_manifest')

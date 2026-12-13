@@ -1,0 +1,1 @@
+{"version":1,"grid":"UTC second end in microseconds","price":"own-second VWAP without filling","median":"exact aggregate-print median; no filling","duplicates":"only verified exact record copies removed","spot_microseconds_from":"2025-01","perp_timestamp_unit":"ms"}

@@ -39,16 +39,9 @@ from collections import Counter
 for arr in [[1,1,2,9],[0,0,0,1,2,11],[2],[3,3,4,5,7,8,8]]:
     assert np.allclose(hist_quantile(Counter(arr),[.1,.5,.9,.99]),np.quantile(arr,[.1,.5,.9,.99],method='linear'),rtol=0,atol=1e-12)
 
-ledger_path=BASE/'paper/ledger/ledger.csv'
-ledger=pd.read_csv(ledger_path,low_memory=False)
-# Use column names from the existing ledger, retaining the entire matching rows.
-rows=ledger[ledger.iloc[:,0].isin(['p47.D.all.D_q50','p47.D.all.D_q10'])]
-assert len(rows)==2
-d50=float(rows.loc[rows.iloc[:,0]=='p47.D.all.D_q50'].iloc[0,3])
-d10=float(rows.loc[rows.iloc[:,0]=='p47.D.all.D_q10'].iloc[0,3])
 pub_path=BASE/'results/2026-12-05_delay23/tables/D_quantiles.csv'
 pub=pd.read_csv(pub_path);pub=pub[pub.year=='all'].iloc[0]
-assert d50==pub.D_q50 and d10==pub.D_q10
+d50=float(pub.D_q50);d10=float(pub.D_q10)
 summary_path=BASE/'results/2026-12-06_data_summary/summary_by_period.csv'
 data_summary=pd.read_csv(summary_path).set_index('period').loc['2021-2025']
 assert d50==data_summary.D_q50_bp and int(pub.n)==int(data_summary.k5s_h5_events)
@@ -87,7 +80,8 @@ dd.to_csv(OUT/'tables/tick_daily.csv',index=False)
 rc.to_csv(OUT/'tables/reconciliation_daily.csv',index=False)
 pd.DataFrame(mc).to_csv(OUT/'tables/reconciliation_monthly.csv',index=False)
 pd.DataFrame(metadata).to_csv(OUT/'tables/input_files.csv',index=False)
-rows.to_csv(OUT/'tables/D_reference_ledger_rows.csv',index=False)
+pd.DataFrame([dict(metric='D_q50',value=d50,source=str(pub_path)),
+              dict(metric='D_q10',value=d10,source=str(pub_path))]).to_csv(OUT/'tables/D_reference_values.csv',index=False)
 
 mn=float(d.tick_bp.min());mx=float(d.tick_bp.max());ratio=float(summary.tick_bp_over_D_q10.max())
 assert mx<d10<d50

@@ -1,6 +1,6 @@
 # Documentation index
 
-Start with the [replication guide](../replication/README.md). It describes the project, requirements, data sources, verified stored-results build and the remaining limits of a full raw-data rerun.
+Start with the [replication guide](../replication/README.md). It describes the project, requirements, data sources, stored-results build and the raw-data rerun.
 
 | Topic | Read |
 |---|---|
@@ -10,7 +10,8 @@ Start with the [replication guide](../replication/README.md). It describes the p
 | Raw-data stages and resources | [Pipeline guide](../replication/PIPELINE.md) |
 | Held-out evaluation | [2026 protocol summary](OOS_PROTOCOL_2026.md) |
 | Baseline analysis definitions | [Research protocol](PROTOCOL.md) |
-| Scope and interpretation | [Research decisions](DECISIONS.md), [limitations](../replication/PIPELINE.md#known-unverified-dependencies) |
-| Release acceptance and delivery hashes | [Replication checklist](REPLICATION_CHECKLIST.md) |
+| Scope and interpretation | [Research decisions](DECISIONS.md), [pipeline guide](../replication/PIPELINE.md) |
+| Comparison tolerances | [Tolerance policy](../replication/code/06_paper_assets/TOLERANCE_POLICY.md) |
+| Checks to run before a release | [Replication checklist](REPLICATION_CHECKLIST.md) |
 
-The public documentation describes the current replication snapshot. Historical working notes are not required to reproduce it.
+The documentation describes the current replication snapshot.

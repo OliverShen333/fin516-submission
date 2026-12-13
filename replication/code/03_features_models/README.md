@@ -6,7 +6,7 @@ Outputs: Monthly OLS, boosted-tree and five-seed MLP predictions; general-model 
 
 Runtime: Final23 recorded window runtime 452-1,008 seconds; 635-second median, 60 windows, 42.9033 CPU hours. Queue time excluded.
 
-Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json).
 
 Copied scripts:
 

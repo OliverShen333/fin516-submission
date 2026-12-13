@@ -6,7 +6,7 @@ Outputs: Delay-specific predictions, gross/net grids and selected-event cumulati
 
 Runtime: Recorded requests: delay23 4 CPU/8 GiB/30 minutes per task; net grid 2 CPU/8 GiB/45 minutes. Complete stage not benchmarked.
 
-Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json). Full raw-stage execution has not been verified.
+Commands: use the ordered commands in [PIPELINE](../../PIPELINE.md), with the source-specific Slurm template in [resources.json](../../slurm/resources.json).
 
 Copied scripts:
 

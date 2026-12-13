@@ -5,6 +5,8 @@ from pathlib import Path as _FinPath
 _fin_package = next(p for p in _FinPath(__file__).resolve().parents if (p / "config.py").is_file())
 _fin_sys.path.insert(0, str(_fin_package))
 import config as _fin_config
+_fin_sys.path.insert(0, str(_fin_package.parent))
+from replication.code.driver_v8.atomic import atomic_csv, atomic_parquet
 from pathlib import Path
 import os,json,time,resource
 import numpy as np
@@ -22,8 +24,8 @@ def put(obj,path):
  p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
  if p.exists():raise FileExistsError(p)
  if not isinstance(obj,pd.DataFrame):obj=pd.DataFrame(obj)
- if p.suffix=='.parquet':obj.to_parquet(p,index=False)
- else:obj.to_csv(p,index=False)
+ if p.suffix=='.parquet':atomic_parquet(obj, p,index=False)
+ else:atomic_csv(obj, p,index=False)
 def js(obj,path):
  text=json.dumps(obj,ensure_ascii=False,indent=2,default=lambda v:v.item() if isinstance(v,np.generic) else str(v))
  with Path(path).open('x') as f:f.write(text)

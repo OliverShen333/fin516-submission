@@ -251,7 +251,8 @@ def main(k,models,tree_h,nosample=False):
                             imp.append(dict(month=tm,horizon=h,scale=scale,leg=a,group='__baseline__',repeat=-1,bin=b,n=int(mb.sum()),mse_increase=0.,base_mse=mse0,var_y=den))
                         for grp,gc_ in GROUPS.items():
                             ci=[GCOLS.index(c) for c in gc_ if c in GCOLS]
-                            if not ci:continue;tmp=Xg.copy()
+                            if not ci:continue
+                            tmp=Xg.copy()
                             for rep in range(5):
                                 for b in range(6):
                                     ix=np.flatnonzero(bg==b)
@@ -294,7 +295,8 @@ def main(k,models,tree_h,nosample=False):
         del ft,fv;gc.collect()
     dest.parent.mkdir(parents=True,exist_ok=True)
     p=pd.concat([p.reset_index(drop=True),pd.DataFrame(P)],axis=1)
-    p.to_parquet(dest,index=False,compression='zstd')
+    temporary=dest.with_suffix('.parquet.tmp')
+    p.to_parquet(temporary,index=False,compression='zstd');temporary.replace(dest)
     for name,rows in [('trials',trials),('coef',coefrows),('diag',diag),('importance',imp),('leakage',evid),('symmetry',sym)]:
         d=OUT/name;d.mkdir(exist_ok=True,parents=True);pd.DataFrame(rows).to_csv(d/f'{tm}.csv',index=False)
     (OUT/'timing').mkdir(exist_ok=True)

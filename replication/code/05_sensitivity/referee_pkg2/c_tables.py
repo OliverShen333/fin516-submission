@@ -10,9 +10,7 @@ import numpy as np,pandas as pd
 from legacy import BASE,ROOT,WORK,RESULT,read
 sys.path.insert(0,str(BASE/'code/final23_diag'))
 from fast_bootstrap import weighted_bootstrap
-ns=dict(np=np,weighted_bootstrap=weighted_bootstrap)
-tree=ast.parse((BASE/'code/final23_diag/evaluate.py').read_text())
-exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ['moments','metric','cell']],type_ignores=[]),'frozen_diag_cell','exec'),ns)
+from diag_cells import cell
 MONTHS=[f'2026-{i:02d}' for i in range(1,12)]
 def main(months):
  rows=[];checks=[]
@@ -23,7 +21,7 @@ def main(months):
   for leg,d in legs.items():
    d=d.loc[mask]
    for group in ['MOMENTUM','DEV','DRV','FORM','FUND']:
-    rows.append(dict(period='2026',h=5,target=f'Y_{leg}_{scale}',model='TREE',drop=group,subset='combined',**ns['cell'](d.day.to_numpy(),d.actual.to_numpy(),d.FULL.to_numpy(),d[group].to_numpy(),7)))
+    rows.append(dict(period='2026',h=5,target=f'Y_{leg}_{scale}',model='TREE',drop=group,subset='combined',**cell(d.day.to_numpy(),d.actual.to_numpy(),d.FULL.to_numpy(),d[group].to_numpy(),7)))
   sp=legs['cs'].loc[mask];pe=legs['cp'].loc[mask];spot=sp.driver.eq('spot_dominant').to_numpy()
   ref=pd.read_csv(BASE/'results/2026-12-06_oos2026_run/tables/pooled_metrics.csv')
   for role,choose in [('leading',spot),('following',~spot)]:

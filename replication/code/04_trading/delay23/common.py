@@ -16,12 +16,9 @@ ROOT=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1'))
 OUT=ROOT/'wf_v24_delay23'
 HOME=Path(_fin_config.resolve('repo', ''))
 OLD=HOME/'results/2026-12-03_models_pruning';OLDOUT=ROOT/'wf_v13_main';RESULT=HOME/'results/2026-12-05_final23_models'
-# Extract original definitions without invoking original main or output mutations.
-source=ast.parse((Path(__file__).parent/'signal_wf_v9_original.py').read_text())
-PARITY=True
-for node in source.body:
- if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id in ['RAW','GRP'] for t in node.targets):exec(compile(ast.Module(body=[node],type_ignores=[]),'original','exec'))
- if isinstance(node,ast.FunctionDef) and node.name in ['build','solve_gram']:exec(compile(ast.Module(body=[node],type_ignores=[]),'original','exec'))
+_fin_sys.path.insert(0,str(_fin_package.parent))
+from replication.pipeline.model_kernel import RAW, GRP, build, solve_gram
+from replication.pipeline.protocol import TRAIN_WINDOW_MONTHS, PURGE_S, BLOCK_DAYS_MONTH
 FULL=['log_D','log_sigma0','sign']+[f'{a}{j}_1s' for a in 'sp' for j in range(1,6)]+['q','drv_spot','drv_perp','spot_push','perp_push','log_form_s','fund','fund_x_sign','near30','log_to_settle']
 GROUPS={'DEV':GRP['DEV'],'SPOT_LAGS':GRP['B1s'][:5],'PERP_LAGS':GRP['B1s'][5:],'DRV':GRP['DRV'],'FORM_REST':[c for c in GRP['FORM'] if c not in GRP['DRV']],'STATE':GRP['STATE'],'FUND':GRP['FUND'],'RECENT1S':['s1_1s','p1_1s']}
 TARGETS=['Y_cs_norm','Y_cp_norm','Y_cs_bps','Y_cp_bps']
@@ -37,7 +34,7 @@ def traced_fit(model,X,y):
   raise
  with TRACE_LOCK,path.open('a') as f:f.write(json.dumps({**record,'event':'fit_done','elapsed_s':time.perf_counter()-t0},default=str)+'\n')
  return model
-MONTHS=DEV_MONTHS[12:]
+MONTHS=DEV_MONTHS[TRAIN_WINDOW_MONTHS:]
 PERIODS={'P0':('2021-01-01','2022-07-08'),'P1':('2022-07-08','2023-03-22'),'P2a':('2023-03-22','2024-01-01'),'P2b':('2024-01-01','2025-01-01'),'P2c':('2025-01-01','2026-01-01')}
 def resolved_tag(month):
  p=OLDOUT/'checks'/f'resolved_{month}.json'
@@ -56,13 +53,13 @@ def load(months,tag,selection=False):
  cols=['event_id']+[f'{a}{j}_h1' for a in 'sp' for j in range(1,6)]+[f'{n}_h{h}' for h in [1,5] for n in ['ys','yp','hist_ok']]
  lag=pd.concat([pd.read_parquet(ROOT/'lags_v4/K5'/f'{m}.parquet',columns=cols) for m in months],ignore_index=True)
  e=e.merge(lag,on='event_id',validate='one_to_one');raw_ends=e.groupby('month').start.max().to_dict()
- eligible=e.hist_ok_h1.to_numpy(bool)&(e.start.to_numpy()+5<=int(pd.Timestamp('2025-12-31 23:59:59',tz='UTC').timestamp()))
+ eligible=e.hist_ok_h1.to_numpy(bool)&(e.start.to_numpy()+5<=int(pd.Period(os.environ.get('FIN516_TARGET_END_MONTH','2025-12'),freq='M').end_time.value//1_000_000_000))
  e=e.loc[eligible].reset_index(drop=True);e.attrs['raw_month_ends']=raw_ends
  assert e.event_id.is_unique
  assert np.isfinite(e[[f'{a}{j}_h1' for a in 'sp' for j in range(1,6)]]).all().all()
  return e
 def trainmask(e,months):
- m=e.month.isin(months).to_numpy();cut=max(e.attrs.get('raw_month_ends',{}).get(month,int(e.loc[e.month==month,'start'].max())) for month in months)-3600
+ m=e.month.isin(months).to_numpy();cut=max(e.attrs.get('raw_month_ends',{}).get(month,int(e.loc[e.month==month,'start'].max())) for month in months)-PURGE_S
  return m&(e.start.to_numpy()<=cut)
 def targets(e,h):
  s=e.sign.to_numpy();cs=s*e[f'ys_h{h}'].to_numpy();cp=-s*e[f'yp_h{h}'].to_numpy()
@@ -96,6 +93,6 @@ def bootstrap(a,h,block):
  for k in range(0,9999,128):
   starts=rng.integers(0,n-b+1,size=(min(128,9999-k),nb));idx=(starts[:,:,None]+np.arange(b)).reshape(len(starts),-1)[:,:n]
   yield a[idx].sum(1)
-def delta_r2_ci(e,y,p,q,h,block=3):
+def delta_r2_ci(e,y,p,q,h,block=BLOCK_DAYS_MONTH):
  _,a=daily(e,[np.ones(len(y)),y,y*y,(y-q)**2-(y-p)**2]);v=np.concatenate([x[:,3]/(x[:,2]-x[:,1]**2/x[:,0]) for x in bootstrap(a,h,block)])
  return np.quantile(v,[.025,.975])

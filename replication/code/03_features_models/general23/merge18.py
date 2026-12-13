@@ -11,11 +11,14 @@ from pathlib import Path
 B=Path(_fin_config.resolve('data', 'derived/signal_dataset_v1'))/os.environ.get('V18_DIR','wf_v23_general23')
 RES=Path(_fin_config.resolve('repo', 'results/2026-12-05_general23'));T=Path(os.environ['V18_TABLES']) if os.environ.get('V18_TABLES') else RES/'tables';T.mkdir(exist_ok=True,parents=True)
 def cat(pattern,**kw):
-    fs=sorted(glob.glob(str(B/pattern)),key=lambda s:(len(s),s));return pd.concat([pd.read_csv(f,**kw) for f in fs],ignore_index=True)
+    fs=sorted(glob.glob(str(B/pattern)),key=lambda s:(len(s),s))
+    if pattern=='metrics/period/[0-9]*.csv':fs=[f for f in fs if Path(f).stem.isdigit()]
+    return pd.concat([pd.read_csv(f,**kw) for f in fs],ignore_index=True)
 def put(df,name):
     p=T/name
-    if p.exists():p.unlink()   # own derived table from this task, rewritten on rerun
-    df.to_csv(p,index=False);print(name,len(df))
+    temporary=p.with_name('.'+p.name+'.tmp')
+    df.to_csv(temporary,index=False,compression='gzip' if p.name.endswith('.gz') else None)
+    temporary.replace(p);print(name,len(df))
 def stability(m):
     s=m[(m.metric.isin(['ic','rank_ic']))&(~m.small_sample)&(m.period.isin(['P0','P1','P2a','P2b','P2c']))].copy()
     keys=['period','horizon','leg','scale','model','subset','axis','bin','metric'];rows=[]
@@ -32,13 +35,17 @@ def stability(m):
         rows.append(dict(zip(keys,k),months=len(v),mean=mu,std=sd,share_within_005=inband,max_adjacent_jump=mx,slope_x_months=slope*len(v),drift=bool(drift),grade='reported separately' if k[0]=='P1' else cls))
     return pd.DataFrame(rows)
 def main():
-    mm=cat('metrics/monthly/[0-9]*[0-9].csv');pm=cat('metrics/period/[0-9]*[0-9].csv')
+    mm=cat('metrics/monthly/[0-9]*[0-9].csv');pm=cat('metrics/period/[0-9]*.csv')
     mm=mm[mm.metric.notna()];pm=pm[pm.metric.notna()]
     put(mm,'monthly_metrics.csv');put(pm,'period_metrics.csv')
     dm=cat('metrics/monthly/*_details.csv');dp=cat('metrics/period/*_details.csv');put(dm,'monthly_details.csv');put(dp,'period_details.csv')
-    put(cat('trials/*.csv'),'tree_trials.csv');put(cat('coef/*.csv'),'coef.csv');put(cat('diag/*.csv'),'fit_diag.csv');put(cat('importance/*.csv'),'importance_raw.csv')
+    put(cat('trials/*.csv'),'tree_trials.csv');put(cat('coef/*.csv'),'coef.csv.gz');put(cat('diag/*.csv'),'fit_diag.csv');put(cat('importance/*.csv'),'importance_raw.csv.gz')
     put(cat('leakage/*.csv'),'leakage.csv');put(cat('symmetry/*.csv'),'symmetry.csv')
     put(cat('cont/jump_*.csv'),'jump.csv');put(cat('cont/curve_*.csv'),'curve_fine.csv');put(cat('cont/event_vs_grid_*.csv'),'event_vs_grid.csv')
+    put(cat('comparison/*.csv'),'versus_v18.csv')
+    put(cat('drivers/*.csv.gz'),'driver_metrics.csv.gz')
+    put(pm,'period_metrics.csv.gz');put(mm,'monthly_metrics.csv.gz')
+    put(dp,'period_details.csv.gz');put(dm,'monthly_details.csv.gz')
     put(stability(mm),'stability.csv')
     tm=pd.DataFrame([json.loads(open(f).read()) for f in sorted(glob.glob(str(B/'timing/*.json')))]);put(tm.drop(columns=['input_months']),'timing.csv')
 if __name__=='__main__':main()

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Allocation copied from code/events_v12/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-events_v12
-#SBATCH --partition=all,gpu
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8G
 #SBATCH --time=00:30:00
-#SBATCH --qos=short
 #SBATCH --output=repl-%x-%A_%a.out
 #SBATCH --error=repl-%x-%A_%a.err
 set -eo pipefail

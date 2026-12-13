@@ -22,7 +22,7 @@ def main():
     d=pdt[(pdt.scope=='period')&(pdt.period=='ALL')&(pdt.axis.isin(['zc','zf','all']))].copy()
     base=d[(d.subset=='grid5')&(d.axis=='all')].groupby(['horizon','leg','scale','model']).n.first().rename('n_all_grid5')
     d=d.merge(base.reset_index(),on=['horizon','leg','scale','model'],how='left')
-    d['row_share']=d.n/d.n_all_grid5;d['rows_per_day']=d.n/d.days_total;d['top_group_rows_per_day']=.2*d.rows_per_day
+    d['row_share']=d.n/d.n_all_grid5;d['rows_per_day']=d.n/d.days_total;d['top_group_rows_per_day']=d.top_n/d.days_total
     cols=['horizon','leg','scale','model','subset','axis','bin','n','days_total','row_share','rows_per_day','top_group_rows_per_day','top_mean_bp','quintile_spread','ic']
     g=d[cols];ci=pm[(pm.period=='ALL')&(pm.metric=='top_mean_bp')][['horizon','leg','scale','model','subset','axis','bin','ci_lo','ci_hi']].rename(columns={'ci_lo':'top_mean_bp_lo','ci_hi':'top_mean_bp_hi'})
     g=g.merge(ci,on=['horizon','leg','scale','model','subset','axis','bin'],how='left');g.to_csv(T/'gross_space.csv',index=False)

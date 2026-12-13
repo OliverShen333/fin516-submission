@@ -1,9 +1,11 @@
-# Executable allocation source: legacy/sbatch/slurm/stage3_continuous_monthly.sbatch
 #!/usr/bin/env bash
+# Executable allocation source: legacy/sbatch/slurm/stage3_continuous_monthly.sbatch
 # Allocation copied from code/final23_models/run.sbatch
 # Runtime limits are recorded requests, not measured execution times.
+#SBATCH --partition=@PARTITION@
+#SBATCH --qos=@QOS@
+@ACCOUNT_DIRECTIVE@
 #SBATCH --job-name=repl-continuous_monthly
-#SBATCH --qos=short
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=3G

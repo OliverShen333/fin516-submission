@@ -1,0 +1,854 @@
+{
+  "version": 2,
+  "stage_order": [
+    "init",
+    "environment",
+    "R",
+    "D",
+    "DA",
+    "funding",
+    "E_features",
+    "E_catalogue",
+    "E_outcomes",
+    "F",
+    "H4",
+    "H8",
+    "H9",
+    "C",
+    "H13",
+    "H16",
+    "H17",
+    "G",
+    "H18",
+    "M",
+    "GM",
+    "FE",
+    "T",
+    "O",
+    "Q1",
+    "replacement",
+    "S1",
+    "MD",
+    "O_post",
+    "O_descriptive",
+    "Q2",
+    "DS",
+    "S2",
+    "cumret",
+    "claims",
+    "L",
+    "A",
+    "PDF",
+    "comparison"
+  ],
+  "stages": {
+    "init": {
+      "depends": [],
+      "owner": "launcher",
+      "tasks": "singleton",
+      "parents": [
+        "work:logs",
+        "work:tasks",
+        "work:receipts",
+        "data:manifests",
+        "data:derived",
+        "results",
+        "paper"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "2G",
+        "time": "00:10:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "environment": {
+      "depends": [
+        "init"
+      ],
+      "owner": "launcher",
+      "tasks": "singleton",
+      "parents": [
+        "work:environment.json",
+        "work:venv/pyvenv.cfg"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "8G",
+        "time": "00:30:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "R": {
+      "depends": [
+        "environment"
+      ],
+      "owner": "data stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:manifests"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "00:30:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "D": {
+      "depends": [
+        "R"
+      ],
+      "owner": "data stage",
+      "tasks": "months",
+      "parents": [
+        "data:derived/all_months_v1/prices"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "01:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "DA": {
+      "depends": [
+        "R"
+      ],
+      "owner": "data stage",
+      "tasks": "market_months",
+      "parents": [
+        "data:derived/full_trade_audit_v1"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "4G",
+        "time": "01:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "funding": {
+      "depends": [
+        "R"
+      ],
+      "owner": "data stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/stage3_funding_v1"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "4G",
+        "time": "00:20:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "E_features": {
+      "depends": [
+        "D"
+      ],
+      "owner": "data stage",
+      "tasks": "months",
+      "parents": [
+        "data:derived/stage2_rms_full_v1/features"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "16G",
+        "time": "00:20:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "E_catalogue": {
+      "depends": [
+        "E_features"
+      ],
+      "owner": "data stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/stage2_rms_full_v1/catalogues",
+        "results/catalogue_summary.json"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "16G",
+        "time": "01:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "E_outcomes": {
+      "depends": [
+        "E_catalogue"
+      ],
+      "owner": "data stage",
+      "tasks": "months",
+      "parents": [
+        "data:derived/stage2_rms_full_v1/outcomes"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "00:20:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "F": {
+      "depends": [
+        "D",
+        "E_outcomes",
+        "funding"
+      ],
+      "owner": "data stage",
+      "tasks": "array",
+      "task_list": "pipeline/formation.py:records",
+      "parents": [
+        "data:derived/stage3_formation_v1",
+        "data:derived/stage3_continuous_v1",
+        "data:derived/signal_dataset_v1"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "32G",
+        "time": "02:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H4": {
+      "depends": [
+        "F"
+      ],
+      "owner": "historical stage",
+      "tasks": "array",
+      "task_list": "pipeline/adapters.py:historical_records",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v4_K5",
+        "data:derived/signal_dataset_v1/wf_v4_K1",
+        "results/2026-12-01_missing_data_rule/tables",
+        "data:derived/signal_dataset_v1/wf_v3_fast",
+        "data:derived/signal_dataset_v1/wf_v3_all"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H8": {
+      "depends": [
+        "F"
+      ],
+      "owner": "historical stage",
+      "tasks": "array",
+      "task_list": "pipeline/adapters.py:historical_records",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v8_perp_dom",
+        "data:derived/signal_dataset_v1/wf_v8_spot_dom",
+        "data:derived/signal_dataset_v1/wf_v8_perp_dom_full",
+        "data:derived/signal_dataset_v1/wf_v8_spot_dom_full"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "03:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H9": {
+      "depends": [
+        "F"
+      ],
+      "owner": "historical stage",
+      "tasks": "array",
+      "task_list": "pipeline/adapters.py:historical_records",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v9_K5S_roll",
+        "data:derived/signal_dataset_v1/wf_v9_K5S_exp",
+        "data:derived/signal_dataset_v1/wf_v9_K5S_loo"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "C": {
+      "depends": [
+        "H4",
+        "H8",
+        "H9"
+      ],
+      "owner": "historical stage",
+      "tasks": "array",
+      "task_list": "pipeline/adapters.py:historical_records",
+      "parents": [
+        "results/2026-12-02_ic_metrics",
+        "results/2026-12-02_collinearity",
+        "results/2026-12-03_regime_events",
+        "results/2026-12-03_convergence_monthly",
+        "data:derived/signal_dataset_v1/wf_v6_collin_K5",
+        "results/2026-12-02_regime_variation",
+        "results/2026-12-02_monthly_consistency"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H13": {
+      "depends": [
+        "F",
+        "H9"
+      ],
+      "owner": "model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v13_main",
+        "results/2026-12-03_models_pruning/tables"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "02:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H16": {
+      "depends": [
+        "F",
+        "H13"
+      ],
+      "owner": "model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v16_lasso"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "01:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H17": {
+      "depends": [
+        "F",
+        "H13"
+      ],
+      "owner": "model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v17_mlp"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "16G",
+        "time": "03:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "G": {
+      "depends": [
+        "F"
+      ],
+      "owner": "general-model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/general_dataset_v2_K5S"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "00:30:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "H18": {
+      "depends": [
+        "G",
+        "H13"
+      ],
+      "owner": "general-model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v18_unified/preds"
+      ],
+      "resources": {
+        "cpus": 8,
+        "mem": "32G",
+        "time": "03:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "M": {
+      "depends": [
+        "H13",
+        "H16",
+        "H17"
+      ],
+      "owner": "model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v21_final23",
+        "results/2026-12-05_final23_models/tables"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "16G",
+        "time": "03:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "GM": {
+      "depends": [
+        "G",
+        "H18",
+        "M"
+      ],
+      "owner": "general-model stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v23_general23",
+        "results/2026-12-05_general23/tables",
+        "results/2026-12-05_gmlp23/tables"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "32G",
+        "time": "03:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "FE": {
+      "depends": [
+        "environment"
+      ],
+      "owner": "data stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-04_binance_fees"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "2G",
+        "time": "00:10:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "T": {
+      "depends": [
+        "D",
+        "F",
+        "M",
+        "FE"
+      ],
+      "owner": "trading stage",
+      "tasks": "array",
+      "task_list": "pipeline/trading_windows.py:records",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v24_delay23",
+        "results/2026-12-05_delay23/tables",
+        "results/2026-12-05_net_returns_grid/tables",
+        "results/2026-12-05_delay23_monthly/tables"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "16G",
+        "time": "12:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "O": {
+      "depends": [
+        "D",
+        "E_outcomes",
+        "F",
+        "M",
+        "GM",
+        "T",
+        "FE"
+      ],
+      "owner": "trading stage",
+      "tasks": "array",
+      "task_list": "pipeline/holdout.py:records",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v30_oos2026",
+        "results/2026-12-06_oos2026_run/tables/monthly_metrics_2026-01_2026-11.csv",
+        "results/2026-12-06_oos2026_run/tables/paired_metrics_2026-01_2026-11.csv",
+        "results/2026-12-06_oos2026_run/tables/metric_reconciliation_2026-01_2026-11.csv",
+        "results/2026-12-06_oos2026_run/tables/delay_metrics_2026-01_2026-11.csv",
+        "results/2026-12-06_oos2026_run/tables/trading_drill.csv",
+        "results/2026-12-06_oos2026_run/tables/net_identity_drill.csv",
+        "results/2026-12-06_oos2026_run/tables/net_independent_drill.csv",
+        "results/2026-12-06_oos2026_run/tables/any_positive_net_drill.csv"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "24G",
+        "time": "12:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "Q1": {
+      "depends": [
+        "F",
+        "M",
+        "T",
+        "O"
+      ],
+      "owner": "robustness stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/wf_v33_referee_pkg1",
+        "results/2026-12-06_referee_pkg1/tables"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "16G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "Q2": {
+      "depends": [
+        "F",
+        "H4",
+        "H8",
+        "H9",
+        "M",
+        "GM",
+        "O",
+        "S1",
+        "MD",
+        "O_descriptive"
+      ],
+      "owner": "robustness stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/wf_v34_referee_pkg2",
+        "results/2026-12-06_referee_pkg2/tables",
+        "results/2026-12-07_ols_groups/tables"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "16G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "MD": {
+      "depends": [
+        "F",
+        "M",
+        "O",
+        "Q1"
+      ],
+      "owner": "robustness stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-05_final23_diag/tables"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "S1": {
+      "depends": [
+        "F",
+        "H4",
+        "H8",
+        "H9",
+        "H13",
+        "H16",
+        "H17",
+        "M",
+        "replacement"
+      ],
+      "owner": "robustness stage",
+      "tasks": "singleton",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v26_supp23",
+        "data:derived/signal_dataset_v1/wf_v28_rerun23_lead",
+        "results/2026-12-05_supp23_horizon_composition/tables",
+        "results/2026-12-05_rerun23_lead_stability/tables"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "16G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "S2": {
+      "depends": [
+        "F",
+        "M",
+        "O",
+        "Q1",
+        "Q2",
+        "MD",
+        "H8",
+        "H9",
+        "DS"
+      ],
+      "owner": "robustness stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-08_leg_data/tables",
+        "results/2026-12-08_scale_diag/tables",
+        "results/2026-12-08_lead_d_base/tables",
+        "results/2026-12-08_block_sens/tables",
+        "results/2026-12-06_sensitivity/tables",
+        "results/2026-12-06_ratio_robust/tables",
+        "results/2026-12-08_od_interact/tables",
+        "results/2026-12-08_event_def_sens/tables",
+        "results/2026-12-07_lead_ic2026",
+        "results/2026-12-06_ic2124",
+        "results/2026-12-08_slopes_direct",
+        "results/2026-12-08_role_lags",
+        "results/2026-12-06_pred_fall",
+        "results/2026-12-08_p2_spotled",
+        "results/2026-12-08_zero_share",
+        "results/2026-12-06_binance_tick",
+        "results/2026-12-08_ffill_entry",
+        "data:ratio_robust_20261206",
+        "data:derived/ffill_entry_20261208",
+        "data:derived/event_def_sens_20261208",
+        "data:derived/ffill_entry_20261208/cache",
+        "data:derived/signal_dataset_v1/wf_v32_sensitivity"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "16G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "DS": {
+      "depends": [
+        "D",
+        "DA",
+        "E_catalogue",
+        "F",
+        "H9",
+        "O",
+        "H4",
+        "O_descriptive"
+      ],
+      "owner": "data stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-06_data_summary",
+        "results/2026-12-01_research_overview/data",
+        "paper/ledger/funding_stats.csv",
+        "results/2026-12-06_oos2026_run/tables/preparation_structure.csv",
+        "results/catalogue_funnel_check.json"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "64G",
+        "time": "02:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "L": {
+      "depends": [
+        "claims"
+      ],
+      "owner": "paper stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/ledger"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "4G",
+        "time": "00:10:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "A": {
+      "depends": [
+        "L"
+      ],
+      "owner": "paper stage",
+      "tasks": "singleton",
+      "parents": [
+        "render/paper"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "00:10:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "PDF": {
+      "depends": [
+        "A"
+      ],
+      "owner": "paper stage",
+      "tasks": "singleton",
+      "parents": [
+        "render/paper/build/main.pdf"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "4G",
+        "time": "00:10:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "comparison": {
+      "depends": [
+        "PDF"
+      ],
+      "owner": "paper stage",
+      "tasks": "singleton",
+      "parents": [
+        "work/comparison",
+        "work/pdf_comparison"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "4G",
+        "time": "00:30:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "replacement": {
+      "depends": [
+        "C",
+        "M",
+        "H16",
+        "H17"
+      ],
+      "owner": "model stage",
+      "tasks": "array",
+      "task_list": "pipeline/replacement.py:records",
+      "parents": [
+        "data:derived/signal_dataset_v1/wf_v28_rerun23_models_features",
+        "results/2026-12-05_rerun23_models_features/tables"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "24G",
+        "time": "02:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "O_post": {
+      "depends": [
+        "O",
+        "MD",
+        "S1",
+        "C"
+      ],
+      "owner": "trading stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-06_oos2026_run/reference",
+        "results/2026-12-06_oos2026_run/tables/input_manifest.csv",
+        "results/2026-12-06_oos2026_run/tables/acceptance_summary.csv",
+        "results/2026-12-06_oos2026_run/tables/code_provenance.csv",
+        "results/2026-12-06_oos2026_run/tables/pooled_metrics.csv",
+        "results/2026-12-06_oos2026_run/tables/pooled_paired.csv",
+        "results/2026-12-06_oos2026_run/tables/T1_development_monthly.csv",
+        "results/2026-12-06_oos2026_run/tables/T1_curves.csv",
+        "results/2026-12-06_oos2026_run/tables/T2_grades.csv",
+        "results/2026-12-06_oos2026_run/tables/T2_development_comparison.csv",
+        "results/2026-12-06_oos2026_run/tables/T2_matched_month_reconciliation.csv",
+        "results/2026-12-06_oos2026_run/tables/T3_levels.csv",
+        "results/2026-12-06_oos2026_run/tables/T4_coverage.csv",
+        "results/2026-12-06_oos2026_run/tables/T5_trends.csv",
+        "results/2026-12-06_oos2026_run/tables/T6_halves.csv",
+        "results/2026-12-06_oos2026_run/tables/T8_composition.csv",
+        "results/2026-12-06_oos2026_run/tables/T9_aging.csv",
+        "results/2026-12-06_oos2026_run/tables/T10_subsets.csv",
+        "results/2026-12-06_oos2026_run/tables/feature_window_contributions.csv",
+        "results/2026-12-06_oos2026_run/tables/feature_numerical_checks.csv",
+        "results/2026-12-06_oos2026_run/tables/feature_sign_consistency.csv",
+        "results/2026-12-06_oos2026_run/tables/composition_reconciliation.csv",
+        "results/2026-12-06_oos2026_run/tables/evaluation_provenance.json"
+      ],
+      "resources": {
+        "cpus": 4,
+        "mem": "16G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "O_descriptive": {
+      "depends": [
+        "O_post",
+        "S1",
+        "C"
+      ],
+      "owner": "trading stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-06_oos2026_desc/tables"
+      ],
+      "resources": {
+        "cpus": 2,
+        "mem": "16G",
+        "time": "04:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "cumret": {
+      "depends": [
+        "T",
+        "O"
+      ],
+      "owner": "trading stage",
+      "tasks": "singleton",
+      "parents": [
+        "results/2026-12-06_cumret/tables",
+        "results/2026-12-06_cumret/figures",
+        "data:cumret_2026-12-06"
+      ],
+      "resources": {
+        "cpus": 1,
+        "mem": "8G",
+        "time": "02:00:00"
+      },
+      "adapter": "pipeline/adapters.py"
+    },
+    "claims": {
+      "depends": [
+        "C",
+        "M",
+        "GM",
+        "T",
+        "O",
+        "Q1",
+        "Q2",
+        "MD",
+        "S1",
+        "S2",
+        "DS",
+        "O_post",
+        "O_descriptive",
+        "cumret"
+      ],
+      "owner": "integrated smoke",
+      "tasks": "singleton",
+      "parents": [
+        "results/claim_checks.json"
+      ],
+      "adapter": "pipeline/claim_checks.py",
+      "resources": {
+        "cpus": 1,
+        "mem": "4G",
+        "time": "00:10:00"
+      }
+    }
+  }
+}

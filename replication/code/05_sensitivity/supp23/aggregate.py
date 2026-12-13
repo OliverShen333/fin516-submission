@@ -22,9 +22,9 @@ def part(h):
 def finish():
  init();new=pd.concat([pd.read_csv(OUT/'parts'/f'horizon_h{h}.csv') for h in HS],ignore_index=True)
  savecsv(new,TABLES/'horizon_decay_o23.csv')
- legacy=pd.read_csv(BASE/'results/2026-12-01_missing_data_rule/summary/K5/pooled_r2.csv')
+ legacy=pd.read_csv(ROOT/'wf_v4_K5/summary/pooled_r2.csv')
  legacy=legacy[(legacy.rule=='main')&(legacy.layer=='FULL1s')&legacy.target.isin(TARGETS)].copy();assert len(legacy)==20
- legacy['feature_set']='legacy36';legacy['sample']='legacy_published_horizon_specific_boundary';legacy['source']='results/2026-12-01_missing_data_rule/summary/K5/pooled_r2.csv'
+ legacy['feature_set']='legacy36';legacy['sample']='legacy_published_horizon_specific_boundary';legacy['source']='data/derived/signal_dataset_v1/wf_v4_K5/summary/pooled_r2.csv'
  savecsv(pd.concat([new,legacy],ignore_index=True),TABLES/'horizon_decay_comparison_long.csv')
  parallel=new.merge(legacy,on=['rule','horizon','target'],suffixes=('_final23','_legacy36'),validate='one_to_one')
  for c in ['pooled_oos_r2','ic_pooled','r2_in_mean']:

@@ -16,7 +16,7 @@ OUT=calc.OUT;T=calc.TAB;WORK=calc.WORK
 ep=WORK/'events.parquet'
 reference=calc.BASE/'results/2026-12-03_convergence_monthly/tables/period.csv'
 source_sets=T/'source_sets.csv'
-input_paths=[ep,reference,source_sets,Path(__file__),OUT/'compute.py',OUT/'leader_P1.sbatch',calc.BASE/'code/convergence_v12/common.py']
+input_paths=[ep,reference,source_sets,Path(__file__),Path(calc.__file__),calc.BASE/'code/convergence_v12/common.py']
 stats={str(p):(p.stat().st_size,p.stat().st_mtime_ns) for p in input_paths}
 e=pd.read_parquet(ep)
 old=pd.read_csv(reference);old=old[(old.period=='P0')&(old.horizon==5)&(old.D_bin=='all')]

@@ -23,12 +23,10 @@ for sample,seed,end in [('2021-2025',20261554,'2025-12'),('2026',20261256,'2026-
         frames.append(c.read(path,cols))
     d=pd.concat(frames,ignore_index=True)
     d=d[d.driver.isin(['spot_dominant','perp_dominant'])].copy();d['day']=d.day.astype(str)
-    ns=dict(np=np)
-    c.pure('code/rerun23_lead/common.py',['samples'],ns,{'20261202+10*h':str(seed)})
     r=ref[ref.model.eq('T23')&ref.scale.eq('bps')&ref['sample'].eq(sample)].iloc[0]
     for leg,name in [('cs','spot_leg'),('cp','perp_leg')]:
         a=c.leg_moments(d,leg)
-        bs=np.concatenate([c.leg_values(z) for z in ns['samples'](a,5,7)])
+        bs=np.concatenate([c.leg_values(z) for z in c.samples(a,5,7,seed=seed)])
         ci=np.quantile(bs[:,0],[.025,.975])
         for v,key in zip(ci,['lo','hi']):
             old=r[f'{name}_ic_{key}'];err=abs(v-old)
