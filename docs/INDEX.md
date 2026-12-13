@@ -19,7 +19,7 @@ Start with the [replication guide](../replication/README.md). It describes the p
 
 Use the environment described in the [replication guide](../replication/README.md).
 
-- `python replication/check_package.py`: delivery scope (no non-English characters, personal paths or prohibited wording), paper label coverage, exact numeric strings and ledger values.
+- `python replication/check_package.py`: delivery scope (no CJK characters, personal paths or prohibited wording), paper label coverage, exact numeric strings and ledger values.
 - `python replication/pipeline/static_gate.py`: validates the launcher contracts and Slurm templates (`--skip-sbatch` skips the Slurm `--test-only` calls).
 - Inside a Slurm allocation, set `FIN516_WORK_DIR` to a writable directory and run `python replication/pipeline/validate.py`. To run the contract suite alone, use `python -m unittest discover -s replication/tests/pipeline_contract`.
 - `python replication/rebuild.py --mode stored --output <new empty directory>` rebuilds the paper from the stored results.
