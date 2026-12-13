@@ -1,10 +1,10 @@
 {
   "dpi": 144,
-  "reference_sha256": "349c4f3df4c7f197ab81fb720813881208117138bc3301f9de115663e2f96236",
-  "rebuilt_sha256": "3ff10edc7f5488b8ccb0e65086e1fab61f66844b72376510677fe5fb55c3f8df",
+  "reference_sha256": "46ab0024a0588311bc354880a0d50f55450b5b0b02beebb58c57cd8739c7dc5d",
+  "rebuilt_sha256": "c18dfb133072de7e1b703ea63205bcf32d0d479a8ad68a57256e0a59d1d87c93",
   "pages": [
-    40,
-    40
+    36,
+    36
   ],
   "boundary_pages": [
     "14",
@@ -188,26 +188,6 @@
       "max_channel_difference": 0
     },
     "36": {
-      "same_shape": true,
-      "changed_pixels": 0,
-      "max_channel_difference": 0
-    },
-    "37": {
-      "same_shape": true,
-      "changed_pixels": 0,
-      "max_channel_difference": 0
-    },
-    "38": {
-      "same_shape": true,
-      "changed_pixels": 0,
-      "max_channel_difference": 0
-    },
-    "39": {
-      "same_shape": true,
-      "changed_pixels": 0,
-      "max_channel_difference": 0
-    },
-    "40": {
       "same_shape": true,
       "changed_pixels": 0,
       "max_channel_difference": 0
