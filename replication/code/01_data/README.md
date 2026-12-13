@@ -19,7 +19,3 @@ November 2026 spot can use a complete set of daily ZIPs when its monthly ZIP
 is absent. The supplied 2026 receipts distinguish physical archives from
 logical market-month inputs. Fee inputs are versioned exchange evidence and
 explicit scenario assumptions; raw trades cannot identify historical fees.
-
-The bounded raw-to-signal prefix, generated boundary fixtures and funding/fee
-arithmetic have been tested. A complete 83-month rebuild, real 2026 extension,
-and independent blank-environment acceptance remain integration requirements.

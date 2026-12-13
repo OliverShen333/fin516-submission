@@ -43,7 +43,7 @@ The 3,193rd task is the `comparison` stage. It ran once to completion in 242 sec
 
 ## 5. Isolation
 
-Production jobs and the launcher ran under `bubblewrap` with the network, IPC, PID and UTS namespaces unshared and the root file system read-only. Inside the sandbox the release tree, the raw archive directory, the wheelhouse and the system runtime are read-only, and only the run directory is writable. The sandbox hides the delivered results: `replication/stored_results`, `replication/paper/{ledger,tables,figures}`, `paper/build`, `ledger_ci_macros.tex`, `ledger_numeric_reference.json`, `numeric_reconciliation.json` and `docs/replication_comparison.json` are empty or unreadable for every stage except `comparison`. The private research repository and all other directories are absent.
+Production jobs and the launcher ran under `bubblewrap` with the network, IPC, PID and UTS namespaces unshared and the root file system read-only. Inside the sandbox the release tree, the raw archive directory, the wheelhouse and the system runtime are read-only, and only the run directory is writable. The sandbox hides the delivered results: `replication/stored_results`, `replication/paper/{ledger,tables,figures}`, `paper/build`, `ledger_ci_macros.tex`, `ledger_numeric_reference.json` and `numeric_reconciliation.json` are empty or unreadable for every stage except `comparison`. The private research repository and all other directories are absent.
 
 | Item | Measured |
 |---|---:|
@@ -112,7 +112,7 @@ The paper was rebuilt from the stored results with `replication/rebuild.py --mod
 | Ledger keys used by the paper sources | 720 |
 | Of these, missing from `ledger_specs.json` (1,783 entries) | 0 |
 
-The SHA256 of the shipped `paper/build/main.pdf` is `f686fe83e2743c59a5ae737dfb8f0f5479ccb30d6ae3e2a04bbf6776caf975ca`. PDF metadata differs between builds, so `docs/replication_comparison.json` records the shipped hash (`shipped_pdf_sha256`) next to the hashes of the two fresh compilations (`reference_sha256` and `rebuilt_sha256`).
+The SHA256 of the shipped `paper/build/main.pdf` is `f686fe83e2743c59a5ae737dfb8f0f5479ccb30d6ae3e2a04bbf6776caf975ca`. PDF metadata differs between builds, so rebuilt PDFs are compared by page count, text and rendered pages, not by file hash.
 
 Ledger comparison from the raw-data run, per key (the ledger does not depend on the manuscript layout):
 

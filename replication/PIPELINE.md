@@ -32,12 +32,9 @@ retains active submissions. Changed production source requires a fresh run.
 |---|---|
 | launcher | [Launcher/environment contract](pipeline/launcher_environment.md) |
 | data stage | [Raw prices, events, features, funding, fees and data summaries](pipeline/data_events_features.md) |
-| historical stage | [Historical v3/v4, driver, regime and descriptions](pipeline/historical_descriptions.md) |
-| model stage | [Selection, event models, final models and replacement statistics](pipeline/selection_event_models.md) |
-| general-model stage | [General features, original H18, general23 and general MLP](pipeline/general_features_models.md) |
-| trading stage | [Delay/net trading and ordinary 2026 reruns](pipeline/trading_oos.md) |
-| robustness stage | [Referee, attribution, stability and sensitivity](pipeline/robustness_referee.md) |
 | paper stage | [Ledger recomputation, assets and numerical comparison](pipeline/ledger_paper_comparison.md) |
+
+The other stages (historical, model, general-model, trading and robustness) are listed with their scripts in the `README.md` of each `code/` stage directory and in the [contract](pipeline/CONTRACTS.md).
 
 The integrated [contract](pipeline/CONTRACTS.md) and executable registry take
 precedence over historical per-script batch examples. `source_map.json` supplies

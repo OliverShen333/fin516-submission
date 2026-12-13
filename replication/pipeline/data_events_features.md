@@ -292,10 +292,4 @@ continuous monthly 28.66s/reducer 2.50s, extraction 48.60s, signal 7.56s,
 lags_v3 19.49s, K5/K1 with QC 26.91s. These measured prefix costs replace
 guesses for budgeting; they do not certify the unrun full-range stages.
 
-Known limits: full data summary and 2026 extension orchestration remain
-integration tests. CSV/Parquet/JSON outputs use same-filesystem atomic
-replacement; the fee builder uses exclusive atomic publication. launcher must still
-reject missing/failed stage receipts rather than trust a partially completed
-multi-file stage. acceptance run must provide enforced filesystem
-isolation and final full-range acceptance. Tests here used the module
-environment, not a fresh launcher lock bootstrap, and are not the blank-run proof.
+CSV, Parquet and JSON outputs use same-filesystem atomic replacement; the fee builder uses exclusive atomic publication.

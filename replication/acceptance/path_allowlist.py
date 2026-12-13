@@ -37,7 +37,6 @@ DENY_FILES = [
     'replication/paper/ledger_ci_macros.tex',
     'replication/ledger_numeric_reference.json',
     'replication/numeric_reconciliation.json',
-    'docs/replication_comparison.json',
 ]
 BASELINE_STAGES = {'comparison'}
 

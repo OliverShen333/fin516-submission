@@ -46,10 +46,8 @@ The [claim map](CLAIMS.md) supplies the ledger ids, paper locations and computat
 | [run_all.sh](run_all.sh), [run_all.py](run_all.py), [download_raw.py](download_raw.py) | One command from a fresh clone to the paper PDF; raw-data downloader with size and SHA256 checks |
 | [config.example.env](config.example.env), [config.py](config.py) | One configuration for data, results, Python and disposable build locations |
 | [PIPELINE.md](PIPELINE.md), [slurm](slurm/README.md) | Raw-stage commands and recorded allocation requests |
-| [NOT_INCLUDED.md](NOT_INCLUDED.md), [STORED_RESULTS_NOTES.md](STORED_RESULTS_NOTES.md) | Scope decisions and stored-result and source-copy inventory |
 | [acceptance/](acceptance/README.md) | Sandbox and tracing tools for the isolated raw-to-paper run |
-| [check_package.py](check_package.py) | Wording, paths, manifest, source and exact numeric-string checks |
-| [generate_manifest.py](generate_manifest.py), [reconcile_originals.py](reconcile_originals.py) | Repeatable current-source inventory and optional source-to-package numeric audit |
+| [check_package.py](check_package.py) | Delivery-scope, label-coverage, exact numeric-string and ledger checks |
 
 ## Requirements
 
@@ -155,8 +153,6 @@ BLAS/LAPACK and OpenMP libraries, CPU dispatch and thread allocations can change
 - Missing cache or prediction in a run: inspect the failed task report under `work/failures/` and the upstream receipts.
 - A resumed run refuses changed source: the one-command runner requires the same immutable release. See the direct launcher’s source-adoption rules in [pipeline/FULL_RUN.md](pipeline/FULL_RUN.md).
 
-## Updating the source inventory
+## Checking the package
 
-After an authorized manuscript revision, compile `paper/` and run `python replication/generate_manifest.py`. It discovers objects through the current `main.tex` include graph, reads labels and pages from `paper/build/main.aux`, uses the source-map table in `paper/sections/appendix_sources.tex` (not included in the compiled paper) for generator/input mappings, and groups only currently cited ledger ids. It does not assume a fixed number of appendix tables. `python replication/check_package.py --paper-dir paper` checks that live manuscript against the regenerated inventory. Missing mappings are explicitly marked `UNVERIFIED` for review.
-
-Before distributing an updated package, update the manuscript/artifacts in `replication/paper/`, refresh the paper-source reference hashes and any newly required inputs, and rerun the checks. The default self-check validates the packaged snapshot. A later manuscript edit does not silently replace the snapshot.
+`python replication/check_package.py` checks the delivery scope, that every table and figure label of the compiled paper source appears in [MANIFEST.csv](MANIFEST.csv), that every cited ledger id exists, and that the stored numeric strings and ledger values are unchanged. `python replication/check_package.py --paper-dir paper` checks another paper tree against the same manifest.
