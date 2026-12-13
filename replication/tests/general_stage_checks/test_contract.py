@@ -11,6 +11,17 @@ import numpy as np
 
 PACKAGE = Path(__file__).resolve().parents[2]
 HERE = PACKAGE/'code/03_features_models/general_v18'
+
+
+def _prepare_layout():
+    """Create the code compatibility layout the research modules import from (idempotent)."""
+    os.environ.setdefault('FIN516_WORK_DIR', tempfile.mkdtemp(prefix='fin516-tests-'))
+    sys.path.insert(0, str(PACKAGE))
+    import config
+    config.prepare_layout()
+
+
+_prepare_layout()
 sys.path.insert(0, str(HERE))
 import adapter
 import fit18 as h18

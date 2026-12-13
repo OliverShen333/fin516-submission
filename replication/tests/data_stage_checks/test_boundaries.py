@@ -15,6 +15,7 @@ import pandas as pd
 
 PACKAGE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(PACKAGE), str(PACKAGE/'code/02_events/legacy'),str(PACKAGE/'code/01_data')]
+os.environ.setdefault('FIN516_WORK_DIR', tempfile.mkdtemp(prefix='fin516-tests-'))
 
 
 class BoundaryTests(unittest.TestCase):

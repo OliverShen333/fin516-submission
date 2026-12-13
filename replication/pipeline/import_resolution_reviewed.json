@@ -6,14 +6,14 @@
    "module": "pipeline.protocol",
    "status": "ambiguous",
    "resolved": "pipeline/__init__.py",
-   "reason": "Stage O, O_post and O_descriptive are finished in run2. The line `from pipeline.protocol import ...` was added when the package was made (the private original defined the constants itself); every oos2026 entry script inserts the package root first, so the repository package wins, and the file oos2026/pipeline.py next to it is that stage's own entry file, never imported by this name. Not renamed, because a rename would change the numerical source of finished stages."
+   "reason": "The line `from pipeline.protocol import ...` imports the shared protocol constants; every oos2026 entry script inserts the package root first, so the repository package wins, and the file oos2026/pipeline.py next to it is that stage's own entry file, never imported by this name. Not renamed, because a rename would change the numerical source of finished stages."
   },
   {
    "importer": "code/03_features_models/oos2026/metrics.py",
    "module": "pipeline.protocol",
    "status": "ambiguous",
    "resolved": "pipeline/__init__.py",
-   "reason": "Stage O, O_post and O_descriptive are finished in run2. The line `from pipeline.protocol import ...` was added when the package was made (the private original defined the constants itself); every oos2026 entry script inserts the package root first, so the repository package wins, and the file oos2026/pipeline.py next to it is that stage's own entry file, never imported by this name. Not renamed, because a rename would change the numerical source of finished stages."
+   "reason": "The line `from pipeline.protocol import ...` imports the shared protocol constants; every oos2026 entry script inserts the package root first, so the repository package wins, and the file oos2026/pipeline.py next to it is that stage's own entry file, never imported by this name. Not renamed, because a rename would change the numerical source of finished stages."
   },
   {
    "importer": "pipeline/aside.py",

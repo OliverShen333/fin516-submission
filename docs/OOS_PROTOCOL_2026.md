@@ -2,11 +2,13 @@
 
 The paper calls January to November 2026 the *held-out* months. It states: "The held-out test is January to November 2026" and "Each 2026 month is forecast in the same way, earlier 2026 months entering its training window" (`replication/paper/sections/03_methodology.tex`, Section 3). The abstract says that "January to November 2026 is held out". This page lists what the shipped code guarantees about that sample, what is evaluated, and how to check it. The paper also describes when the specification was written and the data first read. No file in this repository records that order, and this page does not restate it.
 
+Every 2026 forecast is strictly out of sample: the model that produces the forecast of a month is fitted only on months before it (with a 3,600-second purge at the training boundary), and no forecast uses data from its own month or later. Protocol B uses no 2026 observation in fitting at all.
+
 ## What the code guarantees
 
 **Months used for training, selection and thresholds.** In both protocols a model is fitted only on months that precede the months it forecasts.
 
-- Protocol A fits one model per 2026 month. Its training window is the 12 calendar months before the forecast month. For January 2026 this is 2025; for later months it includes the earlier 2026 months, as the paper states. Events within 3,600 seconds before the end of the training window (and of its inner part) are removed, and `fit.py` asserts that the last training event ends at least 3,600 seconds before the first forecast event.
+- Protocol A fits one model per 2026 month. Its training window is the rolling window of the 12 calendar months before the forecast month, so the window of January 2026 is 2025 and the window of a later month ends with the month before it. Events within 3,600 seconds before the end of the training window (and of its inner part) are removed, and `fit.py` asserts that the last training event ends at least 3,600 seconds before the first forecast event.
 - Protocol B fits one model on the 12 months of 2025 and forecasts all 11 months of 2026 with it. No 2026 observation enters its training.
 - Hyperparameters and training epochs are chosen inside the training window only: the first 10 months fit the candidates and the last 2 months score them (`fit.py`, `train`). The forecast months are not used for any choice.
 - Preprocessing is estimated on the training months. The thresholds, delays, horizons, fee levels and bootstrap draws are fixed values in `frozen_spec.json`, not estimated from 2026.
@@ -67,7 +69,6 @@ sha256sum replication/code/03_features_models/oos2026/safety.py replication/code
 - `Authorization.test_rule_tampering_fails` checks the hash mismatch error.
 - `Authorization.test_rerun_has_no_git_or_token_dependency` and `Authorization.test_historical_still_requires_token` check the two modes.
 - `Numerics.test_prediction_output_is_not_overwritten` checks that `atomic_parquet` refuses to replace a file.
-
-`Numerics.test_fee_boundaries_and_identity` and `Numerics.test_metrics_and_weighted_medians` of the same file currently stop with an import error from `metrics.py` and `evaluate.py`; they test arithmetic and do not exercise these guards.
+- `Numerics.test_fee_boundaries_and_identity` and `Numerics.test_metrics_and_weighted_medians` test arithmetic and do not exercise these guards.
 
 The hash of this summary file is not listed, because a file cannot contain its own hash. The [pipeline guide](../replication/PIPELINE.md) documents the stage interfaces and prerequisites.

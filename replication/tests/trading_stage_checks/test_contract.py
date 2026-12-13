@@ -9,6 +9,18 @@ import unittest
 from unittest.mock import patch
 
 PACKAGE=Path(__file__).resolve().parents[2]
+
+
+def _prepare_layout():
+    """Create the code compatibility layout the research modules import from (idempotent)."""
+    os.environ.setdefault('FIN516_WORK_DIR', tempfile.mkdtemp(prefix='fin516-tests-'))
+    sys.path.insert(0, str(PACKAGE))
+    import config
+    config.prepare_layout()
+
+
+_prepare_layout()
+
 sys.path.insert(0,str(PACKAGE/'code/03_features_models/oos2026'))
 sys.path.insert(0,str(PACKAGE))
 import safety

@@ -165,7 +165,7 @@ class ReadOnlyPackageBuildTests(unittest.TestCase):
         return package
 
     def test_failure_20_paper_copy_is_writable_when_the_package_is_a_minus_w(self):
-        """mkdir run2/render/paper/tables failed because the copy kept the 0555 modes."""
+        """mkdir run/render/paper/tables failed because the copy kept the 0555 modes."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             package = self.read_only_package(root)
