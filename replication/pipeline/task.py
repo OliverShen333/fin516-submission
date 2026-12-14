@@ -13,7 +13,7 @@ import shutil
 P = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(P))
 from pipeline.protocol import PATH as PROTOCOL_PATH, SETTINGS
-from pipeline.receipt_outputs import before_outputs, collect_outputs, verify_prerequisites
+from pipeline.receipt_outputs import before_outputs, collect_outputs, file_version, verify_prerequisites
 from pipeline.aside import Leftovers, earlier_attempt, summary as aside_summary
 from pipeline.source_scope import numerical_source, infrastructure_source
 from pipeline.writable_copy import copytree_writable
@@ -93,6 +93,18 @@ def assets(stage):
     raise ValueError(stage)
 
 
+def comparison_version(path):
+    return file_version(path) if path.is_file() else None
+
+
+def comparison_summary(path):
+    summary = json.loads(path.read_text())['summary']
+    status = 'FAIL' if summary['failed'] else 'PASS'
+    if summary['status'] != status or not 0 <= summary['failed'] <= summary['cells']:
+        raise RuntimeError(f'Invalid cell comparison summary: {path}')
+    return summary
+
+
 def main():
     if not os.environ.get('SLURM_JOB_ID'):
         raise RuntimeError('Task execution requires Slurm')
@@ -159,21 +171,41 @@ def main():
         else:
             if task.get('internal'):
                 commands = assets(task['internal'])
-            comparison_failures = []
+            comparison = task.get('internal') == 'comparison'
+            if comparison:
+                directory = work/'comparison'
+                comparison_json = directory/'comparison.json'
+                required = [directory/name for name in ('comparison.json', 'report.txt', 'cells.csv.gz',
+                                                        'paper_precision.json', 'paper_precision.txt')]
+                required.append(work/'pdf_comparison/comparison.json')
+                versions = {path: comparison_version(path) for path in required}
             for index, command in enumerate(commands):
                 log = work/'logs'/(label+f'.{index}.log')
                 log.parent.mkdir(parents=True, exist_ok=True)
                 argv = [sys.executable, str(P/command[0]), *command[1:]]
                 with log.open('w') as stream:
                     result = subprocess.run(['/usr/bin/time','-v',*argv], env=env, stdout=stream, stderr=subprocess.STDOUT)
-                if result.returncode:
-                    message = f'Command exited {result.returncode}; inspect {log}: {argv}'
-                    if stage != 'comparison':
-                        raise RuntimeError(message)
-                    comparison_failures.append(message)
-            if comparison_failures:
-                raise RuntimeError('\n'.join(comparison_failures))
+                if comparison and index == 0 and result.returncode in (0, 1):
+                    # The cell comparator writes its summary after closing the cell tables.
+                    # Exit 1 is a finding only when this attempt wrote the full report.
+                    for path in required[:3]:
+                        if comparison_version(path) == versions[path]:
+                            raise RuntimeError(f'Comparison did not write {path}; inspect {log}')
+                    summary = comparison_summary(comparison_json)
+                    if result.returncode == int(summary['failed'] > 0):
+                        record['comparison'] = {key: summary[key] for key in ('status', 'cells', 'failed')}
+                        continue
+                if result.returncode or (comparison and index == 0):
+                    raise RuntimeError(f'Unexpected command exit {result.returncode}; inspect {log}: {argv}')
+            if comparison:
+                for path in required:
+                    if comparison_version(path) == versions[path]:
+                        raise RuntimeError(f'Comparison did not write {path}')
         outputs = collect_outputs(task, root, rooted, digest, before)
+        if task.get('internal') == 'comparison':
+            for path in required:
+                if path.relative_to(root).as_posix() not in outputs:
+                    raise RuntimeError(f'Comparison output not captured in receipt: {path}')
         final_numerical = numerical_source(stage)
         record.update(status='succeeded', elapsed_s=time.monotonic()-start, outputs=outputs, lock_sha256=digest(P/'requirements.lock'),
                       final_infrastructure_sha256=infrastructure_source()['sha256'])

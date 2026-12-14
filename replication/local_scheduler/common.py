@@ -10,6 +10,10 @@ import sys
 import tempfile
 import time
 from decimal import Decimal, InvalidOperation
+try:
+    from . import cgroups
+except ImportError:
+    import cgroups
 
 DIRECTORY = '.local-scheduler'
 MIB = 2 ** 20
@@ -33,13 +37,28 @@ def memory_budget(value):
         raise ValueError('Expected a memory budget of at least 1 MiB, in GiB') from error
 
 
-def machine_capacity():
-    cpus = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
+def machine_limits(proc_root=Path('/proc'), cgroup_root=None):
+    if hasattr(os, 'sched_getaffinity'):
+        cpus, cpu_source = len(os.sched_getaffinity(0)), 'CPU affinity'
+    else:
+        cpus, cpu_source = os.cpu_count() or 1, 'logical CPU count'
     if sys.platform == 'darwin':
         ram = int(subprocess.check_output(['sysctl', '-n', 'hw.memsize']))
     else:
         ram = os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
-    return cpus, ram // MIB
+    memory_limits, cpu_limits = cgroups.limits(proc_root, cgroup_root) if sys.platform == 'linux' else ([], [])
+    return min([(cpus, cpu_source), *cpu_limits]), min([(ram, 'physical RAM'), *memory_limits])
+
+
+def machine_capacity(proc_root=Path('/proc'), cgroup_root=None):
+    (cpus, _), (ram, _) = machine_limits(proc_root, cgroup_root)
+    # Requests use whole CPUs. A fractional allocation still runs one task.
+    return max(1, int(cpus)), ram // MIB
+
+
+def machine_description():
+    (cpus, cpu_source), (ram, ram_source) = machine_limits()
+    return f'{cpus:g} CPUs ({cpu_source}), {ram / 2**30:.2f} GiB RAM ({ram_source})'
 
 
 def capacity(cpus=None, mem=None):
@@ -47,6 +66,10 @@ def capacity(cpus=None, mem=None):
     return (cpus or positive_int(os.environ.get('FIN516_LOCAL_CPUS', detected_cpus)),
             mem or (memory_budget(os.environ['FIN516_LOCAL_MEM_GIB'])
                     if 'FIN516_LOCAL_MEM_GIB' in os.environ else detected_mem * 9 // 10))
+
+
+def enforce_memory():
+    return os.environ.get('FIN516_LOCAL_ENFORCE_MEMORY') == '1'
 
 
 def write_json(path, value):
@@ -117,9 +140,9 @@ def ensure_daemon(state, cpus, memory):
                 break
             time.sleep(.10)
             continue
-        if info['capacity'] != budget:
-            raise ValueError('Local scheduler already has a different CPU or memory budget. '
-                             'Stop it with --local --stop before changing the budget.')
+        if info['capacity'] != budget or info.get('enforce_memory', False) != enforce_memory():
+            raise ValueError('Local scheduler already has different resource settings. '
+                             'Stop it with --local --stop before changing them.')
         return
     raise ValueError(f'Local scheduler could not start on this machine. See {log}.')
 

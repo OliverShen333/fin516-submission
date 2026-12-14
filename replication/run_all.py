@@ -34,8 +34,8 @@ import time
 import urllib.request
 from download_raw import read_manifest as load_manifest, sha256_of as file_digest
 from local_scheduler.common import (DIRECTORY as LOCAL_SCHEDULER_DIR, capacity, daemon_active,
-                                    ensure_daemon, machine_capacity, memory_budget, positive_int,
-                                    stop_daemon)
+                                    enforce_memory, ensure_daemon, machine_description, memory_budget,
+                                    positive_int, request as scheduler_request, stop_daemon)
 from pipeline.environment_smoke import paper_toolchain
 from pipeline.storage_preflight import budgets, missing_raw_bytes
 from pipeline.writable_copy import copytree_writable, make_writable
@@ -272,15 +272,13 @@ def preflight(args, cfg, todo, nodes):
         if not path:
             problems.append(f'Slurm command "{tool}" is required.')
     if args.local:
-        detected_cpus, detected_mem = machine_capacity()
         cpus, mem = args.local_capacity
-        say(f'  machine: {detected_cpus} CPUs, {detected_mem / 1024:.2f} GiB RAM')
+        say(f'  detected limits: {machine_description()}')
         say(f'  local scheduler budget: {cpus} CPUs, {mem / 1024:.2f} GiB RAM')
+        say(f'  local scheduler memory enforcement: {"on" if enforce_memory() else "off"}')
         if mem < 64 * 1024:
             say('  WARNING: the largest pipeline task requests 64 GiB. '
                 'That task will fail unless the local scheduler has a budget of at least 64 GiB.')
-        if cpus > detected_cpus or mem > detected_mem:
-            problems.append('Local scheduler budget exceeds the detected CPUs or physical RAM.')
         if checks_only or stages & {'environment', 'PDF'}:
             try:
                 for program, version in paper_toolchain().items():
@@ -520,8 +518,8 @@ FAILED_STATES = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL',
                  'DEADLINE', 'PREEMPTED', 'REVOKED', 'SPECIAL_EXIT'}
 
 
-def records(directory):
-    return {path.stem: json.loads(path.read_text()) for path in directory.glob('*.json')}
+def records(directory, pattern='*.json'):
+    return {path.stem: json.loads(path.read_text()) for path in directory.glob(pattern)}
 
 
 def receipt_from_job(receipt, job):
@@ -587,7 +585,7 @@ def live_jobs(jobs):
             if len(parts) == 4 and job_base(parts[0]) in jobs]
 
 
-def scheduler_problems(jobs, missing, queued):
+def scheduler_problems(jobs, missing, queued, local=False):
     active = {job_base(row[0]) for row in queued}
     problems = [f'{jobs[job_base(job)]}, job {job}: {state} ({reason})'
                 for job, _, state, reason in queued
@@ -595,7 +593,8 @@ def scheduler_problems(jobs, missing, queued):
     pending_ids = sorted(set(missing) & jobs.keys())
     if not pending_ids:
         return problems, set()
-    result = run(['sacct', '-X', '-n', '-P', '-j', ','.join(pending_ids), '-o', 'JobID%64,State%32,ExitCode'],
+    fields = 'JobID%64,State%32,ExitCode' + (',Reason' if local else '')
+    result = run(['sacct', '-X', '-n', '-P', '-j', ','.join(pending_ids), '-o', fields],
                  capture_output=True)
     if result.returncode:
         raise SystemExit(f'sacct failed for run jobs {",".join(pending_ids)}: {result.stderr.strip()}')
@@ -605,7 +604,10 @@ def scheduler_problems(jobs, missing, queued):
             continue
         job, state, code = (part.strip() for part in parts[:3])
         if state.split()[0].rstrip('+') in FAILED_STATES:
-            problems.append(f'{jobs[job_base(job)]}, job {job}: {state} (exit {code})')
+            detail = f'exit {code}'
+            if local and len(parts) > 3 and parts[3].strip():
+                detail += f', {parts[3].strip()}'
+            problems.append(f'{jobs[job_base(job)]}, job {job}: {state} ({detail})')
     return problems, set(pending_ids) - active
 
 
@@ -627,7 +629,20 @@ def status(args):
     ok, total = present_counts(args.raw_root, read_manifest())
     say(f'Raw data       : {ok}/{total} files present with the right size (hash check: run with --download-only)')
     if args.local:
-        active = daemon_active(args.run_root / LOCAL_SCHEDULER_DIR)
+        state_dir = args.run_root / LOCAL_SCHEDULER_DIR
+        active = daemon_active(state_dir)
+        info = {}
+        if active:
+            try:
+                info = scheduler_request(state_dir, 'info')
+            except OSError:
+                # The daemon may have stopped since the lock check.
+                active = daemon_active(state_dir)
+        cpus, mem = info['capacity'] if info else capacity(args.local_cpus, args.local_mem_gib)
+        detected = info['detected'] if 'detected' in info else machine_description()
+        enforced = info.get('enforce_memory', False) if info else enforce_memory()
+        say(f'Detected limits: {detected}')
+        say(f'Local budget   : {cpus} CPUs, {mem / 1024:.2f} GiB RAM. Memory enforcement: {"on" if enforced else "off"}.')
         result = run(['sacct', '-X', '-n', '-P', '-o', 'State'], capture_output=True, check=True)
         states = result.stdout.splitlines()
         say(f'Local scheduler: {"running" if active else "stopped"}')
@@ -652,18 +667,23 @@ def status(args):
         say(f'  {mark} {stage:<18} {s["done"]:>5}/{s["total"]}')
     say(f'Planned stages finished: {finished}/{len(by_stage)}')
     jobs = live_jobs(job_nodes)
-    problems, vanished = scheduler_problems(job_nodes, missing, jobs)
+    problems, vanished = scheduler_problems(job_nodes, missing, jobs, local=args.local)
     failures.extend(problems)
     if vanished and not problems:
-        say('Jobs awaiting accounting or receipts: ' + ', '.join(f'{job_nodes[job]} ({job})' for job in sorted(vanished)))
+        failures.append('Jobs left the queue without receipts: ' +
+                        ', '.join(f'{job_nodes[job]} ({job})' for job in sorted(vanished)))
+    if '' in missing:
+        failures.append('Missing receipts with no submitted job: ' + ', '.join(missing['']))
     states = {}
     for _, _, st, _ in jobs:
         states[st] = states.get(st, 0) + 1
     say('Jobs in queue  : ' + (', '.join(f'{v} {k}' for k, v in sorted(states.items())) or 'none'))
     say(f'Failed tasks   : {len(failures)}' + (' -> ' + ', '.join(failures[:10]) if failures else ''))
-    outputs = final_outputs(args.run_root)
-    if 'PDF' in by_stage and by_stage['PDF']['done'] == by_stage['PDF']['total'] and outputs['pdf'].exists():
-        say(f'Paper PDF      : {outputs["pdf"]}')
+    if not (failures or missing or jobs or (args.run_root/'work/submission_pending.json').exists()):
+        report_completed(args, by_stage)
+    elif failures:
+        if error := publish_finished_pdf(args, by_stage):
+            say(error)
     return 1 if failures else 0
 
 
@@ -685,7 +705,7 @@ def wait_and_report(args):
         total = sum(stage['total'] for stage in by_stage.values())
         done = sum(stage['done'] for stage in by_stage.values())
         queued = live_jobs(job_nodes)
-        problems, absent = scheduler_problems(job_nodes, missing, queued)
+        problems, absent = scheduler_problems(job_nodes, missing, queued, local=args.local)
         errors.extend(problems)
         now = time.monotonic()
         absent_since = {job: absent_since.get(job, now) for job in absent}
@@ -696,51 +716,83 @@ def wait_and_report(args):
             errors.append('Missing receipts with no submitted job: ' + ', '.join(missing['']))
         say(f'[{time.strftime("%H:%M:%S")}] receipts {done}/{total}, queue entries {len(queued)}, failures {len(errors)}')
         if errors:
+            if error := publish_finished_pdf(args, by_stage):
+                errors.append(error)
             raise SystemExit('\n'.join(errors) + '\nSee work/logs under the run root. Fix the cause and rerun.')
         if not missing and not queued:
             break
         if args.local and not daemon_active(args.run_root / LOCAL_SCHEDULER_DIR):
             raise SystemExit('Local scheduler stopped. Rerun the same command to resume.')
         time.sleep(min(args.poll_seconds, 30) if absent else args.poll_seconds)
-    if 'comparison' not in by_stage:
+    report_completed(args, by_stage)
+
+
+def report_completed(args, by_stage):
+    if 'comparison' in by_stage:
+        report(args)
+    else:
         if 'PDF' in by_stage:
-            pdf = final_outputs(args.run_root)['pdf']
-            recorded_hash(args.run_root, 'PDF', pdf)
-            say(f'Paper PDF built at {pdf}.')
+            publish_pdf(args, final_outputs(args.run_root)['pdf'])
         say('The submitted stages are complete. The comparison stage was outside this run.')
-        return
-    report(args)
+
+
+def publish_finished_pdf(args, by_stage):
+    stage = by_stage.get('PDF')
+    if stage and stage['done'] == stage['total']:
+        try:
+            publish_pdf(args, final_outputs(args.run_root)['pdf'])
+        except SystemExit as error:
+            return str(error)
 
 
 def recorded_hash(root, stage, path):
     relative = path.relative_to(root).as_posix()
     hashes = {record['outputs'][relative]['sha256']
-              for label, record in records(root/'work/receipts').items()
-              if label.startswith(stage+'.') and relative in record.get('outputs', {})}
+              for record in records(root/'work/receipts', f'{stage}.*.json').values()
+              if record.get('status', 'succeeded') == 'succeeded'
+              and relative in record.get('outputs', {})}
     if len(hashes) != 1 or not path.is_file() or file_digest(path) not in hashes:
         raise SystemExit(f'SHA256 does not match the {stage} receipt for {path}.')
     return hashes.pop()
 
 
-def report(args):
-    outputs = final_outputs(args.run_root)
-    precision = outputs['comparison'] / 'paper_precision.json'
-    recorded_hash(args.run_root, 'comparison', precision)
-    verdict = json.loads(precision.read_text())['verdict']
-    if verdict not in {'PASS', 'FAIL'}:
-        raise SystemExit(f'Unknown paper precision result: {precision}')
-    pdf_digest = recorded_hash(args.run_root, 'PDF', outputs['pdf'])
+def publish_pdf(args, pdf):
+    pdf_digest = recorded_hash(args.run_root, 'PDF', pdf)
     out = args.workdir / 'output'
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.publish-', dir=out) as temporary:
         staged = Path(temporary) / 'main.pdf'
-        shutil.copyfile(outputs['pdf'], staged)
+        shutil.copyfile(pdf, staged)
         if file_digest(staged) != pdf_digest:
-            raise SystemExit(f'SHA256 changed while copying {outputs["pdf"]}.')
+            raise SystemExit(f'SHA256 changed while copying {pdf}.')
         staged.replace(out/'main.pdf')
-    say('Completed with paper differences.' if verdict == 'FAIL' else 'Completed with a matching paper.')
-    say(f'  Paper precision  : {verdict} ({precision})')
-    say(f'  Paper PDF        : {outputs["pdf"]}  (copy: {out / "main.pdf"})')
+    say(f'  Paper PDF        : {pdf}  (copy: {out / "main.pdf"})')
+
+
+def report(args):
+    outputs = final_outputs(args.run_root)
+    publish_pdf(args, outputs['pdf'])
+    directory = outputs['comparison']
+    files = [directory/name for name in ('comparison.json', 'report.txt', 'cells.csv.gz',
+                                         'paper_precision.json', 'paper_precision.txt')]
+    comparison, details, cells, precision, precision_text = files
+    for path in files:
+        recorded_hash(args.run_root, 'comparison', path)
+    verdict = json.loads(precision.read_text())['verdict']
+    if verdict not in {'PASS', 'FAIL'}:
+        raise SystemExit(f'Unknown paper precision result: {precision}')
+    summary = json.loads(comparison.read_text())['summary']
+    script = HERE/'code/06_paper_assets/summarize_comparison.py'
+    result = run([sys.executable, str(script), str(cells), '--summary-only'], capture_output=True)
+    if result.returncode:
+        raise SystemExit(f'Could not summarize {cells}: {result.stderr.strip()}')
+    say('Completed with paper differences.' if verdict == 'FAIL' or summary['failed'] else
+        'Completed with a matching paper.')
+    say(result.stdout.rstrip())
+    failed = summary['failed']
+    count = '1 cell differs outside its' if failed == 1 else f'{failed:,} cells differ outside their'
+    say(f'  {count} class tolerance. Details: {details} and {cells}')
+    say(f'  {precision_text.read_text().splitlines()[0]} ({precision_text})')
     for label, key in (('Ledger', 'ledger'), ('Result tables', 'tables'),
                        ('Comparison', 'comparison'), ('PDF comparison', 'pdf_comparison')):
         say(f'  {label:<17}: {outputs[key]}')
@@ -847,7 +899,7 @@ def main(argv=None):
         pipeline_step(args, cfg)
     if args.dry_run:
         if 'finish' in todo and not args.no_wait:
-            plan(args, 'monitor the submitted stages and publish the verified paper if comparison runs')
+            plan(args, 'monitor the submitted stages and publish the verified paper when complete')
         return 0
     if 'finish' not in todo:
         return 0

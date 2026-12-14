@@ -219,7 +219,7 @@ def sacct(state, argv):
     opts = p.parse_args(argv)
     headers = [field.strip().split('%', 1)[0] for field in opts.format.split(',')]
     fields = [field.lower() for field in headers]
-    supported = {'jobid', 'jobname', 'state', 'exitcode', 'elapsed', 'alloccpus', 'maxrss'}
+    supported = {'jobid', 'jobname', 'state', 'exitcode', 'elapsed', 'alloccpus', 'maxrss', 'reason'}
     if unsupported := set(fields) - supported:
         p.error(f'Unsupported accounting fields: {", ".join(sorted(unsupported))}')
     ids = set(filter(None, opts.jobs.split(',')))
@@ -231,7 +231,7 @@ def sacct(state, argv):
         for task in job['tasks']:
             if not matches(job, task, ids):
                 continue
-            values = dict(jobid=task_label(job, task), jobname=job['name'], state=task['state'],
+            values = dict(jobid=task_label(job, task), jobname=job['name'], state=task['state'], reason=task['reason'],
                           exitcode=task['exit_code'], elapsed=elapsed(task), alloccpus=str(job['cpus']),
                           maxrss=f"{task['rss']}K" if task['rss'] is not None else '')
             print(separator.join(values[name] for name in fields) + suffix)

@@ -18,9 +18,9 @@ The command runs these steps in order and writes everything below the work direc
 4. Pipeline: a read-only copy of this checkout (`release/`), then the launcher submits every stage to Slurm (`run/`).
 5. Paper: the last stages build the PDF. The command prints its location together with the ledger, the result tables and the comparison summary, and copies the PDF to `output/main.pdf`.
 
-Resume and status: run the same command again. Finished files and stages are verified and skipped. `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --status` prints the finished stages, the running jobs and any failed tasks. With `--detach` the monitor runs in the background under the login node’s process policy and writes `logs/run_all.log`. Published PDFs are verified and copied atomically after comparison. Keep the run directory and its logs when investigating a failed retry.
+Resume and status: run the same command again. Finished files and stages are verified and skipped. `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --status` prints the finished stages, the running jobs and any failed tasks. With `--detach` the monitor runs in the background under the login node’s process policy and writes `logs/run_all.log`. The monitor and `--status` copy the PDF atomically after verifying its receipt. A complete comparison with differences prints the counts and report locations and exits with status 0. An execution failure exits with a nonzero status, and a PDF with a verified receipt can still be published.
 
-Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default; `--prune` after the final comparison deletes receipt-verified generated data, and such a run cannot be resumed.
+Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --from-stage data --download-only`. Use `--dry-run` to see the detailed Slurm plan from an empty work directory. Use `--to-stage preflight` to run only the checks. Scheduler partition, QOS, account, job limits and the module are set in one file, [config.example.env](config.example.env): copy it to `<workdir>/config.env`. The launcher option `--prune` is off by default. When requested, it deletes receipt-verified generated data after a complete final comparison, including one that finds differences. A pruned run cannot be resumed.
 
 ## Run without Slurm
 
@@ -28,11 +28,13 @@ Only the data: `bash replication/run_all.sh --workdir /path/to/large/disk/fin516
 bash replication/run_all.sh --workdir /path/to/large/disk/fin516 --local
 ```
 
-The local scheduler runs jobs and arrays from the same launcher on one Linux machine, with the same dependency graph, package pins and task receipts. It schedules processes within the CPU and memory requests and keeps its queue and accounting under the run root. It uses fixed array throttles and skips the optional Slurm rebalancer.
+The local scheduler runs jobs and arrays from the same launcher on one Linux machine, with the same dependency graph, package pins and task receipts. It keeps its queue and accounting under the run root. It uses fixed array throttles and skips the optional Slurm rebalancer.
 
 Allow about 270 GiB of free disk and install Python 3.13 and the [paper tools](ENVIRONMENT.md). The run requires roughly 1,063 CPU hours and up to 64 GiB of RAM for one task. Provide at least 64 GiB of RAM and allow for the operating system. Ideally the scheduler has at least 64 GiB available after that allowance. Wall time is approximately CPU hours divided by cores when the graph can keep them busy. For example, allow about 35 hours on 32 cores plus time for serial stages and downloads. A different CPU count or BLAS library can change floating-point roundoff.
 
-The default scheduler budget is all available CPUs and 90% of physical RAM. Use `--local-cpus N --local-mem-gib N` or set `FIN516_LOCAL_CPUS` and `FIN516_LOCAL_MEM_GIB` to choose budgets. Use `--local --detach` to leave the run in the background, `--local --status` to see queued, running and completed tasks, and `--local --stop` to stop the scheduler and its running jobs. Repeat the original run command to continue with the completed receipts.
+CPU and memory requests determine which tasks can run together. The scheduler warns in the task and scheduler logs when sampled process-tree RSS exceeds a memory request by more than 25%, and `FIN516_LOCAL_ENFORCE_MEMORY=1` makes that overrun end the task as failed. The default budgets use the detected machine and container (cgroup) limits, with 90% of the detected RAM, and can be overridden with `--local-cpus N --local-mem-gib N` or `FIN516_LOCAL_CPUS` and `FIN516_LOCAL_MEM_GIB`.
+
+Use `--local --detach` to leave the run in the background, `--local --status` to see queued, running and completed tasks, and `--local --stop` to stop the scheduler and its running jobs. Repeat the original run command to continue with the completed receipts.
 
 ## What the project asks and finds
 
@@ -111,7 +113,7 @@ From an immutable (read-only) checkout of this repository, with a shared venv pr
     --max-running 8 --max-array-tasks 8 --prune
 ```
 
-Add `--dry-run` first to print the task graph without creating outputs or submitting jobs. Add `--partition`, `--qos` or `--account` if your site needs them; otherwise Slurm defaults apply. The launcher submits Slurm arrays and the paper build, loads `anaconda3/2025.12` inside each allocation, writes receipts for every task and does not run numerical work on the login node. Resume an interrupted run with `--resume`. `--prune` deletes receipt-verified generated data after the final comparison; omit it to keep the data. `replication/run_reproduction.sh` is a wrapper for the same command. The full option list, stage order and receipt rules are in [pipeline/FULL_RUN.md](pipeline/FULL_RUN.md).
+Add `--dry-run` first to print the task graph without creating outputs or submitting jobs. Add `--partition`, `--qos` or `--account` if your site needs them; otherwise Slurm defaults apply. The launcher submits Slurm arrays and the paper build, loads `anaconda3/2025.12` inside each allocation, writes receipts for every task and does not run numerical work on the login node. Resume an interrupted run with `--resume`. `--prune` deletes receipt-verified generated data after a complete final comparison, including one that finds differences. Omit it to keep the data. `replication/run_reproduction.sh` is a wrapper for the same command. The full option list, stage order and receipt rules are in [pipeline/FULL_RUN.md](pipeline/FULL_RUN.md).
 
 ### 3. Outputs
 
@@ -136,7 +138,7 @@ python replication/compare_results.py --reference replication/stored_results --n
 python replication/code/06_paper_assets/summarize_comparison.py comparison_out/cells.csv.gz
 ```
 
-`cells.csv.gz` has one row per compared cell (status, source file, key, column, reference value, new value, difference and the tolerance class applied). `report.txt` and `comparison.json` summarise the counts per class; `paper_precision.txt` compares the printed paper (number macros, table files, figures and PDF pages). `summarize_comparison.py` counts numeric cells and the cells outside a band you choose (`--atol`, `--rtol`). The tolerance classes are described in [code/06_paper_assets/TOLERANCES.md](code/06_paper_assets/TOLERANCES.md). `--help` of each script lists its options.
+`cells.csv.gz` has one row per compared cell (status, source file, key, column, reference value, new value, difference and the tolerance class applied). `report.txt` and `comparison.json` summarise the counts per class; `paper_precision.txt` compares the printed paper (number macros, table files, figures and PDF pages). `summarize_comparison.py` counts numeric cells and the cells outside a band you choose (`--atol`, `--rtol`). Use `--summary-only` for the counts of equal and differing values by kind printed by the monitor. The tolerance classes are described in [code/06_paper_assets/TOLERANCES.md](code/06_paper_assets/TOLERANCES.md). `--help` of each script lists its options.
 
 ### 5. Resources
 

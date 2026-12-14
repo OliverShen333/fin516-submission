@@ -1,5 +1,6 @@
 """Exercise blank-run startup, frozen archives, and run-scoped Slurm monitoring."""
 import contextlib
+import gzip
 import hashlib
 import io
 import json
@@ -329,6 +330,9 @@ class MonitorTests(unittest.TestCase):
                 mock.patch.object(run_all.time, 'sleep'):
             with self.assertRaisesRegex(SystemExit, 'job 100: left Slurm without receipts'):
                 run_all.wait_and_report(self.args)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(run_all.status(self.args), 1)
+        self.assertIn('Jobs left the queue without receipts: R.0 (100)', output.getvalue())
 
     def test_impossible_dependency_is_reported(self):
         self.shim('squeue', '100_[1]|fin516-R.0|PENDING|DependencyNeverSatisfied')
@@ -352,20 +356,69 @@ class MonitorTests(unittest.TestCase):
         pdf.write_bytes(b'right')
         self.assertEqual(run_all.recorded_hash(self.root, 'PDF', pdf), hashlib.sha256(b'right').hexdigest())
 
-    def test_paper_difference_is_disclosed_and_published_atomically(self):
+    def final_plan(self, *, pdf_receipt=True, comparison_receipt=True):
+        self.write('submission.json', [dict(node=node, job_id=str(job), task_ids=['0'])
+                                       for node, job in [('PDF.0', 200), ('comparison.0', 201)]])
+        self.shim('squeue')
         final = run_all.final_outputs(self.root)
         pdf = final['pdf']
-        comparison = final['comparison']/'paper_precision.json'
-        for stage, path, data in (('PDF', pdf, b'rebuilt'),
-                                  ('comparison', comparison, b'{"verdict": "FAIL"}')):
-            path.parent.mkdir(parents=True)
-            path.write_bytes(data)
-            self.write(f'receipts/{stage}.0.0.json', dict(outputs={
-                path.relative_to(self.root).as_posix(): {'sha256': hashlib.sha256(data).hexdigest()}}))
-        with contextlib.redirect_stdout(io.StringIO()) as output:
-            run_all.report(self.args)
-        self.assertIn('Completed with paper differences.', output.getvalue())
+        comparison = final['comparison']
+        pdf.parent.mkdir(parents=True)
+        pdf.write_bytes(b'rebuilt')
+        if pdf_receipt:
+            self.final_receipt('PDF', '200', [pdf])
+        if comparison_receipt:
+            comparison.mkdir()
+            (comparison/'comparison.json').write_text('{"summary": {"status": "FAIL", "failed": 1, "cells": 3}}')
+            (comparison/'report.txt').write_text('One difference\n')
+            (comparison/'paper_precision.json').write_text('{"verdict": "FAIL"}')
+            (comparison/'paper_precision.txt').write_text('Paper-precision verdict: FAIL\n')
+            with gzip.open(comparison/'cells.csv.gz', 'wt') as handle:
+                handle.write('source,reference,new\na,1,1\na,2,3\na,word,word\n')
+            self.final_receipt('comparison', '201', comparison.iterdir())
+
+    def final_receipt(self, stage, job, files):
+        self.write(f'receipts/{stage}.0.0.json', dict(status='succeeded', job_id=job, outputs={
+            path.relative_to(self.root).as_posix(): {'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+            for path in files}))
+
+    def test_paper_difference_is_disclosed_and_published_atomically(self):
+        self.final_plan()
+        for status, local in ((False, False), (True, False), (False, True), (True, True)):
+            self.args.local = local
+            with self.subTest(status=status, local=local), contextlib.redirect_stdout(io.StringIO()) as output:
+                if status:
+                    self.assertEqual(run_all.status(self.args), 0)
+                else:
+                    run_all.wait_and_report(self.args)
+                self.assertIn('Completed with paper differences.', output.getvalue())
+                self.assertIn('3 (2 equal, 1 differing)', output.getvalue())
+                self.assertIn('1 cell differs outside its class tolerance', output.getvalue())
         self.assertEqual((self.args.workdir/'output/main.pdf').read_bytes(), b'rebuilt')
+
+    def test_failed_comparison_does_not_publish_stale_outputs(self):
+        self.final_plan(comparison_receipt=False)
+        run_all.final_outputs(self.root)['pdf'].write_bytes(b'stale')
+        self.shim('sacct', '201|FAILED|1:0')
+        with self.assertRaisesRegex(SystemExit, 'comparison.0, job 201: FAILED'):
+            run_all.wait_and_report(self.args)
+        self.assertEqual(run_all.status(self.args), 1)
+        self.assertFalse((self.args.workdir/'output/main.pdf').exists())
+
+    def test_comparison_failure_still_publishes_verified_pdf(self):
+        self.final_plan(comparison_receipt=False)
+        self.shim('sacct', '201|FAILED|1:0')
+        with self.assertRaisesRegex(SystemExit, 'comparison.0, job 201: FAILED'):
+            run_all.wait_and_report(self.args)
+        self.assertEqual((self.args.workdir/'output/main.pdf').read_bytes(), b'rebuilt')
+
+    def test_failed_pdf_does_not_publish_existing_pdf(self):
+        self.final_plan(pdf_receipt=False)
+        self.shim('sacct', '200|FAILED|1:0')
+        with self.assertRaisesRegex(SystemExit, 'PDF.0, job 200: FAILED'):
+            run_all.wait_and_report(self.args)
+        self.assertEqual(run_all.status(self.args), 1)
+        self.assertFalse((self.args.workdir/'output/main.pdf').exists())
 
     def test_partial_run_does_not_publish_stale_pdf(self):
         self.write('receipts/R.0.retry.json', dict(status='succeeded', job_id='100'))

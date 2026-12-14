@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest import mock
 
 PACKAGE = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PACKAGE / 'pipeline'))
+sys.path[:0] = [str(PACKAGE), str(PACKAGE / 'pipeline')]
 import integrated_runner as ir  # noqa: E402
 
 SHIM = {
@@ -259,6 +259,81 @@ class StagingFileTests(unittest.TestCase):
         self.assertFalse(ir.staging_file('data/derived/x/2020-02/perp.parquet'))
         self.assertFalse(ir.staging_file('data/derived/x/result.tmp'))
         self.assertFalse(ir.staging_file('data/derived/x/.hidden.csv'))
+
+
+class ComparisonTaskTests(Base):
+    def execute(self, crash=False, incomplete=False):
+        from pipeline import task
+
+        root = Path(self.tmp)/'run'
+        work = root/'work'
+        work.mkdir(parents=True)
+        (work/'environment.json').write_text('{}')
+        taskfile = work/'task.json'
+        taskfile.write_text(json.dumps([dict(stage='comparison', node='comparison.0', id='0',
+            smoke=False, prerequisites=[], internal='comparison', commands=[],
+            parents=['work/comparison', 'work/pdf_comparison'])]))
+
+        def script(name, lines):
+            path = Path(self.tmp)/f'{name}.py'
+            path.write_text('\n'.join(lines) + '\n')
+            return [str(path)]
+
+        directory = work/'comparison'
+        cells = script('cells', [
+            'import gzip',
+            'from pathlib import Path',
+            f'out = Path({str(directory)!r})',
+            'out.mkdir(exist_ok=True)',
+            *(['raise SystemExit(1)'] if crash else []),
+            """(out/'comparison.json').write_text('{"summary": {"status": "FAIL", "cells": 1, "failed": 1}}')""",
+            "(out/'report.txt').write_text('One cell differs')",
+            "with gzip.open(out/'cells.csv.gz', 'wt') as stream:",
+            "    stream.write('source,reference,new\\na,1,2\\n')",
+            'raise SystemExit(1)',
+        ])
+        pdf = script('pdf', [
+            'from pathlib import Path',
+            f'out = Path({str(work/"pdf_comparison")!r})',
+            'out.mkdir(exist_ok=True)',
+            "(out/'comparison.json').write_text('{}')",
+        ])
+        precision = script('precision', [
+            'from pathlib import Path',
+            f'out = Path({str(directory)!r})',
+            *([] if incomplete else ["""(out/'paper_precision.json').write_text('{"verdict": "FAIL"}')"""]),
+            "(out/'paper_precision.txt').write_text('Paper-precision verdict: FAIL')",
+        ])
+        env = dict(FIN516_RUN_ROOT=str(root), FIN516_WORK_DIR=str(work), SLURM_JOB_ID='101',
+                   SLURM_ARRAY_JOB_ID='101', SLURM_ARRAY_TASK_ID='0')
+        with mock.patch.dict(os.environ, env), mock.patch.object(sys, 'argv', ['task.py', str(taskfile)]), \
+                mock.patch.object(task, 'assets', return_value=[cells, pdf, precision]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            if crash or incomplete:
+                with self.assertRaisesRegex(RuntimeError, 'Comparison did not write'):
+                    task.main()
+            else:
+                task.main()
+        return work
+
+    def test_exit_one_with_full_reports_writes_success_receipt(self):
+        work = self.execute()
+        receipt = json.loads((work/'receipts/comparison.0.0.json').read_text())
+        self.assertEqual(receipt['status'], 'succeeded')
+        self.assertEqual(receipt['comparison'], dict(status='FAIL', cells=1, failed=1))
+        self.assertIn('work/comparison/cells.csv.gz', receipt['outputs'])
+        self.assertFalse((work/'failures/comparison.0.0.json').exists())
+
+    def test_exit_one_without_reports_writes_failure(self):
+        work = self.execute(crash=True)
+        self.assertFalse((work/'receipts/comparison.0.0.json').exists())
+        failure = json.loads((work/'failures/comparison.0.0.json').read_text())
+        self.assertEqual(failure['status'], 'failed')
+
+    def test_incomplete_precision_report_writes_failure(self):
+        work = self.execute(incomplete=True)
+        self.assertFalse((work/'receipts/comparison.0.0.json').exists())
+        self.assertIn('paper_precision.json', (work/'failures/comparison.0.0.json').read_text())
 
 
 class SourceHashTests(unittest.TestCase):

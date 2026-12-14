@@ -90,6 +90,37 @@ class Scenario(Base):
         return error, [(s['name'], s['deps']) for s in self.shim.state['submitted']]
 
 
+class PruneAfterComparison(Scenario):
+    def run_case(self, finding, prune=True):
+        def finish_comparison():
+            self.finish('comparison.0', receipts=finding, state='COMPLETED' if finding else 'FAILED')
+            if finding:
+                path = self.root/'work/receipts/comparison.0.0.json'
+                receipt = json.loads(path.read_text())
+                receipt['comparison'] = dict(status='FAIL', cells=1, failed=1)
+                path.write_text(json.dumps(receipt))
+
+        self.old_state(['PDF'])
+        self.events[1] = finish_comparison
+        return self.launch('comparison', resume=True, extra=['--prune'] if prune else [],
+                           throttle={'fin516-prune.0': 2})
+
+    def test_completed_comparison_finding_unblocks_requested_prune(self):
+        error, submitted = self.run_case(finding=True)
+        self.assertIsNone(error)
+        self.assertEqual(submitted, [('fin516-comparison.0', []), ('fin516-prune.0', [])])
+
+    def test_failed_comparison_does_not_unblock_prune(self):
+        error, submitted = self.run_case(finding=False)
+        self.assertRegex(error, r'comparison.*ended in FAILED')
+        self.assertEqual(submitted, [('fin516-comparison.0', [])])
+
+    def test_default_does_not_submit_prune(self):
+        error, submitted = self.run_case(finding=True, prune=False)
+        self.assertIsNone(error)
+        self.assertEqual(submitted, [('fin516-comparison.0', [])])
+
+
 class WaitingConsumer(Scenario):
     """R is submitted, funding waits for the QOS submit budget (two refusals), then R's job ends."""
 

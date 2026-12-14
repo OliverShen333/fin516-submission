@@ -15,6 +15,7 @@ import csv
 import gzip
 import math
 import sys
+from decimal import Decimal
 
 csv.field_size_limit(sys.maxsize)
 
@@ -41,11 +42,13 @@ def main(argv=None):
     parser.add_argument('--atol', type=float, default=1e-9)
     parser.add_argument('--rtol', type=float, default=1e-8)
     parser.add_argument('--list-outside', type=int, default=20, help='number of numeric cells outside the band to print')
+    parser.add_argument('--summary-only', action='store_true', help='show counts of equal and differing values by kind')
     args = parser.parse_args(argv)
     total = numeric = outside = outside_atol = 0
     max_abs = max_rel = 0.0
     nonnumeric = collections.Counter()
     nonnumeric_equal = 0
+    numeric_equal = 0
     examples = []
     with gzip.open(args.cells, 'rt', newline='') as handle:
         for row in csv.DictReader(handle):
@@ -59,6 +62,11 @@ def main(argv=None):
                     nonnumeric[row['source']] += 1
                 continue
             numeric += 1
+            if args.summary_only:
+                if (left_text == right_text or (math.isnan(ref) and math.isnan(new))
+                        or (ref == new and Decimal(left_text) == Decimal(right_text))):
+                    numeric_equal += 1
+                continue
             if math.isnan(ref) and math.isnan(new):
                 continue
             if math.isnan(ref) or math.isnan(new) or math.isinf(ref) or math.isinf(new):
@@ -78,6 +86,13 @@ def main(argv=None):
                 outside += 1
                 if len(examples) < args.list_outside:
                     examples.append((row['source'], row['key'], row['column'], row['reference'], row['new']))
+    if args.summary_only:
+        text_differing = sum(nonnumeric.values())
+        equal = numeric_equal + nonnumeric_equal
+        print(f'  Cells compared   : {total:,} ({equal:,} equal, {total - equal:,} differing)')
+        print(f'  Numeric cells    : {numeric_equal:,} equal, {numeric - numeric_equal:,} differing')
+        print(f'  Non-numeric cells: {nonnumeric_equal:,} equal, {text_differing:,} differing')
+        return
     print(f'cells: {total}')
     print(f'numeric cells: {numeric}')
     print(f'non-numeric cells, equal text: {nonnumeric_equal}')

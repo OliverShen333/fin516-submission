@@ -2,6 +2,13 @@
  "rule": "A statement flagged by tests/catalogue_and_exact_equality/exact_equality_scan.py must be listed here (same file and statement text) with a reason, or be converted to the analytic comparison (analytic.close, atol 1e-9, rtol 1e-8).",
  "legitimate_exact": [
   {
+   "file": "code/06_paper_assets/summarize_comparison.py",
+   "statement": "or (ref == new and Decimal(left_text) == Decimal(right_text))):",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "Counts exact equality of values in the cell report. The decimal comparison checks for distinct values rounded to the same float."
+  },
+  {
    "file": "check_package.py",
    "statement": "if maximum != float(ledger['p92.posnet.maxn']['value']):",
    "kind": "compare:call float()",

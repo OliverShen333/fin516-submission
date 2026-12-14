@@ -367,7 +367,7 @@ def main():
     ap.add_argument('--only')
     ap.add_argument('--resume', action='store_true')
     ap.add_argument('--prune', action='store_true',
-                    help='After successful final comparison, delete receipt-verified generated data; retains results and evidence')
+                    help='After the final comparison completes, delete receipt-verified generated data even if cells differ')
     ap.add_argument('--partition', default=os.environ.get('FIN516_PARTITION', ''))
     ap.add_argument('--qos', default=os.environ.get('FIN516_QOS', ''))
     ap.add_argument('--account', default=os.environ.get('FIN516_ACCOUNT', ''))
@@ -454,6 +454,8 @@ def main():
     if args.prune:
         if 'comparison' not in selected:
             ap.error('--prune requires the final comparison stage')
+        # The comparison task receipts completed reports regardless of their verdict.
+        # The usual afterok dependency still excludes incomplete or failed comparisons.
         order.append('prune')
         stages['prune'] = dict(depends=['comparison'], parents=['work:prune.json'],
                               resources=dict(cpus=1, mem='2G', time='01:00:00'))

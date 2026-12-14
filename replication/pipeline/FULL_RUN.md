@@ -67,7 +67,7 @@ Time limits are 12 hours for `O` and `T`, 3 hours for `H8`, `H17`, `M`, `H18`, `
 
 The raw archives stay read-only. The run directory holds the generated data, the results and the receipts. Prices and features are consumed by later stages (the general-model, trading and sensitivity stages and the raw tick audits), so generated data cannot be deleted before the final registered consumer has finished.
 
-With `--prune`, a last Slurm task after the successful comparison verifies each recorded generated-data file against its receipt before deleting it. It keeps symbolic-link inputs untouched (it does not follow input links), and retains all results, logs and receipts, and writes `work/prune.json`. A pruned run cannot be resumed; use a fresh run. Pruning reduces the retained disk after the run; it does not lower the peak during the run.
+With `--prune`, a final task verifies each recorded generated-data file against its receipt before deleting it. The task runs after the final comparison writes a successful receipt, including when the comparison finds differences. An execution failure or incomplete comparison prevents cleanup. It keeps symbolic-link inputs untouched (it does not follow input links), and retains all results, logs and receipts, and writes `work/prune.json`. A pruned run cannot be resumed; use a fresh run. Pruning reduces the retained disk after the run; it does not lower the peak during the run.
 
 ## Run directory
 

@@ -8,8 +8,105 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 SCHEDULER = Path(__file__).resolve().parents[2] / 'local_scheduler'
+sys.path.insert(0, str(SCHEDULER))
+import common
+import service
+
+
+class LocalLimits(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.proc = self.root/'proc'
+        self.cgroup = self.root/'cgroup'
+        for patch in (mock.patch.object(common.sys, 'platform', 'linux'),
+                      mock.patch.object(common.os, 'sched_getaffinity', return_value=set(range(8)), create=True),
+                      mock.patch.object(common.os, 'sysconf',
+                                        side_effect={'SC_PHYS_PAGES': 2**20, 'SC_PAGE_SIZE': 4096}.__getitem__)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def write(self, path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(str(text))
+
+    def test_v2_nested_limits_and_physical_minimum(self):
+        self.write(self.proc/'self/cgroup', '0::/outer/inner\n')
+        self.write(self.cgroup/'memory.max', 8 * 2**30)
+        self.write(self.cgroup/'cpu.max', 'max 100000')
+        self.assertEqual(common.machine_capacity(self.proc, self.cgroup), (8, 4096))
+        self.write(self.cgroup/'outer/memory.max', 2 * 2**30)
+        self.write(self.cgroup/'outer/cpu.max', '250000 100000')
+        self.write(self.cgroup/'outer/inner/memory.max', 'max')
+        self.write(self.cgroup/'outer/inner/cpu.max', '500000 100000')
+        cpu, memory = common.machine_limits(self.proc, self.cgroup)
+        self.assertEqual(cpu, (2.5, str(self.cgroup/'outer/cpu.max')))
+        self.assertEqual(memory, (2 * 2**30, str(self.cgroup/'outer/memory.max')))
+        self.assertEqual(common.machine_capacity(self.proc, self.cgroup), (2, 2048))
+        self.write(self.cgroup/'outer/inner/cpu.max', '50000 100000')
+        self.assertEqual(common.machine_capacity(self.proc, self.cgroup), (1, 2048))
+
+    def test_v1_mount_roots_and_nested_limits(self):
+        self.write(self.proc/'self/cgroup', '5:memory:/users/account/job\n4:cpu,cpuacct:/account/job\n')
+        mounts = (f'42 23 0:42 /users {self.cgroup}/ram rw - cgroup cgroup rw,memory\n'
+                  f'43 23 0:43 / {self.cgroup}/processors rw - cgroup cgroup rw,cpu,cpuacct\n')
+        self.write(self.proc/'self/mountinfo', mounts)
+        self.write(self.cgroup/'ram/memory.limit_in_bytes', 9223372036854771712)
+        self.write(self.cgroup/'ram/account/memory.limit_in_bytes', 2**30)
+        self.write(self.cgroup/'ram/account/job/memory.limit_in_bytes', 2 * 2**30)
+        for directory, quota in [('account', 350000), ('account/job', -1)]:
+            self.write(self.cgroup/f'processors/{directory}/cpu.cfs_quota_us', quota)
+            self.write(self.cgroup/f'processors/{directory}/cpu.cfs_period_us', 100000)
+        self.assertEqual(common.machine_capacity(self.proc), (3, 1024))
+
+    def test_v1_injectable_hierarchy_root_and_overrides(self):
+        self.write(self.proc/'self/cgroup', '5:memory:/team/leaf\n4:cpu,cpuacct:/team/leaf\n')
+        self.write(self.cgroup/'memory/team/leaf/memory.limit_in_bytes', 2**30)
+        self.write(self.cgroup/'cpu,cpuacct/team/cpu.cfs_quota_us', 100000)
+        self.write(self.cgroup/'cpu,cpuacct/team/cpu.cfs_period_us', 100000)
+        detected = common.machine_capacity
+        with mock.patch.object(common, 'machine_capacity', side_effect=lambda: detected(self.proc, self.cgroup)):
+            with mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(common.capacity(), (1, 921))
+            with mock.patch.dict(os.environ, FIN516_LOCAL_CPUS='4', FIN516_LOCAL_MEM_GIB='2.5'):
+                self.assertEqual(common.capacity(), (4, 2560))
+                self.assertEqual(common.capacity(2, 1024), (2, 1024))
+
+    def test_fake_proc_warns_once_and_can_enforce(self):
+        def process(pid, parent, group, pages):
+            stat = ['S', str(parent), str(group), *(['0'] * 18), str(pages)]
+            self.write(self.proc/f'{pid}/stat', f'{pid} (command (with parentheses)) ' + ' '.join(stat))
+
+        process(10, 1, 10, 9000)  # Worker RSS is excluded.
+        process(11, 10, 10, 2048)
+        process(12, 11, 12, 2048)  # Descendants can start a new process group.
+        process(13, 1, 13, 9000)
+        self.assertEqual(service.task_rss(service.process_snapshot(self.proc), 10), 16384)
+        for enforce in (False, True):
+            state = self.root/f'state-{enforce}'
+            state.mkdir()
+            with mock.patch.dict(os.environ, FIN516_LOCAL_ENFORCE_MEMORY=str(int(enforce))):
+                scheduler = service.Scheduler(state, 2, 128, proc_root=self.proc)
+            job = dict(id=1, name='sample', memory=10, cwd=str(state), output='task.log')
+            task = dict(id=1, index=None)
+            child = mock.Mock(pid=10)
+            child.poll.return_value = None
+            scheduler.running[1] = job, task, child, 100
+            with mock.patch.object(scheduler, 'interrupt') as interrupt, mock.patch('sys.stderr') as log:
+                scheduler.check_memory(10)
+                scheduler.check_memory(12)
+                line = (state/'task.log').read_text().strip()
+                self.assertIn('sample (1) exceeded requested memory (requested 10 MiB, observed 16.0 MiB RSS)', line)
+                self.assertEqual(line.count('WARNING'), 1)
+                self.assertEqual(sum(line in str(call) for call in log.write.call_args_list), 1)
+                if enforce:
+                    interrupt.assert_called_once_with(1, 'FAILED', 'exceeded requested memory', 16384)
+                else:
+                    interrupt.assert_not_called()
 
 
 class LocalScheduler(unittest.TestCase):
@@ -20,7 +117,7 @@ class LocalScheduler(unittest.TestCase):
         self.state = self.root / 'run/.local-scheduler'
         self.env = dict(os.environ, FIN516_LOCAL_STATE=str(self.state),
                         PATH=str(SCHEDULER / 'bin') + os.pathsep + os.environ['PATH'],
-                        FIN516_LOCAL_CPUS='2', FIN516_LOCAL_MEM_GIB='2',
+                        FIN516_LOCAL_CPUS='2', FIN516_LOCAL_MEM_GIB='2', FIN516_LOCAL_ENFORCE_MEMORY='0',
                         SAMPLE='copied', SLURM_ARRAY_TASK_ID='999')
         for name in ('sbatch', 'squeue', 'sacct', 'scancel', 'sinfo', 'scontrol'):
             self.assertTrue((SCHEDULER / 'bin' / name).is_file(), f'Missing local shim: {name}')
@@ -189,12 +286,24 @@ class LocalScheduler(unittest.TestCase):
         env = dict(self.env, FIN516_PYTHON=sys.executable)
         info = subprocess.check_output([*command, '--status'], text=True, env=env)
         self.assertIn('1 queued, 1 running, 1 done', info)
+        self.assertIn('Detected limits:', info)
+        self.assertIn('Local budget   : 2 CPUs, 2.00 GiB RAM. Memory enforcement: off.', info)
         subprocess.run([*command, '--stop'], env=env, check=True, capture_output=True)
         self.daemon.wait(timeout=10)
         self.wait_state(active, 'CANCELLED')
         self.wait_state(pending, 'PENDING')
         self.start()
         self.wait_state(pending, 'COMPLETED')
+
+    def test_memory_enforcement_is_reported_as_a_task_failure(self):
+        self.cleanup_daemon()
+        self.env['FIN516_LOCAL_ENFORCE_MEMORY'] = '1'
+        self.start()
+        job = self.submit('sleep 5; touch survived', '--mem=1M', '-J', 'session-memory')
+        self.wait_state(job, 'FAILED')
+        self.assertEqual(self.accounting(job, 'State,Reason'), ['FAILED|exceeded requested memory'])
+        self.assertIn('exceeded requested memory', (self.root/f'slurm-{job}.out').read_text())
+        self.assertFalse((self.root/'survived').exists())
 
 
 if __name__ == '__main__':

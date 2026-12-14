@@ -1,6 +1,7 @@
-"""Remove receipt-verified generated data only after final comparison succeeds.
+"""Remove receipt-verified generated data after a completed final comparison.
 
 This terminal cleanup deliberately keeps results, logs, environments and receipts.
+The comparison verdict does not affect eligibility.
 It cannot reduce the production peak before the last raw-data consumers finish.
 """
 import argparse
