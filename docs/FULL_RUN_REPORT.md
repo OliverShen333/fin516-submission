@@ -179,16 +179,15 @@ The paper was rebuilt from the stored results with `replication/rebuild.py --mod
 
 The SHA256 of the shipped `paper/build/main.pdf` is `f686fe83e2743c59a5ae737dfb8f0f5479ccb30d6ae3e2a04bbf6776caf975ca`. PDF metadata differs between builds, so rebuilt PDFs are compared by page count, text and rendered pages, not by file hash.
 
-Ledger comparison from the raw-data run, per key (the ledger does not depend on the manuscript layout):
+Ledger comparison from the raw-data run, per key (the ledger does not depend on the manuscript layout). For each key the value, the lower interval endpoint and the upper interval endpoint are compared; the key is placed in the class of its largest difference:
 
 | Item | Count |
 |---|---:|
 | Delivered ledger keys | 1,685 |
 | Of these present in the rebuilt ledger | 1,685 |
-| Values exactly equal | 1,580 |
-| Values equal to a relative 1e-12 | 42 |
-| Values equal to an absolute 1e-9 plus a relative 1e-8 | 23 |
-| Values equal as text | 40 |
+| Equal (identical text, or the same number written differently) | 1,617 |
+| Equal to an absolute or relative 1e-12 | 34 |
+| Equal to an absolute 1e-9 plus a relative 1e-8 | 34 |
 | Keys outside these bounds | 0 |
 | Keys only in the rebuilt ledger | 98 |
 
