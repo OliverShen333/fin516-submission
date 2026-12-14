@@ -18,7 +18,7 @@
 | `ci_float64_bootstrap` | 1e-9 | 1e-8 | `ci_lo` and `ci_hi` of cells that would otherwise be `ci_other`, when the gate below holds |
 | `informational_runtime` | | | wall-clock and memory columns; status INFO, never a failure |
 | `provenance_counter` | | | `selection_fit_calls_including_pilot`; status INFO |
-| `informational_draw_counter` | | | `valid_r2_draws` and `valid_ic_draws` in `funding_ols_h5.csv` and `tree_group_retrain.csv`, when the stored cell is blank and the rebuilt cell is filled; status INFO |
+| `informational_draw_counter` | | | `valid_r2_draws` and `valid_ic_draws` in `funding_ols_h5.csv` and `tree_group_retrain.csv`, when the stored cell is blank and the rebuilt cell is exactly 9999 (any other change is judged by the normal rules); status INFO |
 | `informational_provenance_text` | | | the `evidence` and `note` entries of `2026-12-04_binance_fees/evidence/source_registry.json` when the text differs (html or txt evidence name, note text); status INFO |
 | `rounding_diagnostic` | 1e-9 | 1e-8 | the `max_m0_*` rounding maxima; one-sided: a new value smaller than the reference passes |
 

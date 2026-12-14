@@ -142,7 +142,9 @@
       "valid_r2_draws",
       "valid_ic_draws"
     ],
-    "note": "A bootstrap draw counter that is blank in the stored file and filled in the rebuilt file. The cell is listed and counted as informational and never counts as a difference; no ledger entry reads these columns."
+    "reference": "",
+    "new": "9999",
+    "note": "A bootstrap draw counter that is blank in the stored file and 9999 in the rebuilt file; any other change in these cells is judged by the normal rules. The cell is listed and counted as informational and never counts as a difference; no ledger entry reads these columns."
   },
   "informational_provenance_text": {
     "status": "INFO",

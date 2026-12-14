@@ -12,6 +12,7 @@ from unittest import mock
 
 SCHEDULER = Path(__file__).resolve().parents[2] / 'local_scheduler'
 sys.path.insert(0, str(SCHEDULER))
+import cgroups
 import common
 import service
 
@@ -133,7 +134,85 @@ class LocalLimits(unittest.TestCase):
         state = common.memory_state(self.proc, self.cgroup)
         self.assertEqual((state['limit'], state['current'], state['budget']), (2**30, 2**29, 2**29 * 9 // 10))
         self.write(self.cgroup/'memory/job/memory.usage_in_bytes', 'not a number')
-        self.assertEqual(common.memory_state(self.proc, self.cgroup)['current'], 0)
+        self.assertIsNone(cgroups.current_usage(self.cgroup/'memory/job/memory.limit_in_bytes'))
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual((state['remaining'], state['current']), (2**30, 0))  # no meminfo: the host estimate is all of RAM, capped by the limit
+
+    def test_unreadable_or_malformed_usage_is_never_zero(self):
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 2**31)
+        self.write(self.proc/'meminfo', 'MemTotal: 4194304 kB\nMemAvailable: 524288 kB\n')  # 512 MiB available
+        limit_file = self.cgroup/'job/memory.max'
+        self.assertIsNone(cgroups.current_usage(limit_file))  # memory.current is missing
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual(state['remaining'], 2**29)
+        self.assertEqual(state['budget'], 2**29 * 9 // 10)
+        for text in ('max', '', 'not a number', '12abc'):
+            self.write(self.cgroup/'job/memory.current', text)
+            self.assertIsNone(cgroups.current_usage(limit_file), text)
+            self.assertEqual(common.memory_state(self.proc, self.cgroup)['remaining'], 2**29, text)
+        self.write(self.cgroup/'job/memory.current', 2**30)
+        self.assertEqual(cgroups.current_usage(limit_file), 2**30)
+        # With a readable usage of 1 GiB and 512 MiB available on the host, the host value is smaller.
+        self.assertEqual(common.memory_state(self.proc, self.cgroup)['remaining'], 2**29)
+
+    def test_unknown_usage_with_ample_host_memory_is_capped_by_the_limit(self):
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 2**30)
+        self.write(self.cgroup/'job/memory.current', 'garbage')
+        self.write(self.proc/'meminfo', 'MemTotal: 4194304 kB\nMemAvailable: 3145728 kB\n')
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual(state['remaining'], 2**30)
+        self.assertEqual(state['budget'], 2**30 * 9 // 10)
+
+    def test_nested_level_with_unknown_usage_does_not_hide_a_known_level(self):
+        self.write(self.proc/'self/cgroup', '0::/outer/inner\n')
+        self.write(self.cgroup/'outer/memory.max', 2**31)
+        self.write(self.cgroup/'outer/memory.current', 2**31 - 2**27)  # 128 MiB left
+        self.write(self.cgroup/'outer/inner/memory.max', 2**30)
+        self.write(self.proc/'meminfo', 'MemTotal: 4194304 kB\nMemAvailable: 3145728 kB\n')
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual(state['remaining'], 2**27)
+        self.assertEqual(state['source'], str(self.cgroup/'outer/memory.max'))
+
+    def test_host_memory_available_below_the_cgroup_remaining_sets_the_budget(self):
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 2**31)
+        self.write(self.cgroup/'job/memory.current', 2**28)  # 1.75 GiB left
+        self.write(self.proc/'meminfo', 'MemTotal: 4194304 kB\nMemAvailable: 1048576 kB\n')  # 1 GiB available
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual(state['remaining'], 2**30)
+        self.assertEqual(state['budget'], 2**30 * 9 // 10)
+
+    def test_request_between_remaining_and_limit_warns_and_continues(self):
+        import contextlib, io
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 2**31)
+        self.write(self.cgroup/'job/memory.current', 2**30)  # 1 GiB left, 2 GiB limit
+        self.write(self.cgroup/'job/cpu.max', 'max 100000')
+        detected, state = common.machine_capacity, common.memory_state
+        with mock.patch.object(common, 'machine_capacity', side_effect=lambda: detected(self.proc, self.cgroup)), \
+                mock.patch.object(common, 'memory_state', side_effect=lambda: state(self.proc, self.cgroup)), \
+                mock.patch.dict(os.environ, {}, clear=True):
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(common.capacity(1, 1024), (1, 1024))
+            self.assertEqual(err.getvalue(), '')  # equal to the remaining memory: no warning
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(common.capacity(1, 1536), (1, 1536))
+            lines = err.getvalue().splitlines()
+            self.assertEqual(len(lines), 1)
+            self.assertIn('1536 MiB', lines[0]); self.assertIn('1024 MiB', lines[0])
+            os.environ['FIN516_LOCAL_MEM_GIB'] = '1.5'
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(common.capacity(1), (1, 1536))
+            self.assertEqual(len(err.getvalue().splitlines()), 1)
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaisesRegex(ValueError, '--allow-overcommit'):
+                    common.capacity(1, 4096)
+            self.assertEqual(err.getvalue(), '')
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(common.capacity(1, 4096, allow_overcommit=True), (1, 4096))
+            self.assertEqual(err.getvalue(), '')  # above the hard limit: the overcommit path stays quiet
 
     def test_without_a_limit_the_budget_follows_available_physical_memory(self):
         self.write(self.proc/'self/cgroup', '0::/job\n')

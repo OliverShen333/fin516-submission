@@ -2,6 +2,13 @@
  "rule": "A statement flagged by tests/catalogue_and_exact_equality/exact_equality_scan.py must be listed here (same file and statement text) with a reason, or be converted to the analytic comparison (analytic.close, atol 1e-9, rtol 1e-8).",
  "legitimate_exact": [
   {
+   "file": "compare_results.py",
+   "statement": "and a == spec['reference'] and b == spec['new']): return 'informational_draw_counter'",
+   "kind": "compare:reference operand",
+   "decision": "legitimate-exact",
+   "reason": "Compares the stored and rebuilt cell texts with the two expected strings of the rule file (blank and 9999); a text match, not a floating-point comparison."
+  },
+  {
    "file": "code/06_paper_assets/summarize_comparison.py",
    "statement": "or (ref == new and Decimal(left_text) == Decimal(right_text))):",
    "kind": "compare:reference operand",

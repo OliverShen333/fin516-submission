@@ -65,20 +65,23 @@ def available_memory(proc_root=Path('/proc')):
 def memory_state(proc_root=Path('/proc'), cgroup_root=None):
     """Hard limit, current usage and default budget of memory, in bytes.
 
-    With cgroup limits, the budget is 90% of the smallest remaining memory
-    (limit minus current usage) over the nested levels. Without one it is
-    90% of the available physical memory.
+    The remaining memory is the smallest of the host MemAvailable and, for every nested
+    cgroup level, the limit minus the current usage. A level whose usage cannot be read
+    counts as fully used: its remaining memory is the smaller of its limit and the host
+    MemAvailable. The budget is 90% of the remaining memory.
     """
     ram, ram_source = physical_ram(), 'physical RAM'
     free = available_memory(proc_root)
     free = ram if free is None else min(ram, free)
-    state = (free, ram, ram - free, ram_source)
+    levels = [(free, ram, ram - free, ram_source)]
     if sys.platform == 'linux':
-        levels = [(value - cgroups.current_usage(path), value, cgroups.current_usage(path), path)
-                  for value, path in cgroups.limits(proc_root, cgroup_root)[0] if value <= ram]
-        if levels:
-            state = min(levels)
-    remaining, limit, current, source = state
+        for value, path in cgroups.limits(proc_root, cgroup_root)[0]:
+            if value > ram:
+                continue
+            usage = cgroups.current_usage(path)
+            remaining = min(value, free) if usage is None else value - usage
+            levels.append((remaining, value, value - remaining if usage is None else usage, path))
+    remaining, limit, current, source = min(levels)
     return dict(limit=limit, source=source, current=current, remaining=max(0, remaining),
                 budget=max(0, remaining) * 9 // 10)
 
@@ -100,6 +103,7 @@ def capacity(cpus=None, mem=None, allow_overcommit=False):
     """Return the (CPUs, MiB) budget; a request above the detected hard limit is refused."""
     detected_cpus, detected_mem = machine_capacity()
     cpus = cpus or positive_int(os.environ.get('FIN516_LOCAL_CPUS', detected_cpus))
+    explicit = bool(mem) or 'FIN516_LOCAL_MEM_GIB' in os.environ
     mem = mem or (memory_budget(os.environ['FIN516_LOCAL_MEM_GIB'])
                   if 'FIN516_LOCAL_MEM_GIB' in os.environ else memory_state()['budget'] // MIB)
     if not allow_overcommit:
@@ -107,6 +111,11 @@ def capacity(cpus=None, mem=None, allow_overcommit=False):
             if asked > limit:
                 raise ValueError(f'Requested {name} budget {asked}{unit} exceeds the detected limit {limit}{unit}. '
                                  'Lower it or pass --allow-overcommit.')
+    if explicit and mem <= detected_mem:
+        remaining = memory_state()['remaining'] // MIB
+        if mem > remaining:
+            print(f'Warning: requested memory budget {mem} MiB is above the {remaining} MiB remaining now '
+                  f'(hard limit {detected_mem} MiB); continuing.', file=sys.stderr)
     return cpus, mem
 
 

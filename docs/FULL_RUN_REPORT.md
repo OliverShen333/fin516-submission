@@ -127,6 +127,8 @@ No production job opened a delivered numeric file successfully. Stat probes of u
 
 ## 6. Comparison with the delivered results
 
+The comparison rules normalize run paths before comparing, and they treat the draw-counter cells (stored blank, rebuilt 9999) and the registry provenance text cells as informational: these are listed separately and not counted as failed. The table below lists the cells of the executed run by the class they had when it was compared.
+
 The `comparison` stage compared 1,929,721 numeric and text cells from 92 delivered result files with the rebuilt files.
 
 | | Cells |

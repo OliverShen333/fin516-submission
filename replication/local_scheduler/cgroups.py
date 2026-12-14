@@ -97,10 +97,10 @@ def collect(directory, memory, cpus, unified):
 
 
 def current_usage(limit_path):
-    """Bytes in use by the cgroup that owns a memory limit file (0 when unreadable)."""
+    """Bytes in use by the cgroup that owns a memory limit file, or None when the usage is unreadable or malformed."""
     path = Path(limit_path)
     name = 'memory.current' if path.name == 'memory.max' else 'memory.usage_in_bytes'
     try:
         return max(0, int(read(path.with_name(name))))
     except ValueError:
-        return 0
+        return None

@@ -403,7 +403,7 @@ class MonitorTests(unittest.TestCase):
             (comparison/'paper_precision.json').write_text(json.dumps(dict(verdict=verdict)))
             (comparison/'paper_precision.txt').write_text(f'Paper-precision verdict: {verdict}\n')
             with gzip.open(comparison/'cells.csv.gz', 'wt') as handle:
-                handle.write('source,reference,new\na,1,1\na,2,3\na,word,word\n')
+                handle.write('status,source,reference,new\nPASS,a,1,1\nFAIL,a,2,3\nPASS,a,word,word\n')
             self.final_receipt('comparison', '201', comparison.iterdir())
 
     def final_receipt(self, stage, job, files):
@@ -421,7 +421,7 @@ class MonitorTests(unittest.TestCase):
                 else:
                     self.assertEqual(run_all.wait_and_report(self.args), 2)
                 self.assertIn('Completed with paper differences.', output.getvalue())
-                self.assertIn('3 (2 equal, 1 differing)', output.getvalue())
+                self.assertIn('3 (2 identical, 0 within tolerance or normalized, 0 informational, 1 failed)', output.getvalue())
                 self.assertIn('1 cell differs outside its class tolerance', output.getvalue())
         self.assertEqual((self.args.workdir/'output/main.pdf').read_bytes(), b'rebuilt')
 

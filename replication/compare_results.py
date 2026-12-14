@@ -71,7 +71,8 @@ def special_class(rules, path, column, a, b, unit, key=''):
     """Name of an extension class that claims this cell, else None. Order: counter, diagnostic, runtime."""
     if column in IDENTITY or a is None or b is None: return None
     spec = rules.get('informational_draw_counter')
-    if spec and path in spec['sources'] and column in spec['columns'] and a == '' and b != '': return 'informational_draw_counter'
+    if (spec and path in spec['sources'] and column in spec['columns']
+            and a == spec['reference'] and b == spec['new']): return 'informational_draw_counter'
     spec = rules.get('informational_provenance_text')
     if (spec and path in spec['sources'] and column in spec['columns']
             and re.search(spec['key_pattern'], key)): return 'informational_provenance_text'

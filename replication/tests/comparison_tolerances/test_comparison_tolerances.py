@@ -262,6 +262,54 @@ class InformationalClasses(Base):
         self.assertIn('informational cells: 2 ', text.getvalue())
         self.assertIn('informational_draw_counter: 2', text.getvalue())
 
+    def summary_text(self, out):
+        import contextlib, io
+        sys.path.insert(0, str(PACKAGE/'code/06_paper_assets'))
+        import summarize_comparison
+        with contextlib.redirect_stdout(io.StringIO()) as text:
+            summarize_comparison.main([str(Path(out)/'cells.csv.gz'), '--summary-only'])
+        return text.getvalue()
+
+    def test_summary_counts_follow_the_status_column(self):
+        name = '2026-12-05_final23_diag/tables/funding_ols_h5.csv'
+        header = ['period', 'h', 'n', 'valid_r2_draws', 'valid_ic_draws', 'coef', 'beta_x']
+        ref = [['2021-01', '5', '100', '', '', '1.0', '2.0'],
+               ['2021-02', '5', '90', '9999', '9999', '1.0', '2.0']]
+        new = [['2021-01', '5', '100', '9999', '9999', '1.0000000005', '2.5'],
+               ['2021-02', '5', '90', '9999', '9999', '1.0', '2.0']]
+        rc, out = self.run_pair(ref, new, header=header, name=name)
+        self.assertEqual(rc, 1)
+        by = {}
+        for c in cells(out):
+            by.setdefault(c['status'], []).append(c)
+        self.assertEqual({k: len(v) for k, v in by.items()}, {'PASS': 11, 'INFO': 2, 'FAIL': 1})
+        text = self.summary_text(out)
+        self.assertIn('Cells compared   : 14 (10 identical, 1 within tolerance or normalized, 2 informational, 1 failed)', text)
+        self.assertIn('PASS, identical  : 10', text)
+        self.assertIn('not byte-identical (within tolerance or normalized): 1', text)
+        self.assertIn('informational cells: 2 ', text)
+        self.assertIn('informational_draw_counter: 2', text)
+        self.assertIn('FAIL             : 1', text)
+        self.assertNotIn('differing)', text.splitlines()[0])
+
+    def test_draw_counter_only_blank_to_9999_is_informational(self):
+        name = '2026-12-05_final23_diag/tables/funding_ols_h5.csv'
+        for old, value, status in (('', '9999', 'INFO'), ('', '1234', 'FAIL'), ('', '0', 'FAIL'), ('9998', '9999', 'FAIL')):
+            rc, out = self.run_pair([['2021-01', '5', '100', old, '9999']], [['2021-01', '5', '100', value, '9999']],
+                                    header=DRAWS, name=name)
+            c = [x for x in cells(out) if x['column'] == 'valid_r2_draws'][0]
+            self.assertEqual(c['status'], status, (old, value))
+            self.assertEqual(rc, 0 if status == 'INFO' else 1)
+
+    def test_draw_counter_expected_values_come_from_the_rule_file(self):
+        spec = json.loads(DEFAULT_TOLERANCES.read_text())['informational_draw_counter']
+        self.assertEqual((spec['reference'], spec['new']), ('', '9999'))
+        known = json.loads((DEFAULT_TOLERANCES.parent/'comparison_known_classes.json').read_text())
+        draw = [c for c in known['classes'] if c['id'].startswith('B_')][0]
+        for match in draw['match']:
+            self.assertEqual((match['reference'], match['new']), (spec['reference'], spec['new']))
+            self.assertIn(match['source'], spec['sources'])
+
     def test_a_different_filled_counter_still_fails(self):
         name = '2026-12-05_final23_diag/tables/funding_ols_h5.csv'
         rc, out = self.run_pair([['2021-02', '5', '90', '9998', '9999']], [['2021-02', '5', '90', '9999', '9999']],
