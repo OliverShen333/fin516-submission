@@ -370,4 +370,4 @@ if __name__ == '__main__':
     parser.add_argument('--cpus', type=int)
     parser.add_argument('--memory', type=int)
     args = parser.parse_args()
-    serve(args.state, *capacity(args.cpus, args.memory))
+    serve(args.state, *capacity(args.cpus, args.memory, allow_overcommit=True))

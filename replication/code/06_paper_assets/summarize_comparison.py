@@ -6,6 +6,7 @@ floats), the numeric cells outside an absolute-plus-relative band
 |new - reference| <= atol + rtol * |reference|, the largest absolute and relative
 differences, and the non-numeric cells by source file. The band is a parameter; the
 script does not apply the class tolerances of comparison_tolerances.json.
+Cells whose status is INFO are counted on their own line ("informational cells") by class.
 
 Usage: python summarize_comparison.py CELLS_CSV_GZ [--atol 1e-9] [--rtol 1e-8] [--list-outside N]
 """
@@ -50,9 +51,12 @@ def main(argv=None):
     nonnumeric_equal = 0
     numeric_equal = 0
     examples = []
+    informational = collections.Counter()
     with gzip.open(args.cells, 'rt', newline='') as handle:
         for row in csv.DictReader(handle):
             total += 1
+            if row.get('status') == 'INFO':
+                informational[row.get('tolerance', '')] += 1
             left_text, right_text = row['reference'], row['new']
             ref, new = number(left_text), number(right_text)
             if ref is None or new is None:
@@ -92,8 +96,12 @@ def main(argv=None):
         print(f'  Cells compared   : {total:,} ({equal:,} equal, {total - equal:,} differing)')
         print(f'  Numeric cells    : {numeric_equal:,} equal, {numeric - numeric_equal:,} differing')
         print(f'  Non-numeric cells: {nonnumeric_equal:,} equal, {text_differing:,} differing')
+        print(f'  informational cells: {sum(informational.values()):,} (listed, not counted as failed)')
+        for name, count in sorted(informational.items()):
+            print(f'    {name}: {count:,}')
         return
     print(f'cells: {total}')
+    print(f'informational cells: {sum(informational.values())}')
     print(f'numeric cells: {numeric}')
     print(f'non-numeric cells, equal text: {nonnumeric_equal}')
     print(f'non-numeric cells, different text: {sum(nonnumeric.values())}')

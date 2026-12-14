@@ -131,9 +131,9 @@ def pdf_condition(pdf):
 
 
 def classify(comparison_dir, classes):
-    """Count the cells of cells.csv.gz that differ outside their class tolerance by documented class, for reporting only."""
+    """Count the cells of cells.csv.gz that are informational or fail, by documented class, for reporting only."""
     path = Path(comparison_dir) / 'cells.csv.gz'
-    result = dict(available=path.is_file(), classes=[], unclassified_failures=None, failures=None)
+    result = dict(available=path.is_file(), classes=[], unclassified_failures=None, failures=None, informational=None)
     if not path.is_file():
         return result
     csv.field_size_limit(10**9)
@@ -147,22 +147,27 @@ def classify(comparison_dir, classes):
                     return False
         return True
 
-    counts, total, left, examples = Counter(), 0, 0, []
+    counts, infos, total, info_total, left, examples = Counter(), Counter(), 0, 0, 0, []
     with gzip.open(path, 'rt', newline='') as stream:
         for row in csv.DictReader(stream):
-            if row['status'] != 'FAIL':
+            if row['status'] not in ('FAIL', 'INFO'):
                 continue
-            total += 1
+            failing = row['status'] == 'FAIL'
+            total += failing
+            info_total += not failing
             for entry in classes['classes']:
                 if any(matches(rule, row) for rule in entry['match']):
-                    counts[entry['id']] += 1
+                    (counts if failing else infos)[entry['id']] += 1
                     break
             else:
+                if not failing:
+                    continue
                 left += 1
                 if len(examples) < 20:
                     examples.append(dict(source=row['source'], key=row['key'][:120], column=row['column'], reference=row['reference'][:60], new=row['new'][:60]))
-    result.update(failures=total, unclassified_failures=left, unclassified_examples=examples,
-                  classes=[dict(id=e['id'], title=e['title'], cells=counts[e['id']]) for e in classes['classes']])
+    result.update(failures=total, informational=info_total, unclassified_failures=left, unclassified_examples=examples,
+                  classes=[dict(id=e['id'], title=e['title'], cells=counts[e['id']], informational=infos[e['id']])
+                           for e in classes['classes']])
     return result
 
 
@@ -196,10 +201,11 @@ def text_report(result):
     lines += ['', 'Cell comparison verdict as recorded by compare_results.py (not altered here): ' + json.dumps(result['comparison_verdict'])]
     known = result['known_failure_classes']
     if known['available']:
-        lines.append('Cells outside their class tolerance covered by the three documented non-numerical classes (reporting only, no verdict is changed): %d of %d; the other %d are not in these classes (see comparison.json).' % (
+        lines.append('Cells outside their class tolerance covered by the documented non-numerical classes (reporting only, no verdict is changed): %d of %d; the other %d are not in these classes (see comparison.json).' % (
             known['failures'] - known['unclassified_failures'], known['failures'], known['unclassified_failures']))
+        lines.append('informational cells: %d' % known['informational'])
         for entry in known['classes']:
-            lines.append('  %s: %d cells - %s' % (entry['id'], entry['cells'], entry['title']))
+            lines.append('  %s: %d outside tolerance, %d informational - %s' % (entry['id'], entry['cells'], entry['informational'], entry['title']))
     lines += ['', 'What this verdict does not show:'] + ['  - ' + limit for limit in result['what_it_does_not_show']]
     return '\n'.join(lines) + '\n'
 

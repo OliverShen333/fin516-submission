@@ -1,11 +1,11 @@
 {
  "version": 1,
- "purpose": "Machine-readable classification of comparison cells that differ for reasons that are not numerical results (run location, provenance text, counters). It is read only by paper_precision.py, for reporting. It is not a tolerance and is not read by compare_results.py.",
+ "purpose": "Machine-readable classification of comparison cells that differ for reasons that are not numerical results (run location, draw counter, registry text). It is read only by paper_precision.py, for reporting, and is not a tolerance. A cell of these classes is informational (status INFO) or, for the run path, compared after the run root is normalized; the report lists both the remaining failures and the informational cells per class.",
  "classes": [
   {
    "id": "A_run_path_in_row_key",
    "title": "Identity columns that contain a run path",
-   "explanation": "The row key contains the data path: the delivered file keeps the placeholder ${FIN516_DATA_DIR}, the rebuilt file the absolute path of its run. The comparison counts each affected row as one missing and one extra row; after replacing the root the rows are cell-identical. No ledger entry cites either file.",
+   "explanation": "The data path in the row key or in a path column: the stored file keeps the placeholder ${FIN516_DATA_DIR}, a rebuilt file holds the absolute path of its run. compare_results.py replaces the run-root prefix before it compares (run_path_normalization in comparison_tolerances.json), so these cells pass when the rest of the path is identical. No ledger entry cites either file.",
    "match": [
     {
      "source": "2026-12-06_data_summary/coverage_source_rows.csv"
@@ -19,7 +19,7 @@
   {
    "id": "B_blank_versus_9999_draw_counter",
    "title": "Delivered draw counter blank, rebuilt value 9999",
-   "explanation": "valid_r2_draws and valid_ic_draws are blank in the delivered file for every row of period 2021-01 and 9999 everywhere else in both files. The reference file leaves this counter blank for the first month. The columns are not used by any ledger entry.",
+   "explanation": "valid_r2_draws and valid_ic_draws are blank in the stored file for every row of period 2021-01 and 9999 everywhere else in both files. The rebuilt file fills this counter for the first month. The cells are informational (informational_draw_counter). The columns are not used by any ledger entry.",
    "match": [
     {
      "source": "2026-12-05_final23_diag/tables/funding_ols_h5.csv",
@@ -43,8 +43,8 @@
   },
   {
    "id": "C_html_versus_txt_registry",
-   "title": "Delivered source registry names html evidence, the shipped code writes txt",
-   "explanation": "The delivered source_registry.json names evidence/*.html files (9 cells) and one longer note; the code in the package writes evidence/*.txt and the shorter note. The delivered file is older than the shipped code.",
+   "title": "Stored source registry names html evidence, the shipped code writes txt",
+   "explanation": "The stored source_registry.json names evidence/*.html files (9 cells) and one longer note; the code in the package writes evidence/*.txt and the shorter note. The cells are informational (informational_provenance_text).",
    "match": [
     {
      "source": "2026-12-04_binance_fees/evidence/source_registry.json",

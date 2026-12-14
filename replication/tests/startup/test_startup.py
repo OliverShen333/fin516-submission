@@ -69,6 +69,34 @@ class StartupTests(WorkspaceTest):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('--config', result.stdout)
 
+    def test_exit_status_is_documented_in_help(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as stop:
+            run_all.parse(['--help'])
+        self.assertEqual(stop.exception.code, 0)
+        text = output.getvalue()
+        for fragment in ('Exit status:', '  0  ', '  1  ', '  2  ', 'PASS', '--allow-overcommit'):
+            self.assertIn(fragment, text)
+
+    def test_overcommit_flag_requires_local(self):
+        with contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit) as stop:
+            run_all.parse(self.args + ['--allow-overcommit'])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn('--allow-overcommit require --local', error.getvalue())
+        self.assertTrue(run_all.parse(self.args + ['--local', '--allow-overcommit']).allow_overcommit)
+
+    def test_main_returns_the_report_status(self):
+        for code in (0, 2):
+            with self.subTest(code=code), mock.patch.object(run_all, 'preflight'), \
+                    mock.patch.object(run_all, 'wait_and_report', return_value=code):
+                self.assertEqual(run_all.main(self.args + ['--from-stage', 'finish']), code)
+
+    def test_local_budget_above_the_detected_limit_is_refused_unless_allowed(self):
+        arguments = self.args + ['--local', '--local-cpus', '100000', '--from-stage', 'finish', '--dry-run']
+        with mock.patch.object(run_all, 'preflight'):
+            with self.assertRaisesRegex(ValueError, 'CPUs budget 100000 exceeds the detected limit'):
+                run_all.main(arguments)
+            self.assertEqual(run_all.main(arguments + ['--allow-overcommit']), 0)
+
     def test_initial_environment_is_installed_on_login_and_reused(self):
         args = run_all.parse(self.args)
         args.workdir.mkdir()
@@ -356,7 +384,7 @@ class MonitorTests(unittest.TestCase):
         pdf.write_bytes(b'right')
         self.assertEqual(run_all.recorded_hash(self.root, 'PDF', pdf), hashlib.sha256(b'right').hexdigest())
 
-    def final_plan(self, *, pdf_receipt=True, comparison_receipt=True):
+    def final_plan(self, *, pdf_receipt=True, comparison_receipt=True, failed=1, verdict='FAIL'):
         self.write('submission.json', [dict(node=node, job_id=str(job), task_ids=['0'])
                                        for node, job in [('PDF.0', 200), ('comparison.0', 201)]])
         self.shim('squeue')
@@ -369,10 +397,11 @@ class MonitorTests(unittest.TestCase):
             self.final_receipt('PDF', '200', [pdf])
         if comparison_receipt:
             comparison.mkdir()
-            (comparison/'comparison.json').write_text('{"summary": {"status": "FAIL", "failed": 1, "cells": 3}}')
+            (comparison/'comparison.json').write_text(json.dumps(dict(summary=dict(
+                status='FAIL' if failed else 'PASS', failed=failed, informational=2, cells=3))))
             (comparison/'report.txt').write_text('One difference\n')
-            (comparison/'paper_precision.json').write_text('{"verdict": "FAIL"}')
-            (comparison/'paper_precision.txt').write_text('Paper-precision verdict: FAIL\n')
+            (comparison/'paper_precision.json').write_text(json.dumps(dict(verdict=verdict)))
+            (comparison/'paper_precision.txt').write_text(f'Paper-precision verdict: {verdict}\n')
             with gzip.open(comparison/'cells.csv.gz', 'wt') as handle:
                 handle.write('source,reference,new\na,1,1\na,2,3\na,word,word\n')
             self.final_receipt('comparison', '201', comparison.iterdir())
@@ -390,11 +419,29 @@ class MonitorTests(unittest.TestCase):
                 if status:
                     self.assertEqual(run_all.status(self.args), 0)
                 else:
-                    run_all.wait_and_report(self.args)
+                    self.assertEqual(run_all.wait_and_report(self.args), 2)
                 self.assertIn('Completed with paper differences.', output.getvalue())
                 self.assertIn('3 (2 equal, 1 differing)', output.getvalue())
                 self.assertIn('1 cell differs outside its class tolerance', output.getvalue())
         self.assertEqual((self.args.workdir/'output/main.pdf').read_bytes(), b'rebuilt')
+
+    def test_exit_status_follows_cells_and_paper_precision(self):
+        for failed, verdict, code, message in ((0, 'PASS', 0, 'Completed with a matching paper.'),
+                                               (0, 'FAIL', 2, 'Completed with paper differences.'),
+                                               (1, 'PASS', 2, 'Completed with paper differences.'),
+                                               (3, 'FAIL', 2, 'Completed with paper differences.')):
+            with self.subTest(failed=failed, verdict=verdict):
+                self.setUp()
+                self.final_plan(failed=failed, verdict=verdict)
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(run_all.wait_and_report(self.args), code)
+                self.assertIn(message, output.getvalue())
+                self.assertNotIn('FAILED', output.getvalue().split('Paper-precision')[0])
+                self.assertEqual((self.args.workdir/'output/main.pdf').read_bytes(), b'rebuilt')
+
+    def test_stage_selection_without_comparison_exits_zero(self):
+        self.write('receipts/R.0.retry.json', dict(status='succeeded', job_id='100'))
+        self.assertEqual(run_all.report_completed(self.args, {}), 0)
 
     def test_failed_comparison_does_not_publish_stale_outputs(self):
         self.final_plan(comparison_receipt=False)

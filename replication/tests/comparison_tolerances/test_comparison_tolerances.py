@@ -57,7 +57,8 @@ class RuleFile(unittest.TestCase):
         rules = json.loads(DEFAULT_TOLERANCES.read_text())
         for name in ('exact', 'analytic', 'neural', 'funding', 'ci_correlation', 'ci_returns_bp', 'ci_ratio', 'ci_other',
                      'float32_locked_fit_predictions_reference_ulp_or_analytic_floor', 'ci_float64_bootstrap',
-                     'informational_runtime', 'provenance_counter', 'rounding_diagnostic'):
+                     'informational_runtime', 'provenance_counter', 'rounding_diagnostic',
+                     'informational_draw_counter', 'informational_provenance_text', 'run_path_normalization'):
             self.assertIn(name, rules)
         self.assertEqual((rules['analytic']['atol'], rules['analytic']['rtol']), (1e-9, 1e-8))
         self.assertEqual((rules['ci_float64_bootstrap']['atol'], rules['ci_float64_bootstrap']['rtol']), (1e-9, 1e-8))
@@ -197,6 +198,99 @@ class Diagnostics(Base):
         header = ['id', 'value', 'macro', 'display']
         rc, out = self.run_pair([['k1', '1', '\\v{1.23}', '1.23']], [['k1', '1', '\\v{1.24}', '1.24']], header=header, name='table.csv')
         self.assertEqual(rc, 2)
+
+
+COVERAGE = ['period', 'month', 'source', 'source_rows']
+COVERAGE_2026 = ['month', 'path', 'source_rows']
+DRAWS = ['period', 'h', 'n', 'valid_r2_draws', 'valid_ic_draws']
+
+
+class InformationalClasses(Base):
+    def report(self, out): return (Path(out)/'report.txt').read_text()
+
+    def test_run_root_prefix_is_normalized_in_an_identity_column(self):
+        name = '2026-12-06_data_summary/coverage_source_rows.csv'
+        ref = [['2020', '2020-01', '${FIN516_DATA_DIR}/derived/features/2020-01.parquet', '10'],
+               ['2020', '2020-02', '${FIN516_DATA_DIR}/derived/features/2020-02.parquet', '20']]
+        new = [[a, b, '/mnt/run7/data/derived/features/' + b + '.parquet', d] for a, b, _, d in ref]
+        rc, out = self.run_pair(ref, new, header=COVERAGE, name=name)
+        self.assertEqual(rc, 0)
+        found = cells(out)
+        self.assertEqual(len(found), 8)  # no cell is dropped: 2 rows x 4 columns, the path column included
+        self.assertTrue(all(c['status'] == 'PASS' for c in found))
+        self.assertEqual(summary(out)['summary']['informational'], 0)
+
+    def test_run_root_prefix_is_normalized_in_a_path_column(self):
+        name = '2026-12-06_data_summary/coverage_source_rows_2026.csv'
+        rc, out = self.run_pair([['2026-01', '${FIN516_DATA_DIR}/derived/f/2026-01.parquet', '5']],
+                                [['2026-01', '/tmp/other/derived/f/2026-01.parquet', '5']], header=COVERAGE_2026, name=name)
+        self.assertEqual(rc, 0)
+        self.assertEqual({c['column'] for c in cells(out)}, {'month', 'path', 'source_rows'})
+
+    def test_path_below_the_root_must_still_match(self):
+        name = '2026-12-06_data_summary/coverage_source_rows_2026.csv'
+        rc, out = self.run_pair([['2026-01', '${FIN516_DATA_DIR}/derived/f/2026-01.parquet', '5']],
+                                [['2026-01', '/tmp/other/derived/g/2026-01.parquet', '5']], header=COVERAGE_2026, name=name)
+        self.assertEqual(rc, 1)
+
+    def test_other_files_are_not_normalized(self):
+        rc, out = self.run_pair([['2026-01', '${FIN516_DATA_DIR}/derived/a', '5']],
+                                [['2026-01', '/tmp/other/derived/a', '5']], header=COVERAGE_2026, name='unrelated.csv')
+        self.assertEqual(rc, 1)
+
+    def test_blank_versus_filled_draw_counter_is_informational(self):
+        name = '2026-12-05_final23_diag/tables/funding_ols_h5.csv'
+        rc, out = self.run_pair([['2021-01', '5', '100', '', ''], ['2021-02', '5', '90', '9999', '9999']],
+                                [['2021-01', '5', '100', '9999', '9999'], ['2021-02', '5', '90', '9999', '9999']],
+                                header=DRAWS, name=name)
+        self.assertEqual(rc, 0)
+        info = [c for c in cells(out) if c['status'] == 'INFO']
+        self.assertEqual({(c['column'], c['tolerance']) for c in info},
+                         {('valid_r2_draws', 'informational_draw_counter'), ('valid_ic_draws', 'informational_draw_counter')})
+        self.assertEqual(summary(out)['summary']['failed'], 0)
+        self.assertEqual(summary(out)['summary']['informational'], 2)
+        self.assertIn('Informational cells: 2', self.report(out))
+
+    def test_summary_lists_informational_cells_on_their_own_line(self):
+        import contextlib, io
+        sys.path.insert(0, str(PACKAGE/'code/06_paper_assets'))
+        import summarize_comparison
+        name = '2026-12-05_final23_diag/tables/funding_ols_h5.csv'
+        rc, out = self.run_pair([['2021-01', '5', '100', '', '']], [['2021-01', '5', '100', '9999', '9999']], header=DRAWS, name=name)
+        with contextlib.redirect_stdout(io.StringIO()) as text:
+            summarize_comparison.main([str(out/'cells.csv.gz'), '--summary-only'])
+        self.assertIn('informational cells: 2 ', text.getvalue())
+        self.assertIn('informational_draw_counter: 2', text.getvalue())
+
+    def test_a_different_filled_counter_still_fails(self):
+        name = '2026-12-05_final23_diag/tables/funding_ols_h5.csv'
+        rc, out = self.run_pair([['2021-02', '5', '90', '9998', '9999']], [['2021-02', '5', '90', '9999', '9999']],
+                                header=DRAWS, name=name)
+        self.assertEqual((rc, summary(out)['summary']['informational']), (1, 0))
+
+    def test_draw_counter_outside_the_two_files_is_not_informational(self):
+        rc, out = self.run_pair([['2021-01', '5', '100', '', '']], [['2021-01', '5', '100', '9999', '9999']],
+                                header=DRAWS, name='other_table.csv')
+        self.assertEqual(rc, 2)  # both draw columns fail
+
+    def test_registry_evidence_and_note_text_are_informational(self):
+        name = '2026-12-04_binance_fees/evidence/source_registry.json'
+        reference = {'A0': {'evidence': 'evidence/s.html', 'note': 'short', 'title': 'T'}}
+        rebuilt = {'A0': {'evidence': 'evidence/s.txt', 'note': 'a longer note', 'title': 'T'}}
+        for side, value in (('a', reference), ('b', rebuilt)):
+            path = (self.a if side == 'a' else self.b)/name
+            path.parent.mkdir(parents=True, exist_ok=True); path.write_text(json.dumps(value))
+        out = self.root/'out'
+        self.assertEqual(compare(self.a, self.b, out), 0)
+        self.assertEqual({c['key'] for c in cells(out) if c['status'] == 'INFO'}, {'/A0/evidence', '/A0/note'})
+        self.assertEqual(summary(out)['summary']['informational'], 2)
+
+    def test_registry_title_change_still_fails(self):
+        name = '2026-12-04_binance_fees/evidence/source_registry.json'
+        for side, title in (('a', 'T'), ('b', 'U')):
+            path = (self.a if side == 'a' else self.b)/name
+            path.parent.mkdir(parents=True, exist_ok=True); path.write_text(json.dumps({'A0': {'title': title}}))
+        self.assertEqual(compare(self.a, self.b, self.root/'out'), 1)
 
 
 @unittest.skipUnless(STAGE.is_dir(), 'early-check stage copies not available')

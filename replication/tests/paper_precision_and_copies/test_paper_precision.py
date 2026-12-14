@@ -95,6 +95,24 @@ class PaperPrecisionTests(unittest.TestCase):
         self.assertEqual((known['failures'], known['unclassified_failures']), (3, 1))
         self.assertEqual(result['comparison_verdict']['status'], 'FAIL')
 
+    def test_informational_cells_are_counted_per_class(self):
+        rows = [dict(status='INFO', source='2026-12-05_final23_diag/tables/funding_ols_h5.csv', key='k', column='valid_r2_draws', reference='', new='9999'),
+                dict(status='INFO', source='2026-12-04_binance_fees/evidence/source_registry.json', key='/A0/evidence', column='value', reference='a.html', new='a.txt'),
+                dict(status='INFO', source='timings.csv', key='k', column='wall_s', reference='1', new='2'),
+                dict(status='FAIL', source='2026-12-06_data_summary/coverage_source_rows.csv', key='k', column='month', reference='1', new='')]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            old, new, pdf = make_pair(root)
+            comparison = root / 'c'
+            write_cells(comparison, rows)
+            result = paper_precision.build(old, new, pdf, comparison, PACKAGE / 'code/06_paper_assets/comparison_known_classes.json')
+            text = paper_precision.text_report(result)
+        known = result['known_failure_classes']
+        self.assertEqual({c['id']: (c['cells'], c['informational']) for c in known['classes']},
+                         {'A_run_path_in_row_key': (1, 0), 'B_blank_versus_9999_draw_counter': (0, 1), 'C_html_versus_txt_registry': (0, 1)})
+        self.assertEqual((known['failures'], known['informational'], known['unclassified_failures']), (1, 3, 0))
+        self.assertIn('informational cells: 3', text)
+
     def test_script_writes_both_files_next_to_comparison_and_exits_zero_on_fail(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

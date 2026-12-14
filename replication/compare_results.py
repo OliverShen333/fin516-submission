@@ -67,9 +67,14 @@ def category(path, column, row, unit='', repeat=False):
 def _tokens(column): return [t for t in re.split(r'[._]', column.lower()) if t]
 
 
-def special_class(rules, path, column, a, b, unit):
+def special_class(rules, path, column, a, b, unit, key=''):
     """Name of an extension class that claims this cell, else None. Order: counter, diagnostic, runtime."""
     if column in IDENTITY or a is None or b is None: return None
+    spec = rules.get('informational_draw_counter')
+    if spec and path in spec['sources'] and column in spec['columns'] and a == '' and b != '': return 'informational_draw_counter'
+    spec = rules.get('informational_provenance_text')
+    if (spec and path in spec['sources'] and column in spec['columns']
+            and re.search(spec['key_pattern'], key)): return 'informational_provenance_text'
     if column in rules['provenance_counter']['columns']: return 'provenance_counter'
     if column in rules['rounding_diagnostic']['columns']: return 'rounding_diagnostic'
     spec = rules['informational_runtime']; tokens = _tokens(column)
@@ -108,12 +113,15 @@ def decide(a, b, tolerance, one_sided=False):
     return passed and not sign, str(y - x), sign, 'Sign changed; explicit review required' if sign else ''
 
 
-def evaluate(rules, path, column, a, b, rule, passed, ctx, repeat):
+def evaluate(rules, path, column, a, b, rule, passed, ctx, repeat, key=''):
     """Verdict of one cell: status PASS, INFO or FAIL and the class that applied (the base class unless an extension class claims the cell)."""
     out = dict(status='PASS' if passed else 'FAIL', cls=rule, reason='', gate='')
     if repeat or rule == FLOAT32_RULE or column in ('macro', 'display'): return out
     unit = ctx['ar'].get('unit', '') if ctx else ''
-    special = special_class(rules, path, column, a, b, unit)
+    special = special_class(rules, path, column, a, b, unit, key)
+    if special in ('informational_draw_counter', 'informational_provenance_text'):
+        if a == b: return out
+        return dict(out, status='INFO', cls=special, reason='Provenance or counter text differs (informational)')
     if special == 'provenance_counter':
         spec = rules[special]; passed, delta, sign, reason = decide(a, b, rules['exact'])
         return dict(out, status='INFO', cls=special,
@@ -137,9 +145,20 @@ def evaluate(rules, path, column, a, b, rule, passed, ctx, repeat):
     return out
 
 
-def load(path):
+def normalize_run_path(rules, relative, column, value):
+    """Replace the run-root prefix of a data path so that two runs compare on the path below the root."""
+    spec = rules.get('run_path_normalization')
+    if not spec or value is None or column not in spec['columns'].get(relative, ()): return value
+    return re.sub(spec['pattern'], lambda _: spec['replacement'], value, count=1)
+
+
+def load(path, rules=None, relative=''):
     with path.open(newline='', encoding='utf-8-sig') as stream:
         reader = csv.DictReader(stream); rows = list(reader); columns = reader.fieldnames
+    if rules:
+        for row in rows:
+            for column in columns:
+                row[column] = normalize_run_path(rules, relative, column, row[column])
     keys = [k for k in columns if k in IDENTITY]
     # A schema must identify a row independently of measured values. Ambiguity is a failure.
     indexed = {}
@@ -214,7 +233,7 @@ def compare(reference, new, out, tolerances=DEFAULT_TOLERANCES, repeat=False, re
         floor_pass=floor_pass and passed
         ulp_only_passes+=int(ulp_only)
         floor_passes+=int(floor_pass)
-        final=evaluate(rules,path,column,a,b,rule,passed,ctx,repeat)
+        final=evaluate(rules,path,column,a,b,rule,passed,ctx,repeat,key)
         cls=final['cls'];status=final['status'];spec=rules[cls]
         if final['reason']:reason=final['reason']
         elif cls!=rule:reason=''
@@ -263,7 +282,7 @@ def compare(reference, new, out, tolerances=DEFAULT_TOLERANCES, repeat=False, re
                 for key in sorted(a.keys()|b.keys()):
                     emit(path,key,'value',a.get(key),b.get(key),'exact')
                 continue
-            ac,ak,a=load(ref_files[path]);bc,bk,b=load(new_files[path])
+            ac,ak,a=load(ref_files[path],rules,path);bc,bk,b=load(new_files[path],rules,path)
             if ak!=bk: raise ValueError(f'Identity schema changed: {ak} != {bk}')
             order_same=list(a)==list(b)
             for key in sorted(a.keys()|b.keys()):
@@ -290,7 +309,7 @@ def compare(reference, new, out, tolerances=DEFAULT_TOLERANCES, repeat=False, re
         class_notes=class_notes,first_failures=failures),indent=2)+'\n')
     lines=[f"{status}: {count} cells compared, {failed} differ outside their class tolerance.",f"Tolerance SHA256: {tolerance_sha}",
            f"Cells per class: {json.dumps(class_counts,sort_keys=True)}.",
-           f"Informational cells (reported, never counted as differing): {info}."]
+           f"Informational cells: {info} (listed, never counted as differing)."]
     lines+= [f"  {n['tolerance']} ({n['cells']} cells): {n['note']}" for n in class_notes]
     if reference_inventory:
         lines.append(f'Generated files without a delivered reference: {len(unreferenced)} (listed in comparison.json).')

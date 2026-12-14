@@ -94,3 +94,13 @@ def collect(directory, memory, cpus, unified):
         quota, period = finite_limit(quota), finite_limit(period)
         if quota is not None and period is not None:
             cpus.append((quota / period, str(path)))
+
+
+def current_usage(limit_path):
+    """Bytes in use by the cgroup that owns a memory limit file (0 when unreadable)."""
+    path = Path(limit_path)
+    name = 'memory.current' if path.name == 'memory.max' else 'memory.usage_in_bytes'
+    try:
+        return max(0, int(read(path.with_name(name))))
+    except ValueError:
+        return 0

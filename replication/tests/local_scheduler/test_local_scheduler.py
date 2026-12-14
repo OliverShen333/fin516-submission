@@ -69,12 +69,90 @@ class LocalLimits(unittest.TestCase):
         self.write(self.cgroup/'cpu,cpuacct/team/cpu.cfs_quota_us', 100000)
         self.write(self.cgroup/'cpu,cpuacct/team/cpu.cfs_period_us', 100000)
         detected = common.machine_capacity
-        with mock.patch.object(common, 'machine_capacity', side_effect=lambda: detected(self.proc, self.cgroup)):
+        state = common.memory_state
+        with mock.patch.object(common, 'machine_capacity', side_effect=lambda: detected(self.proc, self.cgroup)), \
+                mock.patch.object(common, 'memory_state', side_effect=lambda: state(self.proc, self.cgroup)):
             with mock.patch.dict(os.environ, {}, clear=True):
                 self.assertEqual(common.capacity(), (1, 921))
             with mock.patch.dict(os.environ, FIN516_LOCAL_CPUS='4', FIN516_LOCAL_MEM_GIB='2.5'):
-                self.assertEqual(common.capacity(), (4, 2560))
-                self.assertEqual(common.capacity(2, 1024), (2, 1024))
+                self.assertEqual(common.capacity(allow_overcommit=True), (4, 2560))
+                self.assertEqual(common.capacity(1, 1024), (1, 1024))
+                with self.assertRaisesRegex(ValueError, 'CPUs budget 4 exceeds the detected limit 1'):
+                    common.capacity()
+
+    def test_requests_above_the_hard_limit_need_the_overcommit_flag(self):
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 2**30)
+        self.write(self.cgroup/'job/cpu.max', '200000 100000')
+        detected = common.machine_capacity
+        state = common.memory_state
+        with mock.patch.object(common, 'machine_capacity', side_effect=lambda: detected(self.proc, self.cgroup)), \
+                mock.patch.object(common, 'memory_state', side_effect=lambda: state(self.proc, self.cgroup)), \
+                mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(common.capacity(2, 1024), (2, 1024))
+            with self.assertRaisesRegex(ValueError, r'memory budget 1025 MiB exceeds the detected limit 1024 MiB.*--allow-overcommit'):
+                common.capacity(None, 1025)
+            with self.assertRaisesRegex(ValueError, 'CPUs budget 3 exceeds the detected limit 2'):
+                common.capacity(3, None)
+            self.assertEqual(common.capacity(3, 4096, allow_overcommit=True), (3, 4096))
+            os.environ['FIN516_LOCAL_MEM_GIB'] = '8'
+            with self.assertRaisesRegex(ValueError, 'exceeds the detected limit'):
+                common.capacity()
+
+    def test_budget_is_90_percent_of_remaining_v2_memory(self):
+        self.write(self.proc/'self/cgroup', '0::/outer/inner\n')
+        self.write(self.cgroup/'outer/memory.max', 2**30)
+        self.write(self.cgroup/'outer/memory.current', 2**28)
+        self.write(self.cgroup/'outer/inner/memory.max', 'max')
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual((state['limit'], state['current'], state['remaining']), (2**30, 2**28, 3 * 2**28))
+        self.assertEqual(state['budget'], 3 * 2**28 * 9 // 10)
+        self.assertEqual(state['source'], str(self.cgroup/'outer/memory.max'))
+
+    def test_nested_levels_use_the_smallest_remaining_memory(self):
+        self.write(self.proc/'self/cgroup', '0::/outer/inner\n')
+        self.write(self.cgroup/'outer/memory.max', 2**31)
+        self.write(self.cgroup/'outer/memory.current', 2**30 + 2**29)
+        self.write(self.cgroup/'outer/inner/memory.max', 2**30)
+        self.write(self.cgroup/'outer/inner/memory.current', 2**28)
+        # The outer level has 512 MiB left and the inner level has 768 MiB left.
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual((state['limit'], state['current'], state['remaining']), (2**31, 2**30 + 2**29, 2**29))
+        self.assertEqual(state['source'], str(self.cgroup/'outer/memory.max'))
+        self.assertEqual(state['budget'], 2**29 * 9 // 10)
+        self.write(self.cgroup/'outer/memory.current', 0)
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual((state['limit'], state['current'], state['remaining']), (2**30, 2**28, 3 * 2**28))
+        self.assertEqual(state['source'], str(self.cgroup/'outer/inner/memory.max'))
+        self.assertEqual(state['budget'], 3 * 2**28 * 9 // 10)
+
+    def test_v1_usage_in_bytes_and_unreadable_usage(self):
+        self.write(self.proc/'self/cgroup', '5:memory:/job\n')
+        self.write(self.cgroup/'memory/job/memory.limit_in_bytes', 2**30)
+        self.write(self.cgroup/'memory/job/memory.usage_in_bytes', 2**29)
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual((state['limit'], state['current'], state['budget']), (2**30, 2**29, 2**29 * 9 // 10))
+        self.write(self.cgroup/'memory/job/memory.usage_in_bytes', 'not a number')
+        self.assertEqual(common.memory_state(self.proc, self.cgroup)['current'], 0)
+
+    def test_without_a_limit_the_budget_follows_available_physical_memory(self):
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 'max')
+        self.write(self.proc/'meminfo', 'MemTotal: 4194304 kB\nMemAvailable: 1048576 kB\n')
+        state = common.memory_state(self.proc, self.cgroup)
+        self.assertEqual((state['limit'], state['source'], state['current']), (4 * 2**30, 'physical RAM', 3 * 2**30))
+        self.assertEqual(state['budget'], 2**30 * 9 // 10)
+        (self.proc/'meminfo').unlink()
+        self.assertEqual(common.memory_state(self.proc, self.cgroup)['budget'], 4 * 2**30 * 9 // 10)
+
+    def test_description_shows_limit_usage_and_budget(self):
+        self.write(self.proc/'self/cgroup', '0::/job\n')
+        self.write(self.cgroup/'job/memory.max', 2**31)
+        self.write(self.cgroup/'job/memory.current', 2**30)
+        text = common.machine_description(self.proc, self.cgroup)
+        self.assertIn('memory limit 2.00 GiB', text)
+        self.assertIn('in use 1.00 GiB', text)
+        self.assertIn('default budget 0.90 GiB', text)
 
     def test_fake_proc_warns_once_and_can_enforce(self):
         def process(pid, parent, group, pages):

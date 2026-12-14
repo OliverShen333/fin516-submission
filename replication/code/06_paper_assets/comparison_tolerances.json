@@ -118,5 +118,41 @@
     ],
     "acceptance": "new - reference <= atol + rtol*abs(reference) (one-sided: a smaller new value passes); a sign change fails",
     "note": "These columns are maxima of rounding error, not estimates. A new run that is closer to the reference is not a disagreement. The boolean m0_parity_pass stays compared exactly and is not hidden."
+  },
+  "run_path_normalization": {
+    "columns": {
+      "2026-12-06_data_summary/coverage_source_rows.csv": [
+        "source"
+      ],
+      "2026-12-06_data_summary/coverage_source_rows_2026.csv": [
+        "path"
+      ]
+    },
+    "pattern": "^.*?(?=/derived/)",
+    "replacement": "${FIN516_DATA_DIR}",
+    "note": "Identity columns that hold a data path carry the run root. The root prefix is replaced by ${FIN516_DATA_DIR} in both trees before the row key and the cell are compared; the cell stays in the comparison and the remainder of the path must be identical."
+  },
+  "informational_draw_counter": {
+    "status": "INFO",
+    "sources": [
+      "2026-12-05_final23_diag/tables/funding_ols_h5.csv",
+      "2026-12-05_final23_diag/tables/tree_group_retrain.csv"
+    ],
+    "columns": [
+      "valid_r2_draws",
+      "valid_ic_draws"
+    ],
+    "note": "A bootstrap draw counter that is blank in the stored file and filled in the rebuilt file. The cell is listed and counted as informational and never counts as a difference; no ledger entry reads these columns."
+  },
+  "informational_provenance_text": {
+    "status": "INFO",
+    "sources": [
+      "2026-12-04_binance_fees/evidence/source_registry.json"
+    ],
+    "columns": [
+      "value"
+    ],
+    "key_pattern": "/(evidence|note)$",
+    "note": "Registry text that names the evidence file (html or txt) and its explanatory note. The cell is listed and counted as informational and never counts as a difference; no ledger entry cites it."
   }
 }

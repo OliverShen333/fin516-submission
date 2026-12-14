@@ -67,7 +67,14 @@ def parse(argv):
     p = argparse.ArgumentParser(
         allow_abbrev=False,
         description='Blank environment to the whole paper: wheels, raw data, Slurm pipeline, PDF.',
-        epilog='Arguments after "--" go to replication/pipeline/run.py unchanged.')
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog='Arguments after "--" go to replication/pipeline/run.py unchanged.\n\n'
+               'Exit status:\n'
+               '  0  the run succeeded, no comparison cell lies outside its class tolerance and the\n'
+               '     paper-precision verdict is PASS\n'
+               '  1  a pipeline or execution failure\n'
+               '  2  the run completed and the PDF was published, but a cell lies outside its class\n'
+               '     tolerance or the paper-precision verdict is FAIL')
     p.add_argument('--workdir', type=Path, default=env('FIN516_WORKDIR') or None,
                    help='Single directory for everything (or set FIN516_WORKDIR)')
     p.add_argument('--config', help='Read settings from this shell file (run_all.sh)')
@@ -83,6 +90,8 @@ def parse(argv):
     p.add_argument('--local', action='store_true', help='Run the pipeline on this machine without Slurm')
     p.add_argument('--local-cpus', type=positive_int, metavar='N', help='CPU budget for the local scheduler')
     p.add_argument('--local-mem-gib', type=memory_budget, metavar='N', help='Memory budget in GiB for the local scheduler')
+    p.add_argument('--allow-overcommit', action='store_true',
+                   help='Accept --local-cpus or --local-mem-gib above the detected machine or cgroup limit')
     p.add_argument('--stop', action='store_true', help='Stop the scheduler for a local run')
     p.add_argument('--from-stage', choices=STEPS, default='preflight',
                    help='Skip preparation steps before this one after preflight: ' + ', '.join(STEPS))
@@ -116,8 +125,9 @@ def parse(argv):
     state = load_state(args) if args.status or args.stop else {}
     if args.status and state.get('local'):
         args.local = True
-    if not args.local and (args.stop or args.local_cpus is not None or args.local_mem_gib is not None):
-        p.error('--stop, --local-cpus and --local-mem-gib require --local')
+    if not args.local and (args.stop or args.allow_overcommit or args.local_cpus is not None
+                           or args.local_mem_gib is not None):
+        p.error('--stop, --local-cpus, --local-mem-gib and --allow-overcommit require --local')
     for attr, variable, default in (('raw_root', 'FIN516_RAW_DIR', 'raw'),
                                     ('run_root', 'FIN516_RUN_ROOT', 'run')):
         value = getattr(args, attr) or state.get(attr) or env(variable) or w / default
@@ -638,8 +648,8 @@ def status(args):
             except OSError:
                 # The daemon may have stopped since the lock check.
                 active = daemon_active(state_dir)
-        cpus, mem = info['capacity'] if info else capacity(args.local_cpus, args.local_mem_gib)
-        detected = info['detected'] if 'detected' in info else machine_description()
+        cpus, mem = info['capacity'] if info else capacity(args.local_cpus, args.local_mem_gib, True)
+        detected = machine_description()
         enforced = info.get('enforce_memory', False) if info else enforce_memory()
         say(f'Detected limits: {detected}')
         say(f'Local budget   : {cpus} CPUs, {mem / 1024:.2f} GiB RAM. Memory enforcement: {"on" if enforced else "off"}.')
@@ -724,16 +734,17 @@ def wait_and_report(args):
         if args.local and not daemon_active(args.run_root / LOCAL_SCHEDULER_DIR):
             raise SystemExit('Local scheduler stopped. Rerun the same command to resume.')
         time.sleep(min(args.poll_seconds, 30) if absent else args.poll_seconds)
-    report_completed(args, by_stage)
+    return report_completed(args, by_stage)
 
 
 def report_completed(args, by_stage):
     if 'comparison' in by_stage:
-        report(args)
+        return report(args)
     else:
         if 'PDF' in by_stage:
             publish_pdf(args, final_outputs(args.run_root)['pdf'])
         say('The submitted stages are complete. The comparison stage was outside this run.')
+    return 0
 
 
 def publish_finished_pdf(args, by_stage):
@@ -786,8 +797,8 @@ def report(args):
     result = run([sys.executable, str(script), str(cells), '--summary-only'], capture_output=True)
     if result.returncode:
         raise SystemExit(f'Could not summarize {cells}: {result.stderr.strip()}')
-    say('Completed with paper differences.' if verdict == 'FAIL' or summary['failed'] else
-        'Completed with a matching paper.')
+    differs = verdict == 'FAIL' or summary['failed'] > 0
+    say('Completed with paper differences.' if differs else 'Completed with a matching paper.')
     say(result.stdout.rstrip())
     failed = summary['failed']
     count = '1 cell differs outside its' if failed == 1 else f'{failed:,} cells differ outside their'
@@ -796,6 +807,7 @@ def report(args):
     for label, key in (('Ledger', 'ledger'), ('Result tables', 'tables'),
                        ('Comparison', 'comparison'), ('PDF comparison', 'pdf_comparison')):
         say(f'  {label:<17}: {outputs[key]}')
+    return 2 if differs else 0
 
 
 # ----------------------------------------------------------------------------- main
@@ -853,7 +865,7 @@ def main(argv=None):
     if args.status:
         return status(args)
     if args.local:
-        args.local_capacity = capacity(args.local_cpus, args.local_mem_gib)
+        args.local_capacity = capacity(args.local_cpus, args.local_mem_gib, args.allow_overcommit)
         cfg['concurrent_cpus'] = str(min(int(cfg['concurrent_cpus']), args.local_capacity[0]))
     start = STEPS.index(args.from_stage)
     stop = STEPS.index(args.to_stage)
@@ -906,8 +918,7 @@ def main(argv=None):
     if args.no_wait:
         say(f'Submitted. Check progress with: bash {HERE / "run_all.sh"} --workdir {args.workdir} --status')
         return 0
-    wait_and_report(args)
-    return 0
+    return wait_and_report(args)
 
 
 if __name__ == '__main__':

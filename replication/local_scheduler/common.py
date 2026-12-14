@@ -37,17 +37,50 @@ def memory_budget(value):
         raise ValueError('Expected a memory budget of at least 1 MiB, in GiB') from error
 
 
+def physical_ram():
+    if sys.platform == 'darwin':
+        return int(subprocess.check_output(['sysctl', '-n', 'hw.memsize']))
+    return os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
+
+
 def machine_limits(proc_root=Path('/proc'), cgroup_root=None):
     if hasattr(os, 'sched_getaffinity'):
         cpus, cpu_source = len(os.sched_getaffinity(0)), 'CPU affinity'
     else:
         cpus, cpu_source = os.cpu_count() or 1, 'logical CPU count'
-    if sys.platform == 'darwin':
-        ram = int(subprocess.check_output(['sysctl', '-n', 'hw.memsize']))
-    else:
-        ram = os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
+    ram = physical_ram()
     memory_limits, cpu_limits = cgroups.limits(proc_root, cgroup_root) if sys.platform == 'linux' else ([], [])
     return min([(cpus, cpu_source), *cpu_limits]), min([(ram, 'physical RAM'), *memory_limits])
+
+
+def available_memory(proc_root=Path('/proc')):
+    """Bytes the kernel reports as available, or None."""
+    for row in cgroups.read(proc_root/'meminfo').splitlines():
+        fields = row.split()
+        if len(fields) >= 2 and fields[0] == 'MemAvailable:' and fields[1].isdigit():
+            return int(fields[1]) * 1024
+    return None
+
+
+def memory_state(proc_root=Path('/proc'), cgroup_root=None):
+    """Hard limit, current usage and default budget of memory, in bytes.
+
+    With cgroup limits, the budget is 90% of the smallest remaining memory
+    (limit minus current usage) over the nested levels. Without one it is
+    90% of the available physical memory.
+    """
+    ram, ram_source = physical_ram(), 'physical RAM'
+    free = available_memory(proc_root)
+    free = ram if free is None else min(ram, free)
+    state = (free, ram, ram - free, ram_source)
+    if sys.platform == 'linux':
+        levels = [(value - cgroups.current_usage(path), value, cgroups.current_usage(path), path)
+                  for value, path in cgroups.limits(proc_root, cgroup_root)[0] if value <= ram]
+        if levels:
+            state = min(levels)
+    remaining, limit, current, source = state
+    return dict(limit=limit, source=source, current=current, remaining=max(0, remaining),
+                budget=max(0, remaining) * 9 // 10)
 
 
 def machine_capacity(proc_root=Path('/proc'), cgroup_root=None):
@@ -56,16 +89,25 @@ def machine_capacity(proc_root=Path('/proc'), cgroup_root=None):
     return max(1, int(cpus)), ram // MIB
 
 
-def machine_description():
-    (cpus, cpu_source), (ram, ram_source) = machine_limits()
-    return f'{cpus:g} CPUs ({cpu_source}), {ram / 2**30:.2f} GiB RAM ({ram_source})'
+def machine_description(proc_root=Path('/proc'), cgroup_root=None):
+    (cpus, cpu_source), _ = machine_limits(proc_root, cgroup_root)
+    memory = memory_state(proc_root, cgroup_root)
+    return (f'{cpus:g} CPUs ({cpu_source}); memory limit {memory["limit"] / 2**30:.2f} GiB ({memory["source"]}), '
+            f'in use {memory["current"] / 2**30:.2f} GiB, default budget {memory["budget"] / 2**30:.2f} GiB')
 
 
-def capacity(cpus=None, mem=None):
+def capacity(cpus=None, mem=None, allow_overcommit=False):
+    """Return the (CPUs, MiB) budget; a request above the detected hard limit is refused."""
     detected_cpus, detected_mem = machine_capacity()
-    return (cpus or positive_int(os.environ.get('FIN516_LOCAL_CPUS', detected_cpus)),
-            mem or (memory_budget(os.environ['FIN516_LOCAL_MEM_GIB'])
-                    if 'FIN516_LOCAL_MEM_GIB' in os.environ else detected_mem * 9 // 10))
+    cpus = cpus or positive_int(os.environ.get('FIN516_LOCAL_CPUS', detected_cpus))
+    mem = mem or (memory_budget(os.environ['FIN516_LOCAL_MEM_GIB'])
+                  if 'FIN516_LOCAL_MEM_GIB' in os.environ else memory_state()['budget'] // MIB)
+    if not allow_overcommit:
+        for name, asked, limit, unit in (('CPUs', cpus, detected_cpus, ''), ('memory', mem, detected_mem, ' MiB')):
+            if asked > limit:
+                raise ValueError(f'Requested {name} budget {asked}{unit} exceeds the detected limit {limit}{unit}. '
+                                 'Lower it or pass --allow-overcommit.')
+    return cpus, mem
 
 
 def enforce_memory():

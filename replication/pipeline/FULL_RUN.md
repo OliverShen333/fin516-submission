@@ -31,6 +31,20 @@ The environment job checks the installed package versions and the paper tools on
 | `--legacy-chunk-size N` | Group size of started stages whose job index has no recorded size (default 8) |
 | `--rebalance`, `--no-rebalance` | Adjust the array throttles of the run in the background (default on) |
 
+## Exit status of `run_all.sh`
+
+| Status | Meaning |
+|---|---|
+| 0 | The run succeeded, no comparison cell lies outside its class tolerance and the paper-precision verdict is PASS |
+| 1 | A pipeline or execution failure |
+| 2 | The run completed and the PDF was published, but `summary.failed` of `comparison.json` is above 0 or the paper-precision verdict is FAIL |
+
+Status 2 is also used by `run_all.sh` for a missing configuration file or a rejected command-line option, before anything runs. The PDF is published, after its receipt check, before the process exits. Informational cells (status INFO in `cells.csv.gz`) are listed and counted on their own line and do not enter `summary.failed`. `bash replication/run_all.sh --help` lists the three codes.
+
+## Local scheduler budget
+
+With `--local`, the default memory budget is 90% of the memory still available: the cgroup limit minus the current usage (`memory.current` for cgroup v2, `memory.usage_in_bytes` for v1), the smallest remainder over the nested levels, or the available physical memory when no cgroup limit applies. The start-up output and `--local --status` print the limit, the current usage and the budget. `--local-cpus` and `--local-mem-gib` (or `FIN516_LOCAL_CPUS` and `FIN516_LOCAL_MEM_GIB`) above the detected hard limit end with an error unless `--allow-overcommit` is given. RSS monitoring is best-effort: shared memory can be counted more than once, processes outside the task tree can be missed and short peaks between samples can be missed, so it is not operating-system memory enforcement.
+
 `work/submission.json`, `work/job_index.json`, the task JSON and Slurm files, task logs, receipts and failure reports identify every job. A failed task has no success receipt.
 
 ## Stage order
